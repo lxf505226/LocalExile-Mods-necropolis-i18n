@@ -376,11 +376,11 @@ static partial class SurvivorsRewards
         if (!ownership.Current) return false;
         await player.Commands!.Reply(chosen.Kind switch
         {
-            SurvivorsChoiceKind.Blessing => $"Took {name}, level {run.BlessingLevel((SurvivorsBlessing)chosen.Index)}.",
+            SurvivorsChoiceKind.Blessing => $"已选择 {name}，等级 {run.BlessingLevel((SurvivorsBlessing)chosen.Index)}。",
             SurvivorsChoiceKind.Support => $"Linked {name} to {target}.",
-            SurvivorsChoiceKind.Item => equipped ? $"Equipped {name}." : $"Took {name}, but no equipment slot or inventory room was free.",
-            SurvivorsChoiceKind.Heal => "The Healthstone restores all your life.",
-            _ => $"Learned {name}, rank {run.RankOf(chosen.Index)}.",
+            SurvivorsChoiceKind.Item => equipped ? $"Equipped {name}." : $"已选择 {name}，但没有空闲的装备栏位或背包空间。",
+            SurvivorsChoiceKind.Heal => "生命石会恢复你的全部生命。",
+            _ => $"已学会 {name}，等阶 {run.RankOf(chosen.Index)}。",
         });
         if (!ownership.Current) return false;
         // A new skill or rank changes the Actor's skills and the bar: the client draws the new gem and its cooldown.

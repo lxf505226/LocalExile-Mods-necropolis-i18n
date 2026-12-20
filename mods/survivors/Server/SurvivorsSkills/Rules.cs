@@ -163,12 +163,12 @@ static partial class SurvivorsSkills
         string target = choice.Target >= 0 && choice.Target < catalog.Count ? catalog[choice.Target].Name : "?";
         return choice.Kind switch
         {
-            SurvivorsChoiceKind.NewSkill => $"New skill: {name}",
-            SurvivorsChoiceKind.SkillRank => $"{name} -> rank {run.RankOf(choice.Index) + 1}",
+            SurvivorsChoiceKind.NewSkill => $"新技能：{name}",
+            SurvivorsChoiceKind.SkillRank => $"{name} -> 等阶 {run.RankOf(choice.Index) + 1}",
             SurvivorsChoiceKind.Support => $"{name} -> {target}",
-            SurvivorsChoiceKind.Blessing => $"{name} -> level {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}",
+            SurvivorsChoiceKind.Blessing => $"{name} -> 等级 {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}",
             SurvivorsChoiceKind.Item => $"Unique: {name}",
-            SurvivorsChoiceKind.Heal => "Healthstone: restores all life",
+            SurvivorsChoiceKind.Heal => "生命石：恢复全部生命",
             _ => name,
         };
     }

@@ -169,7 +169,7 @@ static class GmCommands
         player.SetBlocker(id, x, y, blockerSize);
         await Send(player, TeleportPacket(id, x, y), $"{what} 0x{id:x} to ({x}, {y})");
         await Send(player, InstanceHideoutEditing.Rotation(id, degrees * MathF.PI / 180), $"{what} turned {degrees}°");
-        await player.Commands!.Reply($"{what} at ({x}, {y}), {degrees}°");
+        await player.Commands!.Reply($"{what} 位于 ({x}, {y})，{degrees}°");
     }
 
     // The stat commands' values: a stat buff on the player's entity in its area (AreaStatBuffs), added like any other
@@ -231,7 +231,7 @@ static class GmCommands
             int? percent = args[0].Equals("off", StringComparison.OrdinalIgnoreCase) ? null : int.Parse(args[0]);
             if (percent is < 10 or > 1000) throw new ArgumentException("10 to 1000");
             SetBuffStat(player, SpeedBuff, Stat.MovementVelocityPlusPct, percent - 100);
-            await player.Commands!.Reply(percent is int p ? $"Movement speed {p - 100:+0;-0}% in this area." : "Movement speed: the character's own.");
+            await player.Commands!.Reply(percent is int p ? $"本区域移动速度 {p - 100:+0;-0}%。" : "移动速度：角色自身数值。");
         })
         .Add("blind", "/blind [seconds] (dev: incoming Blind through normal immunity)", async args =>
         {
@@ -239,7 +239,7 @@ static class GmCommands
             if (!double.IsFinite(seconds) || seconds <= 0 || seconds > 60) throw new ArgumentException("seconds in (0, 60]");
             bool accepted = Game.InflictPlayerBlind(player, seconds);
             await Game.SendBlind(player);
-            await player.Commands!.Reply(accepted ? "Blind applied." : "Blind refused (immune or unavailable).");
+            await player.Commands!.Reply(accepted ? "已施加致盲。" : "致盲被拒绝（免疫或不可用）。");
         })
         .Add("set_stat", "/set_stat <stat name or client key> <value|off> (adds the value to the stat while in this area; off takes it away)", async args =>
         {
@@ -248,17 +248,17 @@ static class GmCommands
             bool off = args[1].Equals("off", StringComparison.OrdinalIgnoreCase);
             int? value = off ? null : int.Parse(args[1]);
             SetBuffStat(player, StatBuff, stat, value);
-            await player.Commands!.Reply(value is int v ? $"{Stats.Name(stat)} {v:+0;-0} in this area." : $"{Stats.Name(stat)}: the character's own.");
+            await player.Commands!.Reply(value is int v ? $"{Stats.Name(stat)} 在本区域 {v:+0;-0}。" : $"{Stats.Name(stat)}：角色自身数值。");
         }, "stat")
         .Add("stat", "/stat <stat name or client key> (dev: current character stat value)", async args =>
         {
             if (args.Length != 1 || Stats.Key(args[0]) is not uint stat)
             {
-                await player.Commands!.Reply("Usage: /stat <stat name or client key>");
+                await player.Commands!.Reply("用法：/stat <属性名或客户端键名>");
                 return;
             }
             int value = CharacterPlayerStats(player).GetValueOrDefault(stat);
-            await player.Commands!.Reply($"{args[0]} (key {stat}) = {value}");
+            await player.Commands!.Reply($"{args[0]}（键 {stat}）= {value}");
         }, "stat")
         .Add("spawn_mob", "/spawn_mob <MonsterVarieties row, Id or name>[@level] [friendly] [normal|magic|rare|unique] [name]", async args =>
         {
@@ -287,10 +287,10 @@ static class GmCommands
                 level = (byte)bare;
                 query = query[..query.LastIndexOf(' ')];
             }
-            if (Monsters.Find(query) is not { } variety) { await player.Commands!.Reply($"No monster matches \"{query}\"."); return; }
+            if (Monsters.Find(query) is not { } variety) { await player.Commands!.Reply($"没有匹配 \"{query}\" 的怪物。"); return; }
             if (!variety.Supported)
             {
-                await player.Commands!.Reply($"{variety} is not supported yet: its type has components " +
+                await player.Commands!.Reply($"{variety} 暂不支持：其类型包含组件 " +
                     $"{string.Join(", ", variety.ComponentsOrBase.Except(MonsterObject.BaseComponents))} that are not serialized.");
                 return;
             }
@@ -301,7 +301,7 @@ static class GmCommands
         {
             if (args.Length == 0)
             {
-                await player.Commands!.Reply("Usage: /statue <MonsterVarieties row, Id or name> [variation]");
+                await player.Commands!.Reply("用法：/statue <MonsterVarieties 行号、Id 或名称> [变体]");
                 return;
             }
             if (Monsters.Error is { } error) { await player.Commands!.Reply(error); return; }
@@ -309,7 +309,7 @@ static class GmCommands
             byte variation = 5;
             if (args.Length > 1 && byte.TryParse(args[^1], out byte v)) { variation = v; args = args[..^1]; }
             string query = string.Join(' ', args);
-            if (Monsters.Find(query) is not { } variety) { await player.Commands!.Reply($"No monster matches \"{query}\"."); return; }
+            if (Monsters.Find(query) is not { } variety) { await player.Commands!.Reply($"没有匹配 \"{query}\" 的怪物。"); return; }
             var (x, y) = player.Walk.Position(player.Clock.Elapsed.TotalSeconds);
             uint id = player.NextObjectId++;
             await Send(player, InstanceEntities.CreateObject(id,
@@ -323,7 +323,7 @@ static class GmCommands
             if (HomeHideout(player)?.AreaHash16 == player.Layout.Hash && CharacterName(player) is { } character)
                 CharacterSaves.AddMonsterStatue(character, player.Layout.Id,
                     new CharacterSaves.SavedMonsterStatue(x, y, 0, variety.Hash16, 100, variation));
-            await player.Commands!.Reply($"Monster statue of {variety} at ({x}, {y}) (object 0x{id:x}).");
+            await player.Commands!.Reply($"已生成 {variety} 的怪物雕像，位于 ({x}, {y})（对象 0x{id:x}）。");
         }, "monster")
         .Add("item", "/item <BaseItemTypes row, Id, name or unique> [count] [magic|rare] [max] (into the inventory, e.g. /item Small Life Flask 2, /item Iron Ring rare, /item Mageblood max; max: as well rolled as it can be, as /item_max)", async args =>
         {
@@ -348,7 +348,7 @@ static class GmCommands
                     uniqueAdded.Add(uniqueItems.Put(PlayerInventories.MainInventory,
                         new InventoryItem(uniqueItems.NewItemId(), uniqueCell.X, uniqueCell.Y, max ? MaxRolled(player, createdUnique) : createdUnique)));
                 }
-                if (uniqueAdded.Count == 0) { await player.Commands!.Reply("No room in the inventory"); return; }
+                if (uniqueAdded.Count == 0) { await player.Commands!.Reply("背包空间不足"); return; }
                 await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                     uniqueItems.NextRevision(PlayerInventories.MainInventory), [], uniqueAdded),
                     $"0x00bf inventory 1: /item {unique.Name} x {uniqueAdded.Count}");
@@ -360,16 +360,16 @@ static class GmCommands
                 var mapItems = ItemsOf(player);
                 if (ItemsFor(player).ByHash(legendary.TypeHash) is not { } mapType
                     || mapItems.FreeCell(PlayerInventories.MainInventory, mapType.Width, mapType.Height, ShapeOf) is not { } mapCell)
-                { await player.Commands!.Reply("No room in the inventory"); return; }
+                { await player.Commands!.Reply("背包空间不足"); return; }
                 var placedMap = mapItems.Put(PlayerInventories.MainInventory,
                     new InventoryItem(mapItems.NewItemId(), mapCell.X, mapCell.Y, legendary));
                 await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                     mapItems.NextRevision(PlayerInventories.MainInventory), [], [placedMap]),
                     "0x00bf inventory 1: /item legendary map");
-                await player.Commands!.Reply("Added a legendary map");
+                await player.Commands!.Reply("已添加一张传奇地图");
                 return;
             }
-            if (ItemsFor(player).Find(query) is not { } type) { await player.Commands!.Reply($"No item type \"{query}\""); return; }
+            if (ItemsFor(player).Find(query) is not { } type) { await player.Commands!.Reply($"没有物品类型 \"{query}\""); return; }
             if (!CanCreateStandalone(type))
             {
                 await player.Commands!.Reply(Unsupported($"{type}", type));
@@ -382,11 +382,11 @@ static class GmCommands
                 // a full main inventory, 12 × 5 stacks); what doesn't fit is reported.
                 int amount = Math.Clamp(requested, 1, type.MaxStack * 60);
                 var stacked = items.AddStacked(PlayerInventories.MainInventory, ItemCatalog.Create(type) with { StackSize = (ushort)Math.Min(amount, ushort.MaxValue) }, ShapeOf);
-                if (!stacked.Any) { await player.Commands!.Reply("No room in the inventory"); return; }
+                if (!stacked.Any) { await player.Commands!.Reply("背包空间不足"); return; }
                 await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                     items.NextRevision(PlayerInventories.MainInventory), stacked.RemovedIds, stacked.AddedItems),
                     $"0x00bf inventory 1: /item {type} × {amount - stacked.Left} ({stacked.Changed.Count} stack(s) grown, {stacked.Added.Count} new)");
-                if (stacked.Left > 0) await player.Commands!.Reply($"No room for {stacked.Left} of them");
+                if (stacked.Left > 0) await player.Commands!.Reply($"背包放不下其中 {stacked.Left} 个");
                 return;
             }
             int itemLevel = Math.Clamp(player.Pools.Level, 1, 100);
@@ -400,7 +400,7 @@ static class GmCommands
                 if (max) created = MaxRolled(player, created);
                 added.Add(items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, created)));
             }
-            if (added.Count == 0) { await player.Commands!.Reply("No room in the inventory"); return; }
+            if (added.Count == 0) { await player.Commands!.Reply("背包空间不足"); return; }
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], added), $"0x00bf inventory 1: /item {type} × {added.Count}");
         }, "item")
@@ -415,13 +415,13 @@ static class GmCommands
             {
                 if (ItemCrafter.Build(ItemsFor(player), RollsFor(player), spec, player.Pools.Level, Random.Shared, out string? why) is not { } created
                     || ItemsFor(player).ByHash(created.TypeHash) is not { } type)
-                { failure = why ?? "Unknown item type"; break; }
+                { failure = why ?? "未知的物品类型"; break; }
                 if (items.FreeCell(PlayerInventories.MainInventory, type.Width, type.Height, ShapeOf) is not { } cell)
-                { failure = "No room in the inventory"; break; }
+                { failure = "背包空间不足"; break; }
                 added.Add(items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, created)));
                 singleName = $"{(created.NameWords.Count > 0 ? RollsFor(player).NameOf(created.NameWords) + " " : "")}{type.Name}";
             }
-            if (added.Count == 0) { await player.Commands!.Reply(failure ?? "No room in the inventory"); return; }
+            if (added.Count == 0) { await player.Commands!.Reply(failure ?? "背包空间不足"); return; }
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], added), $"0x00bf inventory 1: /item_give × {added.Count}");
             await player.Commands!.Reply(failure is null
@@ -431,24 +431,24 @@ static class GmCommands
         .Add("stash_place", "/stash_place <x> <y> <degrees> (dev: move and turn the stash of this area until you leave it; it opens from its new cell)", async args =>
         {
             var (x, y, degrees) = PlaceArgs(args, "/stash_place");
-            if (player.StashObject == 0) { await player.Commands!.Reply("No stash in this area"); return; }
+            if (player.StashObject == 0) { await player.Commands!.Reply("此区域没有仓库"); return; }
             player.StashAt = (x, y);
             await MoveStationary(player, player.StashObject, x, y, degrees, Player.StashBlockerSize, "stash");
         })
         .Add("guild_stash_place", "/guild_stash_place <x> <y> <degrees> (dev: move and turn the guild stash of this area until you leave it)", async args =>
         {
             var (x, y, degrees) = PlaceArgs(args, "/guild_stash_place");
-            if (player.GuildStashObject == 0) { await player.Commands!.Reply("No guild stash in this area"); return; }
+            if (player.GuildStashObject == 0) { await player.Commands!.Reply("此区域没有公会仓库"); return; }
             player.GuildStashAt = (x, y);
             await MoveStationary(player, player.GuildStashObject, x, y, degrees, Player.StashBlockerSize, "guild stash");
         })
         .Add("wp_place", "/wp_place [x y degrees] (dev: move and turn this area's waypoint; without arguments shows where it is)", async args =>
         {
             var placement = args.Length == 0 ? default : PlaceArgs(args, "/wp_place");
-            if (player.Layout.Waypoint is not { } waypoint) { await player.Commands!.Reply("This area has no waypoint"); return; }
+            if (player.Layout.Waypoint is not { } waypoint) { await player.Commands!.Reply("此区域没有传送点"); return; }
             if (args.Length == 0)
             {
-                await player.Commands!.Reply($"Waypoint at ({waypoint.GridX}, {waypoint.GridY}), {waypoint.Rotation * 180 / MathF.PI:0.#}°");
+                await player.Commands!.Reply($"传送点位于 ({waypoint.GridX}, {waypoint.GridY})，{waypoint.Rotation * 180 / MathF.PI:0.#}°");
                 return;
             }
             var (x, y, degrees) = placement;
@@ -456,13 +456,13 @@ static class GmCommands
             player.MoveWaypoint(waypoint with { GridX = x, GridY = y, Rotation = radians });
             await Send(player, TeleportPacket(WaypointCatalog.ObjectId, x, y), $"waypoint to ({x}, {y})");
             await Send(player, InstanceHideoutEditing.Rotation(WaypointCatalog.ObjectId, radians), $"waypoint turned {degrees}°");
-            await player.Commands!.Reply($"Waypoint at ({x}, {y}), {degrees}°");
+            await player.Commands!.Reply($"传送点位于 ({x}, {y})，{degrees}°");
         })
         .Add("wp_state", "/wp_state active <n> | bits all|none|area|<bit> | model <.ao> (dev: recreate this area's waypoint with StateMachine \"active\" n or another model, or send 0x4c with all, no, this area's or one bit, to find what lights it)", async args =>
         {
             string usage = "/wp_state active <n> | bits all|none|area|<bit> | model <.ao>";
             if (args.Length != 2) throw new ArgumentException(usage);
-            if (player.Layout.Waypoint is not { } waypoint) { await player.Commands!.Reply("This area has no waypoint"); return; }
+            if (player.Layout.Waypoint is not { } waypoint) { await player.Commands!.Reply("此区域没有传送点"); return; }
             if (args[0] == "bits")
             {
                 int count = WaypointCatalog.Areas.Entries.Count;
@@ -475,7 +475,7 @@ static class GmCommands
                     _ => throw new ArgumentException(usage),
                 };
                 await Send(player, InstanceWaypoints.Waypoints(bits), $"0x004c waypoints: {bits.Count} bits (/wp_state, {count} waypoint areas)");
-                await player.Commands!.Reply($"0x4c sent with {bits.Count} bit(s)");
+                await player.Commands!.Reply($"已发送 0x4c，含 {bits.Count} 个位");
                 return;
             }
             var changed = args[0] switch
@@ -489,7 +489,7 @@ static class GmCommands
             await Send(player, InstanceEntities.CreateObject(WaypointCatalog.ObjectId,
                 InstanceEntities.ObjectTypeHash(WaypointObject.MetadataPath), changed.Blob()), $"0x02bb create waypoint {changed} (/wp_state)");
             await Send(player, InstanceProtocol.EnterWakeZone(WaypointCatalog.ObjectId), null);
-            await player.Commands!.Reply($"Waypoint recreated: active {changed.Active}, model {changed.Model}");
+            await player.Commands!.Reply($"已重建传送点：active {changed.Active}，model {changed.Model}");
         })
         .Add("item_tab", $"/item_tab <stash tab name> <count> (dev: slotted tabs add up to count, at most {ItemTabMax}; Gem, Flask and Unique add one of each available missing variant, e.g. /item_tab Unique 1)", async args =>
         {
@@ -501,29 +501,29 @@ static class GmCommands
             var stash = PersonalStashOf(player);
             if (ItemTabOf(stash, name) is not int tab)
             {
-                await player.Commands!.Reply($"No stash tab \"{name}\"; tabs: {string.Join(", ", Enumerable.Range(0, stash.Count).Where(stash.IsShownTab).Select(stash.NameOf))}");
+                await player.Commands!.Reply($"没有名为 \"{name}\" 的仓库页签；现有页签：{string.Join(", ", Enumerable.Range(0, stash.Count).Where(stash.IsShownTab).Select(stash.NameOf))}");
                 return;
             }
             if (stash.TabType(tab) == StashRules.Flask)
             {
                 var flasks = stash.FillFlasks(tab, ItemsFor(player), ShapeOf, out string flaskWhy);
-                if (flasks is null) { await player.Commands!.Reply($"Tab \"{stash.NameOf(tab)}\": {flaskWhy}"); return; }
+                if (flasks is null) { await player.Commands!.Reply($"页签 \"{stash.NameOf(tab)}\"：{flaskWhy}"); return; }
                 if (flasks.Added.Count > 0)
                     await SendTabChange(player, stash, tab, [], flasks.Added,
                         $"0x00bf stash tab {tab}: /item_tab {stash.NameOf(tab)}, {flasks.Added.Count} flask(s)");
-                await player.Commands!.Reply($"Tab \"{stash.NameOf(tab)}\" (FlaskStash): {flasks.Added.Count} flask(s) added, {flasks.Full} already present, {flasks.Skipped} unavailable; one of each flask/tincture base and unique");
+                await player.Commands!.Reply($"页签 \"{stash.NameOf(tab)}\"（FlaskStash）：已添加 {flasks.Added.Count} 瓶药剂，{flasks.Full} 瓶已存在，{flasks.Skipped} 瓶不可用；每种药剂/萃取物基底与传奇各一瓶");
                 return;
             }
             if (stash.TabType(tab) == StashRules.Unique)
             {
                 if (stash.UniqueChildren(tab).Count == 0)
                 {
-                    await player.Commands!.Reply("No Unique pages loaded. Restart LocalExile before filling this tab.");
+                    await player.Commands!.Reply("未加载传奇页。填充此页签前请先重启 LocalExile。");
                     return;
                 }
                 var collection = stash.FillUniques(tab, UniquesFor(player), ShapeOf);
                 await Game.RefreshUniqueCollection(player, stash, tab);
-                await player.Commands!.Reply($"Tab \"{stash.NameOf(tab)}\": {collection.Added} unique(s) added, {collection.Present} already present, {collection.Skipped.Count} unavailable.");
+                await player.Commands!.Reply($"页签 \"{stash.NameOf(tab)}\"：已添加 {collection.Added} 件传奇，{collection.Present} 件已存在，{collection.Skipped.Count} 件不可用。");
                 if (collection.Skipped.Count > 0) Console.WriteLine($"[gateway] /item_tab unique unavailable: {string.Join(", ", collection.Skipped)}");
                 return;
             }
@@ -534,25 +534,25 @@ static class GmCommands
                 var gems = new[] { 1, 2, 3, 4 }.SelectMany(colour => new[] { false, true }.SelectMany(support => Items.FullShopGems(colour, support)))
                     .Select(g => ItemCatalog.Create(g.Type) with { GemVariant = g.Variant.Index });
                 var cells = stash.FillCells(tab, gems, i => $"{i.TypeHash:x8}:{i.GemVariant}", ShapeOf, out string gemWhy);
-                if (cells is null) { await player.Commands!.Reply($"Tab \"{stash.NameOf(tab)}\": {gemWhy}"); return; }
+                if (cells is null) { await player.Commands!.Reply($"页签 \"{stash.NameOf(tab)}\"：{gemWhy}"); return; }
                 if (cells.Added.Count > 0)
                     await SendTabChange(player, stash, tab, [], cells.Added,
                         $"0x00bf stash tab {tab}: /item_tab {stash.NameOf(tab)}, {cells.Added.Count} gem(s)");
-                await player.Commands!.Reply($"Tab \"{stash.NameOf(tab)}\" (GemStash): {cells.Added.Count} gem(s) added, one of each variant" +
+                await player.Commands!.Reply($"页签 \"{stash.NameOf(tab)}\"（GemStash）：已添加 {cells.Added.Count} 颗宝石，每种变体各一颗" +
                     (cells.Full > 0 ? $"; {cells.Full} already there" : "") + (cells.Skipped > 0 ? $"; {cells.Skipped} found no room" : ""));
                 return;
             }
             Item? Create(uint hash) => Items.ByHash(hash) is { Supported: true } type ? ItemCatalog.Create(type) : null;
             if (stash.FillSlots(tab, amount, Create, ShapeOf, out string why) is not { } fill)
             {
-                await player.Commands!.Reply($"Tab \"{stash.NameOf(tab)}\": {why}");
+                await player.Commands!.Reply($"页签 \"{stash.NameOf(tab)}\"：{why}");
                 return;
             }
             var now = fill.Changed.Concat(fill.Added).ToList();
             if (now.Count > 0)
                 await SendTabChange(player, stash, tab,
                     [.. fill.Changed.Select(i => i.Id)], now, $"0x00bf stash tab {tab}: /item_tab {stash.NameOf(tab)} {amount}, {now.Count} slot(s)");
-            await player.Commands!.Reply($"Tab \"{stash.NameOf(tab)}\" ({stash.TypeOf(tab)}): up to {amount} more of {now.Count} item type(s)" +
+            await player.Commands!.Reply($"页签 \"{stash.NameOf(tab)}\"（{stash.TypeOf(tab)}）：最多还能放入 {amount} 个，共 {now.Count} 种物品" +
                 (requested > amount ? $" (at most {ItemTabMax} at a time)" : "") +
                 (fill.Full > 0 ? $"; {fill.Full} slot(s) already full" : "") +
                 (fill.Skipped > 0 ? $"; {fill.Skipped} type(s) skipped (the server can't create them or has no cell for their slot)" : ""));
@@ -572,21 +572,21 @@ static class GmCommands
         })
         .Add("stash", "/stash (open the stash panel where the character stands: S→C 0x7b kind 1 on the area's stash object)", async args =>
         {
-            if (!StashProbe) { await player.Commands!.Reply("/stash is off (Game_STASH_PROBE=0)"); return; }
+            if (!StashProbe) { await player.Commands!.Reply("/stash 已关闭（Game_STASH_PROBE=0）"); return; }
             uint objectId = player.StashObject;
             await Send(player, InstanceWaypoints.OpenUi(InstanceStash.OpenStashUi, objectId, 0),
                 $"0x007b open the stash on /stash (object 0x{objectId:x}, no walk)");
             Console.WriteLine($"[gateway] {player.Connection.Remote} /stash 0x7b kind {InstanceStash.OpenStashUi} object 0x{objectId:x} in {player.Layout.Id}");
-            await player.Commands!.Reply($"Sent the stash panel request (object 0x{objectId:x}). No panel means the client wants a real stash object in this area.");
+            await player.Commands!.Reply($"已发送仓库面板请求（对象 0x{objectId:x}）。若面板未出现，说明客户端要求此区域存在真实的仓库对象。");
         })
         .Add("adorned", "/adorned [0-1000] (dev: The Adorned unique jewel into the inventory, corrupted, for passive-jewel testing; the normal item range is 0-100)", async args =>
         {
             int percent = args.Length > 0 && int.TryParse(args[0], out int value) ? Math.Clamp(value, 0, 1000) : 100;
-            if (Items.Find("Crimson Jewel") is not { } baseType) { await player.Commands!.Reply("The Crimson Jewel base type is missing"); return; }
-            if (UniqueJewelVisuals.Of("The Adorned") is not ushort visual) { await player.Commands!.Reply("The Adorned visual identity is missing"); return; }
-            if (Items.Mods.ById("CorruptedMagicJewelModEffectUnique__1") is not { } mod) { await player.Commands!.Reply("The Adorned modifier is missing"); return; }
+            if (Items.Find("Crimson Jewel") is not { } baseType) { await player.Commands!.Reply("缺少赤红珠宝基础类型"); return; }
+            if (UniqueJewelVisuals.Of("The Adorned") is not ushort visual) { await player.Commands!.Reply("缺少 The Adorned 的外观标识"); return; }
+            if (Items.Mods.ById("CorruptedMagicJewelModEffectUnique__1") is not { } mod) { await player.Commands!.Reply("缺少 The Adorned 的词缀"); return; }
             var items = ItemsOf(player);
-            if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell) { await player.Commands!.Reply("No room in the inventory"); return; }
+            if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell) { await player.Commands!.Reply("背包空间不足"); return; }
             var jewel = ItemCatalog.Create(baseType) with
             {
                 Rarity = ItemRarity.Unique, Corrupted = true, ItemLevel = 20, VisualIdentity = visual,
@@ -595,7 +595,7 @@ static class GmCommands
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /adorned {percent}%");
-            await player.Commands!.Reply($"The Adorned ({percent}%) added to the inventory");
+            await player.Commands!.Reply($"已将 The Adorned（{percent}%）加入背包");
         })
         .Add("unique_jewel", "/unique_jewel [<name> | list] (dev: a global unique jewel, max-rolled, into the inventory)", async args =>
         {
@@ -606,19 +606,19 @@ static class GmCommands
             }
             if (CreateUniqueJewel(string.Join(' ', args)) is not { } jewel)
             {
-                await player.Commands!.Reply($"No global unique jewel \"{string.Join(' ', args)}\"");
+                await player.Commands!.Reply($"没有名为 \"{string.Join(' ', args)}\" 的全局传奇珠宝");
                 return;
             }
             var items = ItemsOf(player);
             if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell)
             {
-                await player.Commands!.Reply("No room in the inventory");
+                await player.Commands!.Reply("背包空间不足");
                 return;
             }
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /unique_jewel {string.Join(' ', args)}");
-            await player.Commands!.Reply($"{string.Join(' ', args)} added to the inventory");
+            await player.Commands!.Reply($"已将 {string.Join(' ', args)} 加入背包");
         })
         .Add("radius_jewel", "/radius_jewel [<name> | list] (dev: a radius unique jewel, max-rolled, into the inventory; pilot: the six attribute-conversion jewels)", async args =>
         {
@@ -630,19 +630,19 @@ static class GmCommands
             if (RadiusJewelCatalogue.FindWithVariant(string.Join(' ', args)) is not { } found
                 || RadiusJewelCatalogue.Create(ItemsFor(player), found.Entry, found.Variant) is not { } jewel)
             {
-                await player.Commands!.Reply($"No radius unique jewel \"{string.Join(' ', args)}\"");
+                await player.Commands!.Reply($"没有名为 \"{string.Join(' ', args)}\" 的范围传奇珠宝");
                 return;
             }
             var items = ItemsOf(player);
             if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell)
             {
-                await player.Commands!.Reply("No room in the inventory");
+                await player.Commands!.Reply("背包空间不足");
                 return;
             }
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /radius_jewel {string.Join(' ', args)}");
-            await player.Commands!.Reply($"{string.Join(' ', args)} added to the inventory");
+            await player.Commands!.Reply($"已将 {string.Join(' ', args)} 加入背包");
         })
         .Add("impossible_escape", "/impossible_escape [<keystone> | list] (dev: Impossible Escape for that keystone, into the inventory)", async args =>
         {
@@ -654,13 +654,13 @@ static class GmCommands
             string query = string.Join(' ', args);
             if (ImpossibleEscapeCatalogue.Create(ItemsFor(player), query) is not { } jewel)
             {
-                await player.Commands!.Reply($"No Impossible Escape keystone \"{query}\"");
+                await player.Commands!.Reply($"没有名为 \"{query}\" 的 Impossible Escape 核心天赋");
                 return;
             }
             var items = ItemsOf(player);
             if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell)
             {
-                await player.Commands!.Reply("No room in the inventory");
+                await player.Commands!.Reply("背包空间不足");
                 return;
             }
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
@@ -668,7 +668,7 @@ static class GmCommands
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /impossible_escape {query}");
             bool keystoneAllocated = ImpossibleEscapeCatalogue.Find(query) is { } keystone
                 && player.Character.Passives.Contains(keystone.GraphId);
-            await player.Commands!.Reply($"Impossible Escape ({query}) added to the inventory" +
+            await player.Commands!.Reply($"已将 Impossible Escape（{query}）加入背包" +
                 (keystoneAllocated ? "" : ". Allocate the chosen keystone first; the ring and bypass only apply around an allocated keystone."));
         })
         .Add("timeless", "/timeless [<name> [seed] [conqueror] | list] (dev: a Legion timeless jewel into the inventory; Elegant Hubris seeds are the displayed x20 values 2000-160000)", async args =>
@@ -700,13 +700,13 @@ static class GmCommands
             }
             if (TimelessJewelCatalog.Find(string.Join(' ', tokens)) is not { } entry)
             {
-                await player.Commands!.Reply($"No timeless jewel \"{string.Join(' ', tokens)}\"");
+                await player.Commands!.Reply($"没有名为 \"{string.Join(' ', tokens)}\" 的永恒珠宝");
                 return;
             }
             if (seed is int asked && (asked < entry.DisplayedMinSeed || asked > entry.DisplayedMaxSeed
                 || entry.DisplayMultiplier > 1 && asked % entry.DisplayMultiplier != 0))
             {
-                await player.Commands!.Reply($"{entry.Name} seed is {entry.DisplayedMinSeed}-{entry.DisplayedMaxSeed}" +
+                await player.Commands!.Reply($"{entry.Name} 的种子范围为 {entry.DisplayedMinSeed}-{entry.DisplayedMaxSeed}" +
                     (entry.DisplayMultiplier > 1 ? $" in steps of {entry.DisplayMultiplier}" : ""));
                 return;
             }
@@ -715,7 +715,7 @@ static class GmCommands
             {
                 if (TimelessJewelCatalog.FindConqueror(entry, conquerorText) is not { } chosen)
                 {
-                    await player.Commands!.Reply($"{entry.Name} conqueror is one of " +
+                    await player.Commands!.Reply($"{entry.Name} 的征服者可选：" +
                         string.Join(", ", entry.Conquerors.Select(c => c.Name)));
                     return;
                 }
@@ -723,39 +723,39 @@ static class GmCommands
             }
             if (TimelessJewelCatalog.Create(ItemsFor(player), entry.Name, seed, conqueror) is not { } jewel)
             {
-                await player.Commands!.Reply("The timeless jewel data is missing");
+                await player.Commands!.Reply("缺少永恒珠宝数据");
                 return;
             }
             var items = ItemsOf(player);
             if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell)
             {
-                await player.Commands!.Reply("No room in the inventory");
+                await player.Commands!.Reply("背包空间不足");
                 return;
             }
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /timeless {entry.Name}");
             var spec = TimelessJewelCatalog.Read(jewel, ItemsFor(player).Mods);
-            await player.Commands!.Reply($"{entry.Name} (seed {spec?.DisplayedSeed}, {spec?.ConquerorName}) added to the inventory");
+            await player.Commands!.Reply($"已将 {entry.Name}（种子 {spec?.DisplayedSeed}，{spec?.ConquerorName}）加入背包");
         })
         .Add("voices", "/voices [1|3|5|7] (dev: the Voices unique Large Cluster Jewel with that many empty passives, into the inventory)", async args =>
         {
             int empty = args.Length > 0 && int.TryParse(args[0], out int value) ? value : 7;
             if (CreateVoices(empty) is not { } jewel)
             {
-                await player.Commands!.Reply("Voices needs 1, 3, 5 or 7 empty passives");
+                await player.Commands!.Reply("Voices 需要 1、3、5 或 7 个空余天赋点");
                 return;
             }
             var items = ItemsOf(player);
             if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell)
             {
-                await player.Commands!.Reply("No room in the inventory");
+                await player.Commands!.Reply("背包空间不足");
                 return;
             }
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /voices {empty}");
-            await player.Commands!.Reply($"Voices ({empty} empty passive(s)) added to the inventory");
+            await player.Commands!.Reply($"已将 Voices（{empty} 个空余天赋点）加入背包");
         })
         .Add("cluster_jewel", "/cluster_jewel <small|medium|large> [passives] [sockets] [theme] [mod ...] (dev: a non-unique cluster jewel into the inventory. theme: its name with underscores, e.g. fire_damage, or none; without one it gets one of its size's. mod: Mods Ids of its affixes, e.g. a notable's. Defaults: 3/4/8 passives and 0/1/2 sockets)", async args =>
         {
@@ -773,25 +773,25 @@ static class GmCommands
             int numbers = args.Skip(1).TakeWhile(a => int.TryParse(a, out _)).Take(2).Count();
             if (CreateClusterJewel(size, passives, sockets, args.Skip(1 + numbers), out string? why) is not { } jewel)
             {
-                await player.Commands!.Reply(why ?? "The cluster jewel data is missing");
+                await player.Commands!.Reply(why ?? "缺少星团珠宝数据");
                 return;
             }
             var items = ItemsOf(player);
             if (items.FreeCell(PlayerInventories.MainInventory, 1, 1, ShapeOf) is not { } cell)
             {
-                await player.Commands!.Reply("No room in the inventory");
+                await player.Commands!.Reply("背包空间不足");
                 return;
             }
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /cluster_jewel {size} {passives} {sockets}");
             string themeName = ItemsFor(player).ByHash(jewel.TypeHash) is { } made && ClusterJewels.ThemeOf(made, jewel) is { } theme ? theme.Name : "no theme";
-            await player.Commands!.Reply($"Cluster jewel ({args[0]}, {themeName}, {passives} passive(s), {sockets} socket(s)) added to the inventory");
+            await player.Commands!.Reply($"已将星团珠宝（{args[0]}，{themeName}，{passives} 点天赋，{sockets} 个插槽）加入背包");
         })
         .Add("corrupt", "/corrupt (dev: marks the held item corrupted, e.g. to make a corrupted magic jewel)", async _ =>
         {
             var items = ItemsOf(player);
-            if (items.Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("Hold an item first"); return; }
+            if (items.Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
             if (items.Change(PlayerInventories.Cursor, held.Id, it => it with { Corrupted = true }) is not { } changed) return;
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.Cursor),
                 items.NextRevision(PlayerInventories.Cursor), [held.Id], [changed]), "0x00bf cursor: corrupted");
@@ -804,7 +804,7 @@ static class GmCommands
             if (args.Length == 0) throw new ArgumentException("which gem?");
             if (ItemsFor(player).Error is { } error) { await player.Commands!.Reply(error); return; }
             string query = string.Join(' ', args);
-            if (ItemsFor(player).FindGem(query) is not var (type, variant) || ItemsFor(player).Gem(type) is not { } gem) { await player.Commands!.Reply($"No gem \"{query}\""); return; }
+            if (ItemsFor(player).FindGem(query) is not var (type, variant) || ItemsFor(player).Gem(type) is not { } gem) { await player.Commands!.Reply($"没有名为 \"{query}\" 的宝石"); return; }
             if (!CanCreateStandalone(type))
             {
                 await player.Commands!.Reply(Unsupported(variant.Name, type));
@@ -812,10 +812,10 @@ static class GmCommands
             }
             int level = numbers.Count > 0 ? numbers[0] : 1, quality = numbers.Count > 1 ? numbers[1] : 0;
             // Corruption (one level over the cap, quality up to 23%) is not modelled yet: the uncorrupted limits.
-            if (level < 1 || level > gem.MaxLevel) { await player.Commands!.Reply($"{variant.Name} has levels 1 to {gem.MaxLevel}"); return; }
-            if (quality is < 0 or > 20) { await player.Commands!.Reply("Quality is 0 to 20"); return; }
+            if (level < 1 || level > gem.MaxLevel) { await player.Commands!.Reply($"{variant.Name} 的等级范围为 1 到 {gem.MaxLevel}"); return; }
+            if (quality is < 0 or > 20) { await player.Commands!.Reply("品质范围为 0 到 20"); return; }
             var items = ItemsOf(player);
-            if (items.FreeCell(PlayerInventories.MainInventory, type.Width, type.Height, ShapeOf) is not { } cell) { await player.Commands!.Reply("No room in the inventory"); return; }
+            if (items.FreeCell(PlayerInventories.MainInventory, type.Width, type.Height, ShapeOf) is not { } cell) { await player.Commands!.Reply("背包空间不足"); return; }
             var created = ItemCatalog.Create(type) with { GemExperience = gem.ExperienceFor(level), GemVariant = variant.Index, Quality = (byte)quality };
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, created));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
@@ -842,7 +842,7 @@ static class GmCommands
             foreach (var (row, item, _) in items.ChangeSocketedGems((_, gem) =>
                 ItemsFor(player).ByHash(gem.TypeHash) is { } baseType && ItemsFor(player).Gem(baseType) is { } type ? gem with { GemExperience = Set(gem, type) } : null))
                 changed.Add((row, item));
-            if (changed.Count == 0) { await player.Commands!.Reply("No gem to change"); return; }
+            if (changed.Count == 0) { await player.Commands!.Reply("没有可更改的宝石"); return; }
             foreach (var row in changed.GroupBy(c => c.Row))
                 await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(row.Key), items.NextRevision(row.Key),
                     [.. row.Select(c => c.Item.Id)], [.. row.Select(c => c.Item)]),
@@ -865,13 +865,13 @@ static class GmCommands
             uint deviceId;
             lock (player.HideoutDoodads) deviceId = player.HideoutDoodads.Keys.FirstOrDefault();
             if (deviceId != 0) SendMapPortalsLater(player, deviceId, MapDevice.OpenOf(CharacterName(player))?.Area.Hash16 ?? player.Layout.Hash, MapPortalListMs);
-            await player.Commands!.Reply($"Portal 0x{id:x}: type {type}, created {created}, " + (openMs >= 0 ? $"opens after {openMs} ms" : "not opened"));
+            await player.Commands!.Reply($"传送门 0x{id:x}：类型 {type}，创建于 {created}，" + (openMs >= 0 ? $"{openMs} 毫秒后开启" : "未开启"));
         })
         .Add("cosmetic", "/cosmetic [portal [name, number or part of a name] | list [filter] | off] (the portal cosmetic: the shop effect replaces the base portal visual)", async args =>
         {
             if (args.Length == 0)
             {
-                await player.Commands!.Reply($"{Cosmetics.Portals.Count} portal effects. " +
+                await player.Commands!.Reply($"{Cosmetics.Portals.Count} 个传送门特效。" +
                     "/cosmetic list <part of a name> lists the ones that have it, /cosmetic portal <number or name> applies one.");
                 return;
             }
@@ -899,7 +899,7 @@ static class GmCommands
             if (filter.Length == 0)
             {
                 // Nothing named: the first page of the list, so the numbers that pick one are right there.
-                await player.Commands!.Reply($"{Cosmetics.Portals.Count} portal effects: " + string.Join(", ", Cosmetics.Portals.Take(12)) +
+                await player.Commands!.Reply($"{Cosmetics.Portals.Count} 个传送门特效：" + string.Join(", ", Cosmetics.Portals.Take(12)) +
                     (Cosmetics.Portals.Count > 12 ? ", ..." : "") + " — use a number, a name or a piece of one.");
                 return;
             }
@@ -909,7 +909,7 @@ static class GmCommands
             {
                 // Several contain what was typed: name them with the numbers that pick one, rather than guessing which was
                 // meant. The next /cosmetic with one of the numbers (or a longer fragment) applies it.
-                await player.Commands!.Reply($"{matches.Count} portal effects match \"{filter}\": " +
+                await player.Commands!.Reply($"{matches.Count} 个传送门特效匹配 \"{filter}\"：" +
                     string.Join(", ", matches.Take(12).Select(c => c.ToString())) + (matches.Count > 12 ? ", ..." : "") +
                     ". Add more of the name, or use one of the numbers.");
                 return;
@@ -920,7 +920,7 @@ static class GmCommands
             player.Character.CosmeticPortalVariation = (ushort)cosmetic.Index;
             CharacterSaves.SetPortalCosmetic(CharacterName(player), player.Character.CosmeticPortalVariation);   // survives a relog
             bool applied = await ResendMapPortals(player);
-            await player.Commands!.Reply($"portal: {cosmetic.Name} (variation {cosmetic.Index})" +
+            await player.Commands!.Reply($"传送门：{cosmetic.Name}（变体 {cosmetic.Index}）" +
                 (applied ? ", applied to the open portals" : ", the next portal uses it"));
         })
         .Add("portal_rotation", "/portal_rotation <degrees> (dev: turn the map portals around the vertical axis; rebuilds the ones standing)", async args =>
@@ -942,14 +942,14 @@ static class GmCommands
                 if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("which mod?");
                 ModSection? setSection = null;
                 if (args.Length > 1 && ParseSection(args[0]) is { } parsed) { setSection = parsed; args = args[1..]; }
-                if (ItemsFor(player).Mods.Find(args[0]) is not { } setMod) { await player.Commands!.Reply($"No mod \"{args[0]}\" in Mods.dat"); return; }
-                if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("Hold an item first"); return; }
+                if (ItemsFor(player).Mods.Find(args[0]) is not { } setMod) { await player.Commands!.Reply($"Mods.dat 中没有词缀 \"{args[0]}\""); return; }
+                if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
                 var setValues = args[1..].Select(int.Parse).ToList();
                 var replacement = setMod.With(setSection ?? setMod.DefaultSection, setValues, Random.Shared);
                 int existing = held.Item.Mods.Select((m, index) => (m, index))
                     .Where(p => p.m.Hash == replacement.Hash && (setSection is null || p.m.Section == setSection))
                     .Select(p => p.index).DefaultIfEmpty(-1).First();
-                if (existing < 0) { await player.Commands!.Reply($"The held item has no {setMod.Id}; use /item_mod to add it"); return; }
+                if (existing < 0) { await player.Commands!.Reply($"手中的物品没有 {setMod.Id}；请先用 /item_mod 添加"); return; }
                 var targetSection = held.Item.Mods[existing].Section;
                 replacement = replacement with { Section = targetSection };
                 await ChangeHeldItem(player, i =>
@@ -967,9 +967,9 @@ static class GmCommands
                 if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("which mod?");
                 ModSection? removeSection = null;
                 if (args.Length > 1 && ParseSection(args[0]) is { } parsed) { removeSection = parsed; args = args[1..]; }
-                if (ItemsFor(player).Mods.Find(args[0]) is not { } removeMod) { await player.Commands!.Reply($"No mod \"{args[0]}\" in Mods.dat"); return; }
-                if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("Hold an item first"); return; }
-                if (!ItemModEdits.Contains(held.Item, removeMod.Hash, removeSection)) { await player.Commands!.Reply($"The held item has no {removeMod.Id}"); return; }
+                if (ItemsFor(player).Mods.Find(args[0]) is not { } removeMod) { await player.Commands!.Reply($"Mods.dat 中没有词缀 \"{args[0]}\""); return; }
+                if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
+                if (!ItemModEdits.Contains(held.Item, removeMod.Hash, removeSection)) { await player.Commands!.Reply($"手中的物品没有 {removeMod.Id}"); return; }
                 var removed = held.Item.Mods.First(m => m.Hash == removeMod.Hash && (removeSection is null || m.Section == removeSection));
                 await ChangeHeldItem(player,
                     i => ItemModEdits.Remove(i, removeMod.Hash, removeSection),
@@ -986,7 +986,7 @@ static class GmCommands
                     $"mods cleared{(only is { } o ? $" ({o})" : "")}");
                 return;
             }
-            if (ItemsFor(player).Mods.Find(args[0]) is not { } mod) { await player.Commands!.Reply($"No mod \"{args[0]}\" in Mods.dat"); return; }
+            if (ItemsFor(player).Mods.Find(args[0]) is not { } mod) { await player.Commands!.Reply($"Mods.dat 中没有词缀 \"{args[0]}\""); return; }
             var values = args[1..].Select(int.Parse).ToList();
             var added = mod.With(section ?? mod.DefaultSection, values, Random.Shared);
             await ChangeHeldItem(player, i => i with { Mods = [.. i.Mods, added] }, $"+ {ItemsFor(player).Mods.Describe(added)}");
@@ -1003,7 +1003,7 @@ static class GmCommands
             await ChangeHeldItem(player, i => MaxRolled(player, i), "as well rolled as it can be"))
         .Add("item_mods", "/item_mods (the held item's rarity and mods)", async args =>
         {
-            if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("Hold an item first"); return; }
+            if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
             await player.Commands!.Reply($"{(held.Item.NameWords.Count > 0 ? RollsFor(player).NameOf(held.Item.NameWords) + ", " : "")}" +
                 $"{ItemsFor(player).ByHash(held.Item.TypeHash)?.Name} ilvl {held.Item.ItemLevel}, {held.Item.Rarity}" +
                 $"{(held.Item.Identified ? "" : ", unidentified")}: " +
@@ -1012,11 +1012,11 @@ static class GmCommands
         .Add("base_defence", "/base_defence [0 to 31] (show or set the held armour's shared defence base roll)", async args =>
         {
             if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..])
-            { await player.Commands!.Reply("Hold an armour item first"); return; }
+            { await player.Commands!.Reply("请先拿起一件护甲"); return; }
             if (!held.Item.Components.Contains("Armour"))
-            { await player.Commands!.Reply("The held item has no Armour component"); return; }
+            { await player.Commands!.Reply("手中的物品没有护甲组件"); return; }
             if (args.Length == 0)
-            { await player.Commands!.Reply($"Defence base roll: {held.Item.DefenceBaseRoll} (ordinary range 0 to 31)"); return; }
+            { await player.Commands!.Reply($"防御基底掷值：{held.Item.DefenceBaseRoll}（普通范围 0 到 31）"); return; }
             if (args.Length != 1 || !byte.TryParse(args[0], out byte roll) || roll > Item.MaximumDefenceBaseRoll)
                 throw new ArgumentException("defence base roll 0 to 31");
             await ChangeHeldItem(player, i => i with { DefenceBaseRoll = roll },
@@ -1024,7 +1024,7 @@ static class GmCommands
         })
         .Add("item_state", "/item_state [corrupted|mirrored|split|synthesised|shaper|elder|crusader|redeemer|hunter|warlord|clear …] (switches them on the held item; without a state, shows them)", async args =>
         {
-            if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("Hold an item first"); return; }
+            if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
             if (args.Length == 0) { await player.Commands!.Reply(ItemStates.Describe(held.Item)); return; }
             var result = args.Aggregate(held.Item, (item, state) => ItemStates.Toggle(item, state) ?? throw new ArgumentException($"no state {state}"));
             await ChangeHeldItem(player, i => args.Aggregate(i, (item, state) => ItemStates.Toggle(item, state)!),
@@ -1039,9 +1039,9 @@ static class GmCommands
         })
         .Add("sockets", "/sockets [colours] (the held item's sockets: R G B W, linked within a word, e.g. /sockets RRGBBB a 6-link, /sockets RRG B a 3-link and a single; without colours, shows them; Game_SOCKET_CAPACITY=1..6 lets any socketable base take that many, e.g. a 6-link wand)", async args =>
         {
-            if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("Hold an item first"); return; }
-            if (args.Length == 0) { await player.Commands!.Reply($"sockets: {SocketLayout.Describe(held.Item)}"); return; }
-            if (ItemsFor(player).ByHash(held.Item.TypeHash) is not { } type) { await player.Commands!.Reply("Unknown item type"); return; }
+            if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
+            if (args.Length == 0) { await player.Commands!.Reply($"插槽：{SocketLayout.Describe(held.Item)}"); return; }
+            if (ItemsFor(player).ByHash(held.Item.TypeHash) is not { } type) { await player.Commands!.Reply("未知的物品类型"); return; }
             if (SocketLayout.Parse(args, out string? error) is not var (colours, links)) throw new ArgumentException(error);
             int capacity = SocketLayout.CapacityOverride;
             if (SocketLayout.Apply(held.Item, type, colours, links, out error, capacity) is not { } result) { await player.Commands!.Reply(error!); return; }
@@ -1053,7 +1053,7 @@ static class GmCommands
             if (args.Length == 0 || !int.TryParse(args[0], out int level) || level is < 1 or > 100) throw new ArgumentException("level 1 to 100");
             await SetLevel(player, level);
             var r = await SynchronizeAccountLevel(player);
-            if (!r.Ok) await player.Commands!.Reply($"Level saved locally; account update failed: {r.Error}");
+            if (!r.Ok) await player.Commands!.Reply($"等级已在本地保存；账号更新失败：{r.Error}");
         })
         .Add("add_xp", "/add_xp <amount> (experience as from a kill: levels up, saved)", async args =>
         {
@@ -1069,7 +1069,7 @@ static class GmCommands
             {
                 var current = Game.AscendancyRules.Validate(baseClass, player.Character.MainAscendancy);
                 int spent = Game.AscendancyRules.SpentPoints(baseClass, player.Character.MainAscendancy);
-                await player.Commands!.Reply($"Main ascendancy - {current?.Name ?? "none"}. Ascendancy points {spent}/{player.Character.MainAscendancy.EarnedPoints}.\n" +
+                await player.Commands!.Reply($"主升华 - {current?.Name ?? "无"}。升华点 {spent}/{player.Character.MainAscendancy.EarnedPoints}。\n" +
                     string.Join("\n", choices.Select(c => $"/ascendancy {c.Identity.Family.Name().ToLowerInvariant()} {c.Name}")));
                 return;
             }
@@ -1082,11 +1082,11 @@ static class GmCommands
             AscendancyClientCompatibility.RequirePlayable(player, chosen.Identity);
             if (player.Character.MainAscendancy.Selection == chosen.Identity)
             {
-                await player.Commands!.Reply($"{chosen.Name} is already your main ascendancy.");
+                await player.Commands!.Reply($"{chosen.Name} 已是你的主升华。");
                 return;
             }
             Game.SelectMainAscendancy(player, chosen);
-            await player.Commands!.Reply($"Main ascendancy selected - {chosen.Name}. Reloading the area to show its tree.");
+            await player.Commands!.Reply($"已选择主升华 —— {chosen.Name}。正在重新载入区域以显示其天赋树。");
             await ChangeArea(player, new PendingTransfer(player.Layout.Hash, 0, false), $"ascendancy {chosen.Name}");
         })
         .Add("ascendancy_points", "/ascendancy_points <normal|cruel|merciless|eternal|all> (dev: grant each Labyrinth's two ascendancy points once)", async args =>
@@ -1094,13 +1094,13 @@ static class GmCommands
             if (args.Length != 1) throw new ArgumentException("a Labyrinth tier or all");
             string tier = args[0].ToLowerInvariant();
             int earned = await Game.AwardAscendancyPoints(player, tier == "all" ? global::AscendancyRules.AwardKeys : [tier]);
-            await player.Commands!.Reply($"Ascendancy points earned - {earned}; each tier can be earned once.");
+            await player.Commands!.Reply($"已获得升华点数 —— {earned}；每一阶只能获得一次。");
         })
         .Add("reset_ascendancy", "/reset_ascendancy (refund all ascendancy nodes; five refund points per node/effect, choice shells are free)", async _ =>
         {
-            if (player.Character.MainAscendancy.Allocated.Count == 0) { await player.Commands!.Reply("No ascendancy passives allocated."); return; }
+            if (player.Character.MainAscendancy.Allocated.Count == 0) { await player.Commands!.Reply("尚未分配任何升华天赋。"); return; }
             var error = await ChangePassives(player, player.Character.MainAscendancy.Allocated.ToArray(), false, "/reset_ascendancy", refundPoints: true);
-            await player.Commands!.Reply(error ?? "Ascendancy passives refunded; you can choose another main ascendancy.");
+            await player.Commands!.Reply(error ?? "已退还升华天赋点；你可以选择另一个主升华。");
         })
         .Add("descendancy", "/descendancy [name|none|open [row|name]|refund <node|all>] (dev: the second ascendancy layer 0x33's spare byte selects: Affliction's Wildwood specialisations and the 3.29 Bloodline classes; open shows the client's Descendancy class selector)", async args =>
         {
@@ -1116,7 +1116,7 @@ static class GmCommands
             if (args.Length == 0)
             {
                 var current = Game.Descendancies.Rows.FirstOrDefault(r => r.Index == player.Character.DescendancyRow);
-                await player.Commands!.Reply($"Descendancy - {(current is { Index: > 0 } ? current.Name : "none")}.\n" +
+                await player.Commands!.Reply($"Descendancy - {(current is { Index: > 0 } ? current.Name : "无")}。\n" +
                     string.Join("\n", Game.Descendancies.Rows.Where(r => r.Index != 0).Select(r => $"/descendancy {r.Id}")));
                 return;
             }
@@ -1131,14 +1131,14 @@ static class GmCommands
                 if (descRow == 0)
                     throw new ArgumentException("no Descendancy chosen; pass a row name or number, for example /descendancy open 6");
                 string descName = Game.Descendancies.Rows.FirstOrDefault(r => r.Index == descRow)?.Name ?? "?";
-                await player.Commands!.Reply($"0x7b kind 0x4c row {descRow} ({descName})");
+                await player.Commands!.Reply($"0x7b 类型 0x4c 行 {descRow}（{descName}）");
                 await Game.OpenDescendancySelector(player, descRow);
                 return;
             }
             if (args[0].Equals("refund", StringComparison.OrdinalIgnoreCase))
             {
                 if (args.Length != 2) throw new ArgumentException("a node or all");
-                if (player.Character.DescendancyNodes.Count == 0) { await player.Commands!.Reply("No descendancy nodes are allocated."); return; }
+                if (player.Character.DescendancyNodes.Count == 0) { await player.Commands!.Reply("尚未分配任何 Descendancy 节点。"); return; }
                 ushort[] nodes = !args[1].Equals("all", StringComparison.OrdinalIgnoreCase)
                     ? [ushort.Parse(args[1])]
                     : [.. player.Character.DescendancyNodes];
@@ -1146,14 +1146,14 @@ static class GmCommands
                     if (!player.Character.DescendancyNodes.Contains(n)) throw new ArgumentException($"{n} is not an allocated descendancy node");
                 string? refundError = await ChangePassives(player, nodes, allocate: false,
                     "/descendancy refund", refundPoints: true);
-                await player.Commands!.Reply(refundError ?? $"Refunded {nodes.Length} descendancy node(s).");
+                await player.Commands!.Reply(refundError ?? $"已退还 {nodes.Length} 个 Descendancy 节点。");
                 return;
             }
             if (args[0].Equals("none", StringComparison.OrdinalIgnoreCase))
             {
                 Game.SelectDescendancyForDevelopment(player, 0);
                 await ClearAzmeriClass(keep: 0);
-                await player.Commands!.Reply("Descendancy cleared. Reloading the area to show the change.");
+                await player.Commands!.Reply("已清除 Descendancy。正在重新载入区域以显示变更。");
                 await ChangeArea(player, new PendingTransfer(player.Layout.Hash, 0, false), "descendancy none");
                 return;
             }
@@ -1171,7 +1171,7 @@ static class GmCommands
             Game.SelectDescendancyForDevelopment(player, row.Index);
             await ClearAzmeriClass(keep: row.Index);
             if (azmeri.Length > 0) await SetQuestFlags(player, azmeri);
-            await player.Commands!.Reply($"Descendancy selected - {row.Name} (row {row.Index})" +
+            await player.Commands!.Reply($"已选择 Descendancy —— {row.Name}（行 {row.Index}）" +
                 (azmeri.Length > 0 ? " with its Azmeri flags" : "") + ". Reloading the area to show its tree.");
             await ChangeArea(player, new PendingTransfer(player.Layout.Hash, 0, false), $"descendancy {row.Name}");
         })
@@ -1180,7 +1180,7 @@ static class GmCommands
             if (args.Length == 0 || !long.TryParse(args[0], out long delta)) throw new ArgumentException("an amount of gold (negative takes gold)");
             uint gold = PersonalStashOf(player).AddGold(delta);
             await Send(player, InstanceEntities.Gold(gold), $"0x02aa gold: {gold} (/gold {delta})");
-            await player.Commands!.Reply($"Gold: {gold}");
+            await player.Commands!.Reply($"金币：{gold}");
         })
         .Add("add_passive_points", "/add_passive_points <n> (dev: add n extra passive skill points, saved)", async args =>
         {
@@ -1194,7 +1194,7 @@ static class GmCommands
             });
             player.Character.ExtraPassivePoints = total;
             await SendPassives(player);
-            await player.Commands!.Reply($"{add} extra passive point(s) added; {total} extra total.");
+            await player.Commands!.Reply($"已增加 {add} 点额外天赋点；额外天赋点总计 {total}。");
         })
         .Add("add_refund_points", "/add_refund_points <n> (dev: add n refund points, saved)", async args =>
         {
@@ -1208,20 +1208,20 @@ static class GmCommands
             player.Character.RefundPoints = total;
             player.Character.SavedPassiveProgress = new(player.Character.MainAscendancy, player.Character.Passives, player.Character.MasteryEffects, total);
             await SendPassives(player);
-            await player.Commands!.Reply($"{add} refund point(s) added; {total} total.");
+            await player.Commands!.Reply($"已增加 {add} 点洗点点；总计 {total}。");
         })
         .Add("add_passive", "/add_passive <PassiveSkillGraphId> [...] (dev: allocate a connected set of passive nodes)", async args =>
         {
             if (args.Length == 0 || args.Any(a => !ushort.TryParse(a, out _))) throw new ArgumentException("PassiveSkillGraphId numbers");
             ushort[] nodes = [.. args.Select(ushort.Parse)];
             string? error = await ChangePassives(player, nodes, allocate: true, "/add_passive");
-            await player.Commands!.Reply(error ?? $"Passives {string.Join(", ", nodes)} allocated.");
+            await player.Commands!.Reply(error ?? $"已分配天赋 {string.Join(", ", nodes)}。");
         })
         .Add("reset_passives", "/reset_passives (refunds every passive, saved)", async _ =>
         {
             var (_, _, nodes, _) = PassiveState(player);
             await ChangePassives(player, nodes, allocate: false, "/reset_passives");
-            await player.Commands!.Reply($"{nodes.Count} passive(s) refunded.");
+            await player.Commands!.Reply($"已退还 {nodes.Count} 点天赋。");
         })
         .Add("resistances", "/resistances (your uncapped and capped fire/cold/lightning/chaos resistance)", async _ =>
         {
@@ -1244,7 +1244,7 @@ static class GmCommands
             if (!TrySyntheticEnemyHit(player, type, amount, false, false, false, out var hit,
                 ranged: args.Length > 2 && args[2] == "ranged"))
             {
-                await player.Commands!.Reply(player.PlayerLife == 0 ? "You are already dead." : "Enemy test hit rejected while paused or leaving.");
+                await player.Commands!.Reply(player.PlayerLife == 0 ? "你已经死亡。" : "暂停或正在离开时，敌方测试命中被拒绝。");
                 return;
             }
             if (args.Contains("freeze"))
@@ -1267,14 +1267,14 @@ static class GmCommands
                 await SendPlayerMana(player, $"0x01b1 player mana {hit.Mana} ({(long)hit.Mana - hit.ManaBefore:+0;-0})");
             if (life == 0)
                 await PlayerDied(player, $"0x0055 death screen ({player.Character.League ?? "?"} league, dev hit)");
-            await player.Commands!.Reply($"{type}: {amount} → {dealt} after {mitigation}; life {life}/{player.PlayerMaxLife}" +
+            await player.Commands!.Reply($"{type}：{amount} → {dealt}（经 {mitigation} 减免后）；生命 {life}/{player.PlayerMaxLife}" +
                 $"{(hit.Mana != hit.ManaBefore ? $", mana {hit.Mana} ({(long)hit.Mana - hit.ManaBefore:+0;-0})" : "")}.");
         })
         .Add("suppression", "/suppression (Spell Suppression chance, roll and damage reduction)", async _ =>
         {
             var (chance, effect, lucky, unlucky) = Suppression(player);
             double effective = DamageModel.EffectiveSuppressionChance(chance, lucky, unlucky);
-            await player.Commands!.Reply($"Spell Suppression: {chance}% chance (cap {DamageModel.SpellSuppressionChanceCap}%, effective {effective:0.#}%" +
+            await player.Commands!.Reply($"法术抑制：{chance}% 几率（上限 {DamageModel.SpellSuppressionChanceCap}%，实际 {effective:0.#}%" +
                 $"{(lucky ? ", lucky" : "")}{(unlucky ? ", unlucky" : "")}), {effect}% less damage on a suppressed spell hit.");
         })
         .Add("suppression_luck", "/suppression_luck <lucky|unlucky|off> (dev: force a lucky/unlucky suppression roll)", async args =>
@@ -1286,7 +1286,7 @@ static class GmCommands
             player.ForceSpellSuppressionUnlucky = unlucky;
             player.Pools = PoolsFor(player, player.Pools.Level);
             await SendCharacterStats(player, PlayerStatChange.Sources);
-            await player.Commands!.Reply($"Spell Suppression roll: {(lucky ? "lucky" : unlucky ? "unlucky" : "normal")}.");
+            await player.Commands!.Reply($"法术抑制掷骰：{(lucky ? "幸运" : unlucky ? "不幸" : "普通")}。");
         })
         .Add("accuracy", "/accuracy [monster level] (accuracy rating and attack hit chance; default: your level)", async args =>
         {
@@ -1305,7 +1305,7 @@ static class GmCommands
                 ? $" Targets gain {player.Pools.AccuracyMoreVsUniquePct:0.#}% more accuracy against unique enemies and " +
                   $"{player.Pools.AccuracyMoreInCloseRangePct:0.#}% more within the 20-unit close range, applied per attack roll."
                 : "";
-            await player.Commands!.Reply($"Accuracy {player.Pools.Accuracy} ({player.Pools.AccuracyPct}% increased): " +
+            await player.Commands!.Reply($"命中值 {player.Pools.Accuracy}（提高 {player.Pools.AccuracyPct}%）：" +
                 $"{chance}% chance to hit a level {level} monster (evasion {evasion}), " +
                 $"{evasiveChance}% against evasive monsters (evasion {evasiveEvasion}). Spells always hit." + withMastery);
         })
@@ -1323,7 +1323,7 @@ static class GmCommands
             int evasion = PlayerEvasion(player, player.Clock.Elapsed.TotalSeconds);
             int hitChance = DamageModel.AccuracyHitChance(evasion, monsterAccuracy);
             int reduction = DamageModel.ArmourReduction(player.Pools.Armour, monsterDamage);
-            await player.Commands!.Reply($"Armour {player.Pools.Armour} ({player.Pools.ArmourPct}% increased): " +
+            await player.Commands!.Reply($"护甲 {player.Pools.Armour}（提高 {player.Pools.ArmourPct}%）：" +
                 $"{reduction}% physical reduction against a level {level} monster hit ({monsterDamage}), " +
                 $"evasion {evasion} ({player.Pools.EvasionPct}% increased): {100 - hitChance}% chance to evade " +
                 $"(monster accuracy {monsterAccuracy}, {hitChance}% chance to be hit).");
@@ -1343,7 +1343,7 @@ static class GmCommands
             int auraEffect = player.Pools.AuraEffectPct;
             string list = auras.Count == 0 ? "none" : string.Join(", ", auras.Select(a =>
                 $"{a.Name} ({a.ManaFlat} flat, {a.ManaPercent / 100.0:0.##}% {(a.ReservesLife ? "life" : "mana")})"));
-            await player.Commands!.Reply($"Auras: {list}. Mana {player.PlayerMana}/{maxMana}, {reserved} reserved " +
+            await player.Commands!.Reply($"光环：{list}。魔力 {player.PlayerMana}/{maxMana}，已保留 {reserved} " +
                 $"({maxMana - reserved} unreserved); Life {player.PlayerLife}/{player.PlayerMaxLife}, {player.PlayerReservedLife} reserved. " +
                 $"Reservation efficiency mana {efficiency}%, life {player.Pools.LifeReservationEfficiencyPct}%, aura effect {auraEffect}%.");
         })
@@ -1354,7 +1354,7 @@ static class GmCommands
             if (!int.TryParse(args[1], out int amount) || amount <= 0) throw new ArgumentException("a positive amount");
             if (!TrySyntheticEnemyHit(player, type, amount, false, true, true, out var hit))
             {
-                await player.Commands!.Reply(player.PlayerLife == 0 ? "You are already dead." : "Enemy test hit rejected while paused or leaving.");
+                await player.Commands!.Reply(player.PlayerLife == 0 ? "你已经死亡。" : "暂停或正在离开时，敌方测试命中被拒绝。");
                 return;
             }
             int dealt = hit.Damage; string mitigation = hit.Mitigation; uint life = hit.Life;
@@ -1372,7 +1372,7 @@ static class GmCommands
             if (life == 0)
                 await PlayerDied(player, $"0x0055 death screen ({player.Character.League ?? "?"} league, dev spell hit)");
             double effective = DamageModel.EffectiveSuppressionChance(chance, lucky, unlucky);
-            await player.Commands!.Reply($"{type} spell hit: {amount} → {dealt} after {mitigation}; " +
+            await player.Commands!.Reply($"{type} 法术命中：{amount} → {dealt}（经 {mitigation} 减免后）；" +
                 $"suppression {(suppressed ? "rolled" : "not rolled")} ({chance}% chance, effective {effective:0.#}%" +
                 $"{(lucky ? ", lucky" : "")}{(unlucky ? ", unlucky" : "")}); life {life}/{player.PlayerMaxLife}.");
         })
@@ -1388,7 +1388,7 @@ static class GmCommands
         .Add("block", "/block (attack and spell block chance and caps)", async _ =>
         {
             var p = player.Pools;
-            await player.Commands!.Reply($"Block {p.BlockChance}% (max {p.BlockChanceMax}%, uncapped {p.BlockChanceUncapped}%, effective {DamageModel.EffectiveBlockChance(p.BlockChance, p.AttackBlockLucky, p.AttackBlockUnlucky):0.#}%), " +
+            await player.Commands!.Reply($"格挡 {p.BlockChance}%（上限 {p.BlockChanceMax}%，未封顶 {p.BlockChanceUncapped}%，实际 {DamageModel.EffectiveBlockChance(p.BlockChance, p.AttackBlockLucky, p.AttackBlockUnlucky):0.#}%），" +
                 $"spell block {p.SpellBlockChance}% (max {p.SpellBlockChanceMax}%, uncapped {p.SpellBlockChanceUncapped}%, effective {DamageModel.EffectiveBlockChance(p.SpellBlockChance, p.SpellBlockLucky, p.SpellBlockUnlucky):0.#}%)" +
                 $"{(p.AttackBlockLucky ? "; attack lucky" : "")}{(p.SpellBlockLucky ? "; spell lucky" : "")}{(p.AttackBlockUnlucky ? "; attack unlucky" : "")}{(p.SpellBlockUnlucky ? "; spell unlucky" : "")}.");
         })
@@ -1401,7 +1401,7 @@ static class GmCommands
             player.ForceSpellBlockLucky = spell;
             player.Pools = PoolsFor(player, player.Pools.Level);
             await SendCharacterStats(player, PlayerStatChange.Sources);
-            await player.Commands!.Reply($"Lucky block: attack {(attack ? "on" : "off")}, spell {(spell ? "on" : "off")}.");
+            await player.Commands!.Reply($"幸运格挡：攻击 {(attack ? "开" : "关")}，法术 {(spell ? "开" : "关")}。");
         })
         .Add("blockhit", "/blockhit <attack|spell> <fire|cold|lightning|chaos|physical> <damage> (dev: hit through block and resistance)", async args =>
         {
@@ -1412,7 +1412,7 @@ static class GmCommands
             if (!int.TryParse(args[2], out int amount) || amount <= 0) throw new ArgumentException("a positive amount");
             if (!TrySyntheticEnemyHit(player, type, amount, true, spell, false, out var hit))
             {
-                await player.Commands!.Reply(player.PlayerLife == 0 ? "You are already dead." : "Enemy test hit rejected while paused or leaving.");
+                await player.Commands!.Reply(player.PlayerLife == 0 ? "你已经死亡。" : "暂停或正在离开时，敌方测试命中被拒绝。");
                 return;
             }
             int dealt = hit.Damage; string mitigation = hit.Mitigation; uint life = hit.Life;
@@ -1430,7 +1430,7 @@ static class GmCommands
                     $"0x01b1 player mana {mana} ({(long)mana - manaBefore:+0;-0}{(blocked ? ", blocked" : "")})");
             if (life == 0)
                 await PlayerDied(player, $"0x0055 death screen ({player.Character.League ?? "?"} league, dev block hit)");
-            await player.Commands!.Reply($"{(spell ? "Spell" : "Attack")} hit: {amount} → {dealt}; {(blocked ? "blocked" : "not blocked")} ({chance}% chance); life {life}/{player.PlayerMaxLife}.");
+            await player.Commands!.Reply($"{(spell ? "法术" : "攻击")}命中：{amount} → {dealt}；{(blocked ? "已格挡" : "未格挡")}（{chance}% 几率）；生命 {life}/{player.PlayerMaxLife}。");
         })
         .Add("god", "/god [on | stats | immune | off] (toggles, or on/off: damage immunity (coverage depends on server version), 1000% increased attack and cast speed, 100% of life and 10 000 mana regenerated per second, 200% increased area of effect, +10 000 life, +1000 attributes; stats: the boosts alone, taking damage; immune is the same as on; kept across area changes)",
             args => god.Command(player, args))
@@ -1439,7 +1439,7 @@ static class GmCommands
             if (args.Length == 0) throw new ArgumentException("percent or off");
             int? value = args[0].Equals("off", StringComparison.OrdinalIgnoreCase) ? null : int.Parse(args[0]);
             SetBuffStat(player, AoeBuff, Stat.BaseSkillAreaOfEffectPlusPct, value);
-            await player.Commands!.Reply(value is int v ? $"Increased area of effect {v:+0;-0}% in this area." : "Increased area of effect: the character's own.");
+            await player.Commands!.Reply(value is int v ? $"本区域范围效果提高 {v:+0;-0}%。" : "范围效果：角色自身数值。");
         })
         .Add("heal", "/heal (full life; also revives: 0x1b1 from 0 runs the client's revive)", async _ =>
         {
@@ -1465,7 +1465,7 @@ static class GmCommands
             if (what == "pos" && rest.Length != (rest[0] == "here" ? 1 : 2)) throw new ArgumentException("pos here | x y | +dx +dy");
             if (what is "rot" or "z" or "index" && rest.Length != 1) throw new ArgumentException($"{what} needs one value");
             var (px, py) = player.Walk.Position(player.Clock.Elapsed.TotalSeconds);
-            if (player.Layout.AreaTransitions.Length == 0) { await player.Commands!.Reply("This area has no area transition."); return; }
+            if (player.Layout.AreaTransitions.Length == 0) { await player.Commands!.Reply("此区域没有区域切换点。"); return; }
             var (id, at) = player.Layout.AreaTransitions[0];
             AreaTransitionObject? changed = what switch
             {
@@ -1488,12 +1488,12 @@ static class GmCommands
                     $"0x02bb create area transition {at}");
                 await Send(player, InstanceProtocol.EnterWakeZone(id), $"0x01a9 area transition 0x{id:x} enters wake zone");
             }
-            await player.Commands!.Reply($"Area transition 0x{id:x} at ({at.GridX}, {at.GridY}), {at.Rotation * 180 / MathF.PI:0.#} degrees, " +
+            await player.Commands!.Reply($"区域切换点 0x{id:x} 位于 ({at.GridX}, {at.GridY})，{at.Rotation * 180 / MathF.PI:0.#} 度，" +
                 $"height {at.Height?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "terrain"}, model {at.Model ?? "none"}; you at ({px}, {py}).");
         })
         .Add("quest_flag", "/quest_flag [<QuestFlags Id> [off]] (dev: list, set or clear quest flags, e.g. /quest_flag a1q1-KilledHillock)", async args =>
         {
-            if (args.Length < 1) { await player.Commands!.Reply(string.Join(", ", player.Character.QuestFlags.DefaultIfEmpty("no quest flags"))); return; }
+            if (args.Length < 1) { await player.Commands!.Reply(string.Join(", ", player.Character.QuestFlags.DefaultIfEmpty("没有任务旗标"))); return; }
             bool off = args.Length > 1 && args[1].Equals("off", StringComparison.OrdinalIgnoreCase);
             await SetQuestFlags(player, [args[0]], on: !off);
             await player.Commands!.Reply($"{args[0]} {(off ? "cleared" : "set")}");
@@ -1523,7 +1523,7 @@ static class GmCommands
             int tier = args.Length > 0 && int.TryParse(args[0], out int n) && n is >= 1 and <= 4 ? n : 1;
             string? date = args.FirstOrDefault(a => a.Contains('-'));
             uint seed = date is null ? LabyrinthDay.Seed : LabyrinthDay.SeedOf(DateOnly.ParseExact(date, "yyyy-MM-dd"));
-            await player.Commands!.Reply($"Labyrinth day {seed}, tier {tier}:");
+            await player.Commands!.Reply($"迷宫日 {seed}，层级 {tier}：");
             foreach (var line in LabyrinthDay.Describe(seed, tier)) await player.Commands!.Reply(line);
         })
         .Add("trial_spike_hit", "/trial_spike_hit [<from ms> <to ms>] (dev: how long after firing the Trials of Ascendancy spike traps hit, up to 3000 ms, e.g. /trial_spike_hit 1000 1250)", async args =>
@@ -1532,19 +1532,19 @@ static class GmCommands
                 LabyrinthTrials.SpikeHitWindow = (from / 1000.0, to / 1000.0);
             else if (args.Length != 0) throw new ArgumentException("two times, 0 <= from < to <= 3000");
             var (f, t) = LabyrinthTrials.SpikeHitWindow;
-            await player.Commands!.Reply($"Trial spike traps hit from {f * 1000:0} to {t * 1000:0} ms after firing.");
+            await player.Commands!.Reply($"试炼地刺在发射后 {f * 1000:0} 至 {t * 1000:0} 毫秒命中。");
         })
         .Add("trial_spike_step", "/trial_spike_step [<ms>] (dev: the time between two spike traps of a Trials of Ascendancy ring's wave, from its next wave, e.g. /trial_spike_step 250)", async args =>
         {
             if (args.Length >= 1 && int.TryParse(args[0], out int ms) && ms is >= 50 and <= 3000)
                 LabyrinthTrials.SpikeStepSeconds = ms / 1000.0;
-            await player.Commands!.Reply($"Trial spike rings step {LabyrinthTrials.SpikeStepSeconds * 1000:0} ms a trap.");
+            await player.Commands!.Reply($"试炼地刺环每 {LabyrinthTrials.SpikeStepSeconds * 1000:0} 毫秒触发一个陷阱。");
         })
         .Add("trial_spike_anim", "/trial_spike_anim [<ms>] (dev: how long a Trials of Ascendancy spike trap's Emerge animation (0x1d1) is stretched over, e.g. /trial_spike_anim 2000)", async args =>
         {
             if (args.Length >= 1 && int.TryParse(args[0], out int ms) && ms is >= 100 and <= 6000)
                 LabyrinthTrials.SpikeAnimationSeconds = ms / 1000.0;
-            await player.Commands!.Reply($"Trial spike traps rise over a {LabyrinthTrials.SpikeAnimationSeconds * 1000:0} ms Emerge animation.");
+            await player.Commands!.Reply($"试炼地刺的冒出动画持续 {LabyrinthTrials.SpikeAnimationSeconds * 1000:0} 毫秒。");
         })
         .Add("trial_roomba_damage", "/trial_roomba_damage [<life %> <energy shield %> [<radius>]] (dev: what a Trials of Ascendancy roomba deals a second of maximum life and energy shield while the player is in it, and how near its centre that is in cells, e.g. /trial_roomba_damage 40 25 10)", async args =>
         {
@@ -1557,7 +1557,7 @@ static class GmCommands
                 LabyrinthTrials.RoombaRadius = radius;
             }
             var (l, e) = LabyrinthTrials.RoombaDamagePerSecond;
-            await player.Commands!.Reply($"Trial roombas deal {l * 100:0.#}% of maximum life and {e * 100:0.#}% of maximum energy shield a second within {LabyrinthTrials.RoombaRadius:0.#} cells.");
+            await player.Commands!.Reply($"试炼扫地机在 {LabyrinthTrials.RoombaRadius:0.#} 格范围内每秒造成最大生命 {l * 100:0.#}% 与最大能量护盾 {e * 100:0.#}% 的伤害。");
         })
         .Add("trial_saw_damage", "/trial_saw_damage [<life %> <energy shield %> [<radius>]] (dev: what a Trials of Ascendancy sawblade deals a second of maximum life and energy shield while the player is in it, and how near its centre that is in cells, e.g. /trial_saw_damage 40 50 5)", async args =>
         {
@@ -1570,13 +1570,13 @@ static class GmCommands
                 LabyrinthTrials.SawRadius = radius;
             }
             var (l, e) = LabyrinthTrials.SawDamagePerSecond;
-            await player.Commands!.Reply($"Trial sawblades deal {l * 100:0.#}% of maximum life and {e * 100:0.#}% of maximum energy shield a second within {LabyrinthTrials.SawRadius:0.#} cells.");
+            await player.Commands!.Reply($"试炼锯刃在 {LabyrinthTrials.SawRadius:0.#} 格范围内每秒造成最大生命 {l * 100:0.#}% 与最大能量护盾 {e * 100:0.#}% 的伤害。");
         })
         .Add("trial_dart_poison", "/trial_dart_poison [<percent>] (dev: how much of a Trials of Ascendancy dart's hit, its life share, a poison stack deals a second, from the next hit, e.g. /trial_dart_poison 10)", async args =>
         {
             if (args.Length >= 1 && double.TryParse(args[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double pct) && pct is > 0 and <= 100)
                 LabyrinthTrials.ArrowPoisonPerSecond = pct / 100;
-            await player.Commands!.Reply($"Trial dart poison: {LabyrinthTrials.ArrowPoisonPerSecond * 100:0.#}% of the hit's life share a second, per stack.");
+            await player.Commands!.Reply($"试炼毒镖：每层每秒造成该次命中生命伤害占比的 {LabyrinthTrials.ArrowPoisonPerSecond * 100:0.#}%。");
         })
         .Add("trial_lava", "/trial_lava [<life %> <energy shield %> [<peak s> [<cold s>]]] (dev: what a Trials of Ascendancy hot plate deals a second of maximum life and energy shield, before fire resistance, while its lava lies on it, and how long it stays at its peak and rests cold between its 6 s heating and 7 s cooling, from its next cycle, e.g. /trial_lava 40 50 5 6)", async args =>
         {
@@ -1591,27 +1591,27 @@ static class GmCommands
                 LabyrinthTrials.LavaRestSeconds = rest;
             }
             var (l, e) = LabyrinthTrials.LavaDamagePerSecond;
-            await player.Commands!.Reply($"Trial hot plates deal {l * 100:0.#}% of maximum life and {e * 100:0.#}% of maximum energy shield a second (before fire resistance), " +
+            await player.Commands!.Reply($"试炼火焰踏板每秒造成最大生命 {l * 100:0.#}% 与最大能量护盾 {e * 100:0.#}% 的伤害（火焰抗性结算前），" +
                 $"at the peak {LabyrinthTrials.LavaBurnSeconds:0.#} s, cold {LabyrinthTrials.LavaRestSeconds:0.#} s.");
         })
         .Add("atlas", "/atlas [layout] (dev: show or choose the fallback layout generic maps open)", async args =>
         {
             var atlas = MapDevices.Atlas;
-            if (atlas is null || atlas.Layouts.Count == 0) { await player.Commands!.Reply("No Atlas layouts: extract AtlasNode.json and WorldAreas.json."); return; }
+            if (atlas is null || atlas.Layouts.Count == 0) { await player.Commands!.Reply("没有异界图鉴布局：请提取 AtlasNode.json 与 WorldAreas.json。"); return; }
             if (args.Length == 0)
             {
                 var current = atlas.Selected(CharacterName(player));
-                await player.Commands!.Reply($"Atlas layout: {current?.Name} ({current?.Id}); {atlas.Layouts.Count} layouts available.");
+                await player.Commands!.Reply($"异界图鉴布局：{current?.Name}（{current?.Id}）；可用布局 {atlas.Layouts.Count} 个。");
                 return;
             }
             string query = string.Join(' ', args);
-            if (atlas.Find(query) is not { } layout) { await player.Commands!.Reply($"No Atlas layout \"{query}\"."); return; }
+            if (atlas.Find(query) is not { } layout) { await player.Commands!.Reply($"没有名为 \"{query}\" 的异界图鉴布局。"); return; }
             if (CharacterName(player) is { } character)
             {
                 atlas.Select(character, layout);
                 CharacterSaves.SetAtlasLayout(character, layout.Id);
             }
-            await player.Commands!.Reply($"Atlas layout set to {layout.Name} ({layout.Id}, tier {layout.Tier}).");
+            await player.Commands!.Reply($"异界图鉴布局已设为 {layout.Name}（{layout.Id}，阶级 {layout.Tier}）。");
         })
         .Add("atlas_tree", "/atlas_tree (dev: open the Atlas passive tree; S→C 0x7b kind 0x11)", async _ =>
         {
@@ -1622,7 +1622,7 @@ static class GmCommands
         {
             if (args.Length == 0)
             {
-                await player.Commands!.Reply($"Atlas passive points: {player.Character.AtlasPassivePoints}; " +
+                await player.Commands!.Reply($"异界图鉴天赋点：{player.Character.AtlasPassivePoints}；" +
                     $"preset allocations: {string.Join(", ", player.Character.AtlasPassives.Select((p, i) => $"{i}={p.Count}"))}.");
                 return;
             }
@@ -1632,7 +1632,7 @@ static class GmCommands
             if (CharacterName(player) is { } character)
                 CharacterSaves.SetAtlasPassives(character, player.Character.AtlasPassives, player.Character.AtlasPassivePoints);
             await SendAtlasSlots(player, "/atlas_points");
-            await player.Commands!.Reply($"Atlas passive points: {points}.");
+            await player.Commands!.Reply($"异界图鉴天赋点：{points}。");
         })
         .Add("goto", "/goto <area id or name> [seed] (dev: change area as if through an area transition, e.g. /goto 1_1_3; with a seed, a new instance at that seed, e.g. /goto 1_1_5 1384217569)", async args =>
         {
@@ -1643,7 +1643,7 @@ static class GmCommands
             uint seed = args.Length > 1 && uint.TryParse(args[^1], out var s) && s != 0 ? s : 0;
             string target = string.Join(' ', seed != 0 ? args[..^1] : args);
             if (string.IsNullOrWhiteSpace(target)) throw new ArgumentException("which area?");
-            if (AreaTransitionCatalog.HashOf(target) is not { } hash) { await player.Commands!.Reply($"Unknown area \"{target}\" (needs data/area-transitions.json)."); return; }
+            if (AreaTransitionCatalog.HashOf(target) is not { } hash) { await player.Commands!.Reply($"未知区域 \"{target}\"（需要 data/area-transitions.json）。"); return; }
             if (string.IsNullOrWhiteSpace(AreaTransitionCatalog.NameOf(hash)))
                 throw new ArgumentException("a playable area, not an unnamed placeholder");
             await ChangeArea(player, new PendingTransfer(hash, 0, seed != 0) { Seed = seed },
@@ -1656,8 +1656,8 @@ static class GmCommands
             if (what.Equals("stop", StringComparison.OrdinalIgnoreCase)) { await player.Commands!.Reply(CaptureTour.Stop(character)); return; }
             if (what.Equals("status", StringComparison.OrdinalIgnoreCase)) { await player.Commands!.Reply(CaptureTour.Status(character)); return; }
             string path = string.Join(' ', args);
-            if (!AreaLayouts.Recording) { await player.Commands!.Reply("A tour needs the walk-map recorder: start the servers with live.ps1 -Walkmaps."); return; }
-            if (!File.Exists(path)) { await player.Commands!.Reply($"No file {path} (relative to the Gateway's directory, the repository root)."); return; }
+            if (!AreaLayouts.Recording) { await player.Commands!.Reply("自动巡游需要行走地图记录器：请用 live.ps1 -Walkmaps 启动服务器。"); return; }
+            if (!File.Exists(path)) { await player.Commands!.Reply($"找不到文件 {path}（相对于 Gateway 目录，即仓库根目录）。"); return; }
             await player.Commands!.Reply(CaptureTour.Start(character, path));
             // Not awaited: a step waits for the client to arrive or to fail.
             _ = ContinueTour(player, starting: true);
@@ -1688,7 +1688,7 @@ static class GmCommands
         .Add("waypoints", "/waypoints [all | reset] (list the activated waypoints; dev: activate all and visit every pinned area, or keep only the towns')", async args =>
         {
             var entries = WaypointCatalog.Areas.Entries;
-            if (entries.Count == 0) { await player.Commands!.Reply("No waypoints (needs data/tables/WorldAreas.json)."); return; }
+            if (entries.Count == 0) { await player.Commands!.Reply("没有传送点（需要 data/tables/WorldAreas.json）。"); return; }
             string what = args.Length > 0 ? args[0].ToLowerInvariant() : "";
             if (what is "all" or "reset")
             {
@@ -1710,7 +1710,7 @@ static class GmCommands
             }
             string list;
             lock (player.Character.Waypoints) list = string.Join(", ", entries.Where(e => player.Character.Waypoints.Contains(e.Id)).Select(e => e.Name));
-            await player.Commands!.Reply(list.Length == 0 ? "No activated waypoints." : $"Activated waypoints: {list}.");
+            await player.Commands!.Reply(list.Length == 0 ? "没有已激活的传送点。" : $"已激活的传送点：{list}。");
         })
         .Add("npc", "/npc <NPCs row, Id or name> [rotation°] (spawns an NPC next to you)", async args =>
         {
@@ -1720,7 +1720,7 @@ static class GmCommands
             if (deg is float angle && !float.IsFinite(angle)) throw new ArgumentException("degrees: a finite number");
             if (Npcs.Error is { } error) { await player.Commands!.Reply(error); return; }
             string query = string.Join(' ', deg is null ? args : args[..^1]);
-            if (Npcs.Find(query) is not { } npc) { await player.Commands!.Reply($"No NPC {query}."); return; }
+            if (Npcs.Find(query) is not { } npc) { await player.Commands!.Reply($"没有 NPC {query}。"); return; }
             if (!npc.Supported) { await player.Commands!.Reply(NpcUnsupported(npc)); return; }
             var (x, y) = NextToPlayer(player);
             await SpawnNpc(player, npc, x, y, (deg ?? 0) % 360 * MathF.PI / 180);   // % 360: a huge finite angle (3e38) would overflow to Infinity
@@ -1734,12 +1734,12 @@ static class GmCommands
             string name = string.Join(' ', args[..^3]);
             KeyValuePair<uint, SpawnedNpc> found;
             lock (player.Npcs) found = player.Npcs.FirstOrDefault(n => n.Value.Npc.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
-            if (found.Value is not { } npc) { await player.Commands!.Reply($"No NPC {name} here."); return; }
+            if (found.Value is not { } npc) { await player.Commands!.Reply($"此处没有 NPC {name}。"); return; }
             lock (player.Npcs) player.Npcs.Remove(found.Key);
             player.RemoveBlocker(found.Key);
             await Send(player, InstanceProtocol.RemoveObject(found.Key), $"0x02bd remove npc 0x{found.Key:x} {npc.Npc.Name}");
             await SpawnNpc(player, npc.Npc, x, y, deg % 360 * MathF.PI / 180);
-            await player.Commands!.Reply($"{npc.Npc.Name} at ({x}, {y}), {deg}°");
+            await player.Commands!.Reply($"{npc.Npc.Name} 位于 ({x}, {y})，{deg}°");
         })
         .Add("npc_face", "/npc_face <name> <degrees> (turn an NPC here)", async args =>
         {
@@ -1749,13 +1749,13 @@ static class GmCommands
             string name = string.Join(' ', args[..^1]);
             KeyValuePair<uint, SpawnedNpc> found;
             lock (player.Npcs) found = player.Npcs.FirstOrDefault(n => n.Value.Npc.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
-            if (found.Value is not { } npc) { await player.Commands!.Reply($"No NPC {name} here."); return; }
+            if (found.Value is not { } npc) { await player.Commands!.Reply($"此处没有 NPC {name}。"); return; }
             lock (player.Npcs) player.Npcs.Remove(found.Key);
             player.RemoveBlocker(found.Key);
             await Send(player, InstanceProtocol.RemoveObject(found.Key), $"0x02bd remove npc 0x{found.Key:x} {npc.Npc.Name}");
             float rad = deg % 360 * MathF.PI / 180;
             await SpawnNpc(player, npc.Npc, npc.X, npc.Y, rad);
-            await player.Commands!.Reply($"{npc.Npc.Name} at ({npc.X}, {npc.Y}) faces {deg}° ({rad:0.###} rad).");
+            await player.Commands!.Reply($"{npc.Npc.Name} 位于 ({npc.X}, {npc.Y})，朝向 {deg}°（{rad:0.###} 弧度）。");
         })
         // Probe: S→C 0x7b (open a UI) with any kind and its four u32s (16-waypoints.md §3; kind 0 = World panel).
         .Add("ui", "/ui <kind hex> [a] [b] [c] [d] (S→C 0x7b open a UI)", async args =>
@@ -1769,13 +1769,13 @@ static class GmCommands
         {
             string list;
             lock (player.Npcs) list = string.Join(", ", player.Npcs.Select(n => $"0x{n.Key:x} {n.Value.Npc.Name} ({n.Value.X}, {n.Value.Y})"));
-            await player.Commands!.Reply(list.Length == 0 ? "No NPCs." : list);
+            await player.Commands!.Reply(list.Length == 0 ? "没有 NPC。" : list);
         })
         .Add("pos", "/pos (your cell)", async _ =>
         {
             var (x, y) = player.Walk.Position(player.Clock.Elapsed.TotalSeconds);
             Console.WriteLine($"[gateway] {player.Connection.Remote} /pos ({x}, {y}) in {player.Layout.Id}");
-            await player.Commands!.Reply($"({x}, {y}) in {player.Layout.Id}");
+            await player.Commands!.Reply($"({x}, {y})，位于 {player.Layout.Id}");
         })
         .Add("tp", "/tp <x> <y> | <+dx> <+dy> | <id> | <name> [n] | list [filter] (dev: teleport to a cell, a monster, NPC, transition, waypoint or captured object, e.g. /tp RhoaChest 2)",
             args => DevTeleport(player, args))
@@ -1787,25 +1787,25 @@ static class GmCommands
             List<string> listed = [.. player.Area.Monsters.Concat(buried).Select(m =>
                 $"0x{m.Key:x} {m.Value.Label} {m.Value.Walk.Position(now)}" +
                 (waiting.Contains(m.Value) ? buried.ContainsKey(m.Key) ? " (buried)" : " (lurking)" : m.Value.Aggro ? " (chasing)" : ""))];
-            await player.Commands!.Reply(listed.Count == 0 ? "No monsters." : string.Join(", ", listed));
+            await player.Commands!.Reply(listed.Count == 0 ? "没有怪物。" : string.Join(", ", listed));
         })
         .Add("despawn", "/despawn [all | <id>] (default: the last one spawned)", async args =>
         {
             List<uint> ids = args.Length == 0 ? [.. player.Area.Monsters.Keys.Concat(MonsterEmerge.Buried(player).Keys).OrderBy(k => k).TakeLast(1)]
                 : args[0].Equals("all", StringComparison.OrdinalIgnoreCase) ? [.. player.Area.Monsters.Keys, .. MonsterEmerge.Buried(player).Keys]
                 : [Convert.ToUInt32(args[0], args[0].StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? 16 : 10)];
-            if (ids.Count == 0) { await player.Commands!.Reply("No monsters."); return; }
+            if (ids.Count == 0) { await player.Commands!.Reply("没有怪物。"); return; }
             foreach (uint id in ids)
             {
                 bool removed = player.Area.Monsters.Remove(id) || MonsterEmerge.Buried(player).Remove(id);
-                if (!removed) { await player.Commands!.Reply($"No monster 0x{id:x}."); continue; }
+                if (!removed) { await player.Commands!.Reply($"没有怪物 0x{id:x}。"); continue; }
                 await SendWorldRemoval(player, id, $"0x02bd remove monster 0x{id:x}");
             }
         })
         // Movement probes: walk (0x1ba, Positioned move with a speed) or teleport (0x1b7) a monster to a few cells from the player.
         .Add("mob_move", "/mob_move [id] [speed] (0x1ba toward you; default the last monster, speed 20)", async args =>
         {
-            if (MonsterArg(player, args, 0) is not { } id) { await player.Commands!.Reply("No such monster."); return; }
+            if (MonsterArg(player, args, 0) is not { } id) { await player.Commands!.Reply("没有这只怪物。"); return; }
             string? sp = args.FirstOrDefault(a => !a.StartsWith("0x", StringComparison.OrdinalIgnoreCase));
             float speed = sp is null ? 20f : float.Parse(sp, System.Globalization.CultureInfo.InvariantCulture);
             var (x, y) = NextToPlayer(player);
@@ -1817,7 +1817,7 @@ static class GmCommands
         // id is the player's Move (0x2909) unless given (hex); sequence 0xffff (the monster is not client-predicted).
         .Add("mob_walk", "/mob_walk [id] [skill hex] (0x1ab Move toward you)", async args =>
         {
-            if (MonsterArg(player, args, 0) is not { } id) { await player.Commands!.Reply("No such monster."); return; }
+            if (MonsterArg(player, args, 0) is not { } id) { await player.Commands!.Reply("没有这只怪物。"); return; }
             string? sk = args.FirstOrDefault(a => !a.StartsWith("0x", StringComparison.OrdinalIgnoreCase));
             ushort skill = sk is null ? (ushort)0x2909 : Convert.ToUInt16(sk, 16);
             var (x, y) = NextToPlayer(player);
@@ -1835,16 +1835,16 @@ static class GmCommands
             uint? pick = player.Area.Monsters.Where(kv => kv.Value.Life > 0)
                 .OrderBy(kv => Dist(here, kv.Value.Walk.Position(player.Clock.Elapsed.TotalSeconds)))
                 .Select(kv => (uint?)kv.Key).FirstOrDefault();
-            if (pick is not { } id) { await player.Commands!.Reply("No living monster nearby."); return; }
+            if (pick is not { } id) { await player.Commands!.Reply("附近没有存活的怪物。"); return; }
             await Send(player, InstanceProtocol.AnimationUpdate(id, 0, index, speed),
                 $"0x01b2 monster 0x{id:x} play animation {index} at speed {speed}");
-            await player.Commands!.Reply($"0x1b2 anim {index} (speed {speed}) -> monster 0x{id:x}");
+            await player.Commands!.Reply($"0x1b2 动画 {index}（速度 {speed}）-> 怪物 0x{id:x}");
         })
         .Add("mob_mods", "/mob_mods [id] [mod …|pool] (a monster's mods; with mods: create it again with those affixes, e.g. /mob_mods Quick of_Flames)",
             args => MonsterModsCommand(player, args))
         .Add("mob_tp", "/mob_tp [id] (0x1b7 next to you; default the last monster)", async args =>
         {
-            if (MonsterArg(player, args, 0) is not { } id) { await player.Commands!.Reply("No such monster."); return; }
+            if (MonsterArg(player, args, 0) is not { } id) { await player.Commands!.Reply("没有这只怪物。"); return; }
             var (x, y) = NextToPlayer(player);
             await Send(player, TeleportPacket(id, x, y), $"0x01b7 teleport monster 0x{id:x} to ({x}, {y})");
             player.Area.Monsters[id].Walk = player.NewMonsterWalk(id, x, y, player.Area.Monsters[id].Walk.Speed,
@@ -1879,7 +1879,7 @@ static class GmCommands
             {
                 uint parsed = Convert.ToUInt32(idText, 16);
                 if (player.Area.Monsters.ContainsKey(parsed)) id = parsed;
-                if (id is null) { await player.Commands!.Reply($"No monster {idText}."); return; }
+                if (id is null) { await player.Commands!.Reply($"没有怪物 {idText}。"); return; }
             }
             if (verb == "list")
             {
@@ -1887,14 +1887,14 @@ static class GmCommands
                     .OrderBy(kv => Dist(here, kv.Value.Walk.Position(now))).Take(12)
                     .Select(kv => $"0x{kv.Key:x} {kv.Value.Label} {kv.Value.Walk.Position(now)} "
                         + $"{(ulong)kv.Value.Life * 100 / Math.Max(1u, kv.Value.MaxLife)}%")];
-                await player.Commands!.Reply(listed.Count == 0 ? "No living monsters." : string.Join(", ", listed));
+                await player.Commands!.Reply(listed.Count == 0 ? "没有存活的怪物。" : string.Join(", ", listed));
                 return;
             }
             if (id is null)
                 id = player.Area.Monsters.Where(kv => kv.Value.Life > 0)
                     .OrderBy(kv => Dist(here, kv.Value.Walk.Position(now)))
                     .Select(kv => (uint?)kv.Key).FirstOrDefault();
-            if (id is null) { await player.Commands!.Reply("No living monster here; give an id (/mobs lists them)."); return; }
+            if (id is null) { await player.Commands!.Reply("此处没有存活的怪物；请提供 id（/mobs 可列出）。"); return; }
             SpawnedMonster m = player.Area.Monsters[id.Value];
             string who = $"0x{id:x} {m.Label}";
             switch (verb)
@@ -1909,7 +1909,7 @@ static class GmCommands
                     if (!args[1].StartsWith("0x", StringComparison.OrdinalIgnoreCase))
                     {
                         bool taken = await MonsterActions.Use(player, id.Value, args[1]);
-                        await player.Commands!.Reply(taken ? $"{who}: {args[1]}."
+                        await player.Commands!.Reply(taken ? $"{who}：{args[1]}。"
                             : $"{who}: it does not carry \"{args[1]}\" (see /entity skills).");
                         return;
                     }
@@ -1918,32 +1918,32 @@ static class GmCommands
                     (int X, int Y) from = m.Walk.Order(x, y, now);
                     await Send(player, InstanceProtocol.ActionStarted(id.Value, from.X, from.Y, x, y, skill, 0xffff, 0x0408),
                         $"0x01ab monster 0x{id:x} action skill 0x{skill:x4} from {from} to ({x}, {y})");
-                    await player.Commands!.Reply($"{who}: action 0x{skill:x4} (the clip only; the server owes no hit).");
+                    await player.Commands!.Reply($"{who}：动作 0x{skill:x4}（仅播放动画，服务器不结算命中）。");
                     return;
                 case "kill":
-                    if (!m.Hostile) { await player.Commands!.Reply($"{who}: not a hostile monster."); return; }
+                    if (!m.Hostile) { await player.Commands!.Reply($"{who}：不是敌对怪物。"); return; }
                     // The /kill command owns the normal death path (experience, drops and quests; a boss's stage skipped).
                     await player.Commands!.RunAsync($"/kill 0x{id:x}");
                     return;
                 case "life":
                     if (args.Length < 2 || !int.TryParse(args[1], out int percent) || percent is < 1 or > 100)
-                    { await player.Commands!.Reply("A life percentage, 1 to 100."); return; }
+                    { await player.Commands!.Reply("生命百分比，1 到 100。"); return; }
                     uint life = (uint)Math.Max(1, (ulong)m.MaxLife * (ulong)percent / 100);
                     m.Life = life;
                     await Send(player, InstanceProtocol.LifeUpdate(id.Value, life), $"0x01b1 monster 0x{id:x} life {life}");
-                    await player.Commands!.Reply($"{who}: life {percent}%.");
+                    await player.Commands!.Reply($"{who}：生命 {percent}%。");
                     return;
                 case "anim":
                     if (args.Length < 2 || !uint.TryParse(args[1], out uint index))
-                    { await player.Commands!.Reply("An animation index and, optionally, its speed."); return; }
+                    { await player.Commands!.Reply("动画索引，可选附带速度。"); return; }
                     float speed = args.Length > 2 && args[2] != idText
                         ? float.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture) : 1f;
                     await Send(player, InstanceProtocol.AnimationUpdate(id.Value, 0, index, speed),
                         $"0x01b2 monster 0x{id:x} play animation {index} at speed {speed}");
-                    await player.Commands!.Reply($"{who}: animation {index} at speed {speed}.");
+                    await player.Commands!.Reply($"{who}：动画 {index}，速度 {speed}。");
                     return;
             }
-            await player.Commands!.Reply($"{who}: verbs: skills, skill <name|0xskill> [id], kill [id], life <pct> [id], "
+            await player.Commands!.Reply($"{who}：可用动词：skills、skill <名称|0x技能> [id]、kill [id]、life <百分比> [id]、"
                 + "anim <index> [speed] [id], list.");
         }, "entity")
         .Add("ai", "/ai [on|off] (monsters chase you when you come near; emerge monsters rise either way)", async args =>

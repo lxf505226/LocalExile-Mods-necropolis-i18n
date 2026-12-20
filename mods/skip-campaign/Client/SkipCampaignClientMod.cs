@@ -55,7 +55,7 @@ public sealed class SkipCampaignClientMod : IClientMod
                 font = Fonts.NormalSC;
                 foreground_colour = rgb( 227, 194, 146 );
                 text_side = right;
-                text = "Skip Campaign";
+                text = "跳过剧情";
                 visible = true;
             end
 
@@ -66,7 +66,7 @@ public sealed class SkipCampaignClientMod : IClientMod
                 auto_size = false;
                 font = Fonts.NormalSC;
                 foreground_colour = rgb( 183, 171, 152 );
-                text = "Normal Start · Act 1";
+                text = "正常开始 · 第一章";
             end
 
             begin Label
@@ -76,7 +76,7 @@ public sealed class SkipCampaignClientMod : IClientMod
                 auto_size = false;
                 font = Fonts.Normal;
                 foreground_colour = rgb( 183, 171, 152 );
-                text = "Applies to next character";
+                text = "对下一个角色生效";
             end
         end
         """;
@@ -478,13 +478,13 @@ public sealed class SkipCampaignClientMod : IClientMod
             : SkipCampaignProtocol.FormatAreaDisplayName(notice.StartingAreaId);
         string toastBody = string.Create(
             CultureInfo.InvariantCulture,
-            $"Level {notice.StartingLevel} · {townName}\nDetails posted to chat.");
+            $"等级 {notice.StartingLevel} · {townName}\n详情已发送到聊天框。");
 
         DismissActiveToast();
         try
         {
             ulong toastId = _context.Game.Toasts.Show(
-                "Campaign Skipped",
+                "已跳过剧情",
                 toastBody,
                 ToastSeverity.Success,
                 TimeSpan.FromSeconds(ArrivalToastDurationSeconds));
@@ -701,12 +701,12 @@ public sealed class SkipCampaignClientMod : IClientMod
             {
                 _mirrorStatusLabel.Text = string.Create(
                     CultureInfo.InvariantCulture,
-                    $"{GetEffectiveAreaName()} · Lv {GetEffectiveLevel()}");
+                    $"{GetEffectiveAreaName()} · 等级 {GetEffectiveLevel()}");
                 _mirrorStatusLabel.ForegroundColor = WarmGoldColorExpr;
             }
             else
             {
-                _mirrorStatusLabel.Text = _serverConfig is { Enabled: false } ? "Skip disabled by server" : "Normal Start · Act 1";
+                _mirrorStatusLabel.Text = _serverConfig is { Enabled: false } ? "服务器已禁用跳过功能" : "正常开始 · 第一章";
                 _mirrorStatusLabel.ForegroundColor = MutedLabelColorExpr;
             }
         }
@@ -715,12 +715,12 @@ public sealed class SkipCampaignClientMod : IClientMod
         {
             if (_optIn)
             {
-                _mirrorWarningLabel.Text = "Starts without equipment";
+                _mirrorWarningLabel.Text = "无装备开局";
                 _mirrorWarningLabel.ForegroundColor = WarningAmberColorExpr;
             }
             else
             {
-                _mirrorWarningLabel.Text = "Applies to next character";
+                _mirrorWarningLabel.Text = "对下一个角色生效";
                 _mirrorWarningLabel.ForegroundColor = MutedLabelColorExpr;
             }
         }
@@ -730,26 +730,26 @@ public sealed class SkipCampaignClientMod : IClientMod
     {
         string dest = _serverConfig switch
         {
-            { Enabled: false } => "Skip disabled by server.",
-            null => "Default: Karui Shores · Level 68. Server settings may differ.",
-            _ => $"Destination: {GetEffectiveAreaName()} · Level {GetEffectiveLevel()}",
+            { Enabled: false } => "服务器已禁用跳过功能。",
+            null => "默认：卡鲁海岸 · 68 级。服务器设置可能不同。",
+            _ => $"目的地：{GetEffectiveAreaName()} · 等级 {GetEffectiveLevel()}",
         };
         return TooltipContent.FromLines(
-            "Skip Campaign",
+            "跳过剧情",
             [
                 new TooltipLine(_serverConfig is { RequireLeagueCompletion: true }
-                    ? "Requires a completed character in this league."
-                    : "Applies to your next created character across all leagues.", RgbaColor: CreamBodyRgba),
+                    ? "需要在本联盟中有一个已通关剧情的角色。"
+                    : "对你接下来创建的下一个角色生效（跨所有联盟）。", RgbaColor: CreamBodyRgba),
                 new TooltipLine(dest, Color: WarmGoldColorExpr, RgbaColor: WarmGoldRgba),
-                new TooltipLine("Starts without equipment (no weapon, gem, flasks, or scrolls).", Color: WarningAmberColorExpr, RgbaColor: WarningAmberRgba),
+                new TooltipLine("无装备开局（没有武器、宝石、药剂或卷轴）。", Color: WarningAmberColorExpr, RgbaColor: WarningAmberRgba),
             ],
             titleColor: WarmGoldColorExpr);
     }
 
     private static string FormatStaticTooltipSummary() =>
-        "Applies to your next character. Destination and eligibility depend on server settings. Starts without equipment.";
+        "对你下一个角色生效。目的地与资格取决于服务器设置。无装备开局。";
 
-    private string GetEffectiveAreaName() => _serverConfig?.StartingAreaName ?? "Default: Karui Shores";
+    private string GetEffectiveAreaName() => _serverConfig?.StartingAreaName ?? "默认：卡鲁海岸";
 
     private int GetEffectiveLevel() => _serverConfig?.StartingLevel ?? SkipCampaignProtocol.DefaultStartingLevel;
 

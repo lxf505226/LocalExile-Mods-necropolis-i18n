@@ -46,16 +46,16 @@ public sealed class VaalGemMaxMod : IMod
             ctx.Result = ApplyCustomCorruption(catalog, gem, original, result, settings);
         });
 
-        GameEvents.Command(id, "vgm", "/vgm - Show Vaal Gem Max settings",
+        GameEvents.Command(id, "vgm", "/vgm - 显示「瓦尔宝石满配」设置",
             (conn, _) => conn.Commands!.Reply(RenderStatus(_settings)));
 
         void Toggle(string command, string label, Func<SettingsModel, bool> get, Func<SettingsModel, bool, SettingsModel> set)
         {
-            GameEvents.Command(id, command, $"/{command} - Toggle {label}", (conn, args) =>
+            GameEvents.Command(id, command, $"/{command} - 切换{label}", (conn, args) =>
             {
-                if (args.Length != 0) return conn.Commands!.Reply($"Usage: /{command}");
+                if (args.Length != 0) return conn.Commands!.Reply($"用法：/{command}");
                 if (!IPEndPoint.TryParse(conn.Connection.Remote, out var remote) || !IPAddress.IsLoopback(remote.Address))
-                    return conn.Commands!.Reply("Only a local connection can change server settings.");
+                    return conn.Commands!.Reply("只有本机连接才能更改服务器设置。");
 
                 bool next;
                 lock (_settingsLock)
@@ -66,14 +66,14 @@ public sealed class VaalGemMaxMod : IMod
                     mod.SaveSettings(updated);
                     _settings = updated;
                 }
-                return conn.Commands!.Reply($"[Vaal Gem Max] {label} {State(next)}.");
+                return conn.Commands!.Reply($"[瓦尔宝石满配] {label} {State(next)}。");
             });
         }
 
-        Toggle("vgm_toggle", "Enabled", s => s.Enabled, (s, v) => s with { Enabled = v });
-        Toggle("vgm_lvl", "Max level +1", s => s.ForceLevel21, (s, v) => s with { ForceLevel21 = v });
-        Toggle("vgm_qual", "23% quality", s => s.ForceQuality23, (s, v) => s with { ForceQuality23 = v });
-        Toggle("vgm_vaal", "Vaal variant", s => s.ForceVaalVariant, (s, v) => s with { ForceVaalVariant = v });
+        Toggle("vgm_toggle", "已启用", s => s.Enabled, (s, v) => s with { Enabled = v });
+        Toggle("vgm_lvl", "最高等级 +1", s => s.ForceLevel21, (s, v) => s with { ForceLevel21 = v });
+        Toggle("vgm_qual", "23% 品质", s => s.ForceQuality23, (s, v) => s with { ForceQuality23 = v });
+        Toggle("vgm_vaal", "瓦尔版本", s => s.ForceVaalVariant, (s, v) => s with { ForceVaalVariant = v });
     }
 
     static Item ApplyCustomCorruption(ItemCatalog catalog, ItemCatalog.GemType gem, Item original,
@@ -120,12 +120,12 @@ public sealed class VaalGemMaxMod : IMod
             ? result with { Quality = 23 } : result;
     }
 
-    static string State(bool value) => value ? "ON" : "OFF";
+    static string State(bool value) => value ? "开" : "关";
 
     static string RenderStatus(SettingsModel s) => string.Join('\n',
-        "Vaal Gem Max",
-        $"Enabled {State(s.Enabled)} (/vgm_toggle)",
-        $"Max level +1 {State(s.ForceLevel21)} (/vgm_lvl)",
-        $"23% quality {State(s.ForceQuality23)} (/vgm_qual)",
-        $"Vaal variant {State(s.ForceVaalVariant)} (/vgm_vaal)");
+        "瓦尔宝石满配",
+        $"已启用 {State(s.Enabled)} (/vgm_toggle)",
+        $"最高等级 +1 {State(s.ForceLevel21)} (/vgm_lvl)",
+        $"23% 品质 {State(s.ForceQuality23)} (/vgm_qual)",
+        $"瓦尔版本 {State(s.ForceVaalVariant)} (/vgm_vaal)");
 }

@@ -54,16 +54,16 @@ public sealed class TopTierOnlyMod : IMod
         });
         GameEvents.MessagesHandled.Add(id, AfterMessages);
 
-        GameEvents.Command(id, "tto", "/tto - Show Top Tier Only settings",
+        GameEvents.Command(id, "tto", "/tto - 显示「仅顶级」设置",
             (conn, _) => conn.Commands!.Reply(RenderStatus(_settings)));
 
         void Toggle(string name, string label, Func<SettingsModel, bool> get, Func<SettingsModel, bool, SettingsModel> set)
         {
-            GameEvents.Command(id, name, $"/{name} - Toggle {label}", (conn, args) =>
+            GameEvents.Command(id, name, $"/{name} - 切换{label}", (conn, args) =>
             {
-                if (args.Length != 0) return conn.Commands!.Reply($"Usage: /{name}");
+                if (args.Length != 0) return conn.Commands!.Reply($"用法：/{name}");
                 if (!IPEndPoint.TryParse(conn.Connection.Remote, out var remote) || !IPAddress.IsLoopback(remote.Address))
-                    return conn.Commands!.Reply("Only a local connection can change server settings.");
+                    return conn.Commands!.Reply("只有本机连接才能更改服务器设置。");
                 bool next;
                 lock (_settingsLock)
                 {
@@ -73,44 +73,44 @@ public sealed class TopTierOnlyMod : IMod
                     mod.SaveSettings(updated);
                     _settings = updated;
                 }
-                return conn.Commands!.Reply($"[Top Tier Only] {label} {(next ? "ON" : "OFF")}.");
+                return conn.Commands!.Reply($"[仅顶级] {label} {(next ? "开" : "关")}。");
             });
         }
 
-        Toggle("tto_toggle", "Status", s => s.ModBase.Enabled,
+        Toggle("tto_toggle", "启用状态", s => s.ModBase.Enabled,
             (s, value) => s with { ModBase = s.ModBase with { Enabled = value } });
-        Toggle("tto_items", "Currency tiers", s => s.ModBase.CraftItems,
+        Toggle("tto_items", "通货品阶", s => s.ModBase.CraftItems,
             (s, value) => s with { ModBase = s.ModBase with { CraftItems = value } });
-        Toggle("tto_drops", "Ground tiers", s => s.ModBase.ApplyToGroundDrops,
+        Toggle("tto_drops", "掉落品阶", s => s.ModBase.ApplyToGroundDrops,
             (s, value) => s with { ModBase = s.ModBase with { ApplyToGroundDrops = value } });
-        Toggle("tto_maxroll", "Currency rolls", s => s.MaxRolls.MaxRollsCurrency,
+        Toggle("tto_maxroll", "通货词缀数值", s => s.MaxRolls.MaxRollsCurrency,
             (s, value) => s with { MaxRolls = s.MaxRolls with { MaxRollsCurrency = value } });
-        Toggle("tto_drops_maxroll", "Ground rolls", s => s.MaxRolls.MaxRollsGroundDrops,
+        Toggle("tto_drops_maxroll", "掉落词缀数值", s => s.MaxRolls.MaxRollsGroundDrops,
             (s, value) => s with { MaxRolls = s.MaxRolls with { MaxRollsGroundDrops = value } });
-        Toggle("tto_bench", "Crafting bench", s => s.MaxRolls.PerfectCraftingBench,
+        Toggle("tto_bench", "工艺台", s => s.MaxRolls.PerfectCraftingBench,
             (s, value) => s with { MaxRolls = s.MaxRolls with { PerfectCraftingBench = value } });
-        Toggle("tto_uniques", "Uniques", s => s.MaxRolls.MaxUniqueRolls,
+        Toggle("tto_uniques", "传奇", s => s.MaxRolls.MaxUniqueRolls,
             (s, value) => s with { MaxRolls = s.MaxRolls with { MaxUniqueRolls = value } });
-        Toggle("tto_implicits", "Implicits", s => s.MaxRolls.MaxImplicitRolls,
+        Toggle("tto_implicits", "固定词缀", s => s.MaxRolls.MaxImplicitRolls,
             (s, value) => s with { MaxRolls = s.MaxRolls with { MaxImplicitRolls = value } });
-        Toggle("tto_base", "Base percentile", s => s.MaxRolls.MaxBasePercentile,
+        Toggle("tto_base", "基底防御百分位", s => s.MaxRolls.MaxBasePercentile,
             (s, value) => s with { MaxRolls = s.MaxRolls with { MaxBasePercentile = value } });
-        Toggle("tto_maps", "Exclude maps", s => s.Exclude.ExcludeMaps,
+        Toggle("tto_maps", "排除地图", s => s.Exclude.ExcludeMaps,
             (s, value) => s with { Exclude = s.Exclude with { ExcludeMaps = value } });
     }
 
     static string RenderStatus(SettingsModel s) => string.Join('\n',
-        "Top Tier Only",
-        $"Status {(s.ModBase.Enabled ? "ON" : "OFF")} (/tto_toggle)",
-        $"Currency tiers {(s.ModBase.CraftItems ? "ON" : "OFF")} (/tto_items)",
-        $"Ground tiers {(s.ModBase.ApplyToGroundDrops ? "ON" : "OFF")} (/tto_drops)",
-        $"Currency rolls {(s.MaxRolls.MaxRollsCurrency ? "ON" : "OFF")} (/tto_maxroll)",
-        $"Ground rolls {(s.MaxRolls.MaxRollsGroundDrops ? "ON" : "OFF")} (/tto_drops_maxroll)",
-        $"Crafting bench {(s.MaxRolls.PerfectCraftingBench ? "ON" : "OFF")} (/tto_bench)",
-        $"Uniques {(s.MaxRolls.MaxUniqueRolls ? "ON" : "OFF")} (/tto_uniques)",
-        $"Implicits {(s.MaxRolls.MaxImplicitRolls ? "ON" : "OFF")} (/tto_implicits)",
-        $"Base percentile {(s.MaxRolls.MaxBasePercentile ? "ON" : "OFF")} (/tto_base)",
-        $"Exclude maps {(s.Exclude.ExcludeMaps ? "ON" : "OFF")} (/tto_maps)");
+        "仅顶级",
+        $"启用状态 {(s.ModBase.Enabled ? "开" : "关")} (/tto_toggle)",
+        $"通货品阶 {(s.ModBase.CraftItems ? "开" : "关")} (/tto_items)",
+        $"掉落品阶 {(s.ModBase.ApplyToGroundDrops ? "开" : "关")} (/tto_drops)",
+        $"通货词缀数值 {(s.MaxRolls.MaxRollsCurrency ? "开" : "关")} (/tto_maxroll)",
+        $"掉落词缀数值 {(s.MaxRolls.MaxRollsGroundDrops ? "开" : "关")} (/tto_drops_maxroll)",
+        $"工艺台 {(s.MaxRolls.PerfectCraftingBench ? "开" : "关")} (/tto_bench)",
+        $"传奇 {(s.MaxRolls.MaxUniqueRolls ? "开" : "关")} (/tto_uniques)",
+        $"固定词缀 {(s.MaxRolls.MaxImplicitRolls ? "开" : "关")} (/tto_implicits)",
+        $"基底防御百分位 {(s.MaxRolls.MaxBasePercentile ? "开" : "关")} (/tto_base)",
+        $"排除地图 {(s.Exclude.ExcludeMaps ? "开" : "关")} (/tto_maps)");
 
     // CraftId is also reported for refused crafts. Compare against the last observed bench
     // contents and only change newly rolled crafted mods on the same item.

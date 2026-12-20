@@ -33,7 +33,7 @@ sealed class GodMode : IDisposable
             on = args.Length == 0 ? !_active.TryGetValue(player, out _) : mode switch
             {
                 "on" or "immune" or "stats" => true, "off" => false,
-                _ => throw new ArgumentException("on, stats, immune or off"),
+                _ => throw new ArgumentException("可用值：on、stats、immune 或 off"),
             };
             immune = on && mode != "stats";
             if (player.Character.Id is Guid id && id != Guid.Empty)
@@ -52,7 +52,7 @@ sealed class GodMode : IDisposable
         var burning = player.RighteousFire;
         await RefreshGodStats(player, refill: on);
         await RelightRighteousFire(player, "/god", burning);
-        await player.Commands!.Reply(!on ? "God mode off." : immune ? "God mode on, immune to damage." : "God mode on (stats only).");
+        await player.Commands!.Reply(!on ? "上帝模式已关闭。" : immune ? "上帝模式已开启，免疫伤害。" : "上帝模式已开启（仅属性）。");
     }
 
     public void Dispose()

@@ -61,31 +61,31 @@ static class GmCommands
     // characters on the same account issuing the command in different areas.
     static string AddStashTabs(Player player, string[] args)
     {
-        if (args.Length is < 1 or > 2) throw new ArgumentException("a tab type and optional count");
-        var tab = StashAddType(args[0]) ?? throw new ArgumentException($"unknown tab type \"{args[0]}\"");
+        if (args.Length is < 1 or > 2) throw new ArgumentException("需要页签类型与可选数量");
+        var tab = StashAddType(args[0]) ?? throw new ArgumentException($"未知的页签类型 \"{args[0]}\"");
         int count = 1;
         if (args.Length == 2 && (!int.TryParse(args[1], System.Globalization.NumberStyles.None,
                 System.Globalization.CultureInfo.InvariantCulture, out count) || count is < 1 or > StashAddMax))
-            throw new ArgumentException($"count is 1-{StashAddMax}");
+            throw new ArgumentException($"数量为 1-{StashAddMax}");
         bool merchant = tab.Type == StashRules.Trade;
-        if (merchant && player.Character.Ssf) return "Refused: Solo Self-Found has no merchant stash.";
+        if (merchant && player.Character.Ssf) return "已拒绝：独行模式没有商人仓库。";
         bool paged = tab.Type is StashRules.Map or StashRules.Unique or StashRules.Breach;
-        if (paged && count != 1) throw new ArgumentException($"one {tab.Word} tab at a time");
+        if (paged && count != 1) throw new ArgumentException($"每次只能添加一个 {tab.Word} 页签");
 
         return Saves.Atomically(() =>
         {
             var stash = merchant ? TradeStashOf(player) : PersonalStashOf(player);
             var indices = Enumerable.Range(0, stash.Count);
             if (paged && indices.Any(t => stash.IsShownTab(t) && stash.TabType(t) == tab.Type))
-                return $"Refused: the stash already has a {tab.Name} tab.";
+                return $"已拒绝：仓库中已有 {tab.Name} 页签。";
             if (stash.VisibleCount + count > StashTabCap)
-                return $"Refused: the stash has {stash.VisibleCount} visible tab(s) and at most {StashTabCap} are allowed (asked for {count}).";
+                return $"已拒绝：仓库已有 {stash.VisibleCount} 个可见页签，最多允许 {StashTabCap} 个（请求 {count} 个）。";
 
             // Through 0.7.3 the Breach starter is an empty 1x1 placeholder. Only restore a removed tab when the
             // server recognises its retained children as Wombgift grids. Newer builds populate them on load.
             if (tab.Type == StashRules.Breach && !indices.Any(t => stash.TabType(t) == StashRules.Breach
                 && stash.UniqueParent(t) != t && stash.Inventory(t).Slot.Width > 1))
-                return "Refused: this stash has no usable Breach pages on this server.";
+                return "已拒绝：此仓库在本服务器上没有可用的裂隙页。";
 
             var rules = ItemsFor(player).Stash;
             int pages = tab.Type switch
@@ -95,16 +95,16 @@ static class GmCommands
                 StashRules.Breach => 24,
                 _ => 0,
             };
-            if (paged && pages == 0) return $"Refused: missing layout for {tab.Name}.";
+            if (paged && pages == 0) return $"已拒绝：缺少 {tab.Name} 的布局。";
             uint limit = merchant ? 0x10000u : AccountStash.GuildFirstInventoryId;
             if (stash.InventoryOf(stash.Count) + count + pages > limit)
-                return "Refused: not enough inventory IDs for the tabs and their pages.";
+                return "已拒绝：背包 ID 不足以容纳这些页签及其页面。";
 
             var added = stash.AddTabs(tab.Type, count, tab.Name, tab.R, tab.G, tab.B);
             if (tab.Type == StashRules.Map) stash.EnsureMapChildren();
             string next = tab.Type is StashRules.Unique or StashRules.Breach
-                ? "Restart LocalExile before using this tab so its pages can load."
-                : merchant ? "Reopen the merchant shop to see them." : "Re-enter the area or relog to see them.";
+                ? "使用此页签前请先重启 LocalExile，以便其页面载入。"
+                : merchant ? "请重新打开商人商店以查看它们。" : "请重新进入区域或重新登录以查看它们。";
             return $"Added {added.Count} {stash.TypeOf(added[0])} tab(s) {string.Join(", ", added)}. {stash.VisibleCount}/{StashTabCap} visible tabs. {next}";
         });
     }
@@ -139,17 +139,17 @@ static class GmCommands
         // The catalogue reads components only for object types under Metadata/NPC/: a row on a monster's type, or on a
         // type it can't find, has none.
         if (npc.Components is not { } components)
-            return $"{npc} has no object type under Metadata/NPC/ in the game data, so the server has no components for it and can't spawn it.";
+            return $"{npc} 在游戏数据的 Metadata/NPC/ 下没有对象类型，服务器没有它的组件，无法生成。";
         // NpcObject.CanSerialize needs the NPC component; with it, a component alone is writable when this is true.
         // Every reason is listed: fixing one must not reveal the next only on the following try.
         var unwritable = components.Where(c => !NpcObject.CanSerialize(["NPC", c], haveStateMachine: true))
             .Select(c => string.IsNullOrWhiteSpace(c) ? "(unnamed)" : c).Distinct(StringComparer.Ordinal).ToList();
         var reasons = new List<string>();
         if (unwritable.Count > 0) reasons.Add($"has components the server cannot write: {string.Join(", ", unwritable)}");
-        if (!components.Contains("NPC")) reasons.Add("has no NPC component");
-        if (components.Contains("StateMachine") && npc.StateMachine is null) reasons.Add("has a StateMachine component but no state machine data");
+        if (!components.Contains("NPC")) reasons.Add("没有 NPC 组件");
+        if (components.Contains("StateMachine") && npc.StateMachine is null) reasons.Add("有 StateMachine 组件但没有状态机数据");
         return reasons.Count > 0 ? $"{npc} can't be spawned by the server: it {string.Join("; it ", reasons)}."
-            : $"{npc} can't be spawned by the server.";
+            : $"{npc} 无法由服务器生成。";
     }
 
     /// <summary>The item specs of an /item_give line: one JSON object, or every element of a JSON array in order.</summary>
@@ -190,16 +190,16 @@ static class GmCommands
         // A Transformed type is only an item together with the item it was made from (in the game data today: the Energy
         // Blades).
         if (type.Components.Contains("Transformed"))
-            return $"{name} only exists as another item transformed by a skill (e.g. Energy Blade), not on its own.";
+            return $"{name} 只作为被技能转化的其他物品存在（例如 Energy Blade），不能单独存在。";
         if (type.Components.Count == 0)
-            return $"{name} has no item components in the game data, so the server can't make it.";
+            return $"{name} 在游戏数据中没有物品组件，服务器无法创建它。";
         // The fallback covers any rule BaseType.Supported gains later without naming a wrong reason.
         return $"{name} isn't supported by the server ({string.Join(", ", type.Components)}).";
     }
 
     static void SetBuffStat(Player player, object owner, uint stat, int? value)
     {
-        if (player.Frames.Area is not { } area) throw new InvalidOperationException("not in an area");
+        if (player.Frames.Area is not { } area) throw new InvalidOperationException("不在任何区域中");
         area.ChangeStatBuff(new EntityId(player.Id), owner, stats =>
         {
             if (value is int v && v != 0) stats[stat] = v;
@@ -209,11 +209,11 @@ static class GmCommands
 
     static float FiniteNumber(string text) =>
         float.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float n)
-            && float.IsFinite(n) ? n : throw new ArgumentException("expected a finite number");
+            && float.IsFinite(n) ? n : throw new ArgumentException("需要一个有限数值");
 
     static double TrialValue(string text, double max, bool allowZero = true) =>
         double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value)
-            && value <= max && (allowZero ? value >= 0 : value > 0) ? value : throw new ArgumentException($"invalid trial value {text}");
+            && value <= max && (allowZero ? value >= 0 : value > 0) ? value : throw new ArgumentException($"无效的试炼值 {text}");
 
     internal static ChatCommands Register(ChatCommands commands, Player player, GodMode god)
     {
@@ -222,12 +222,12 @@ static class GmCommands
         .Add("raw","/raw <hex> (send one S→C message)", async args =>
         {
             byte[] m = ChatCommands.ParseHex(args);
-            if (m.Length < 2) throw new ArgumentException("a message id and its bytes, in hex");
+            if (m.Length < 2) throw new ArgumentException("需要消息 id 及其十六进制字节");
             await Send(player, m, $"0x{m[0] << 8 | m[1]:x4} raw ({m.Length} bytes)");
         })
         .Add("set_speed", "/set_speed <percent> | off (100 = normal: adds percent - 100 to movement_velocity_+% while in this area)", async args =>
         {
-            if (args.Length == 0) throw new ArgumentException("percent or off");
+            if (args.Length == 0) throw new ArgumentException("百分比或 off");
             int? percent = args[0].Equals("off", StringComparison.OrdinalIgnoreCase) ? null : int.Parse(args[0]);
             if (percent is < 10 or > 1000) throw new ArgumentException("10 to 1000");
             SetBuffStat(player, SpeedBuff, Stat.MovementVelocityPlusPct, percent - 100);
@@ -236,15 +236,15 @@ static class GmCommands
         .Add("blind", "/blind [seconds] (dev: incoming Blind through normal immunity)", async args =>
         {
             double seconds = args.Length == 0 ? 4 : double.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture);
-            if (!double.IsFinite(seconds) || seconds <= 0 || seconds > 60) throw new ArgumentException("seconds in (0, 60]");
+            if (!double.IsFinite(seconds) || seconds <= 0 || seconds > 60) throw new ArgumentException("秒数需在 (0, 60] 范围内");
             bool accepted = Game.InflictPlayerBlind(player, seconds);
             await Game.SendBlind(player);
             await player.Commands!.Reply(accepted ? "已施加致盲。" : "致盲被拒绝（免疫或不可用）。");
         })
         .Add("set_stat", "/set_stat <stat name or client key> <value|off> (adds the value to the stat while in this area; off takes it away)", async args =>
         {
-            if (args.Length != 2) throw new ArgumentException("a stat and a value, or off");
-            uint stat = Stats.Key(args[0]) ?? throw new ArgumentException($"unknown stat {args[0]}");
+            if (args.Length != 2) throw new ArgumentException("需要属性与数值，或 off");
+            uint stat = Stats.Key(args[0]) ?? throw new ArgumentException($"未知属性 {args[0]}");
             bool off = args[1].Equals("off", StringComparison.OrdinalIgnoreCase);
             int? value = off ? null : int.Parse(args[1]);
             SetBuffStat(player, StatBuff, stat, value);
@@ -265,14 +265,14 @@ static class GmCommands
             // "friendly": on the player's team (Positioned team 0); monsters are hostile (team 1) otherwise.
             bool friendly = args.Any(a => a.Equals("friendly", StringComparison.OrdinalIgnoreCase));
             args = [.. args.Where(a => !a.Equals("friendly", StringComparison.OrdinalIgnoreCase))];
-            if (args.Length == 0) throw new ArgumentException("which monster");
+            if (args.Length == 0) throw new ArgumentException("请指定怪物");
             if (Monsters.Error is { } error) { await player.Commands!.Reply(error); return; }
             // Words up to a rarity keyword name the monster; words after it are a custom name. Only the four names count:
             // Enum.TryParse would also accept "100" as a rarity number and send a byte the client cannot read (Buffer Underflow).
             int r = Array.FindIndex(args, a => a.ToLowerInvariant() is "normal" or "magic" or "rare" or "unique");
             var rarity = r < 0 ? MonsterRarity.Normal : Enum.Parse<MonsterRarity>(args[r], ignoreCase: true);
             string? name = r < 0 || r == args.Length - 1 ? null : string.Join(' ', args[(r + 1)..]);
-            if (r == 0) throw new ArgumentException("which monster");
+            if (r == 0) throw new ArgumentException("请指定怪物");
             string query = string.Join(' ', r < 0 ? args : args[..r]);
             byte level = 1;
             if (query.LastIndexOf('@') is int at and > 0)
@@ -327,7 +327,7 @@ static class GmCommands
         }, "monster")
         .Add("item", "/item <BaseItemTypes row, Id, name or unique> [count] [magic|rare] [max] (into the inventory, e.g. /item Small Life Flask 2, /item Iron Ring rare, /item Mageblood max; max: as well rolled as it can be, as /item_max)", async args =>
         {
-            if (args.Length == 0) throw new ArgumentException("which item?");
+            if (args.Length == 0) throw new ArgumentException("请指定物品？");
             ItemRarity rolled = ItemRarity.Normal;
             bool max = args.Length > 1 && args[^1].Equals("max", StringComparison.OrdinalIgnoreCase);
             if (max) args = args[..^1];
@@ -406,7 +406,7 @@ static class GmCommands
         }, "item")
         .Add("item_give", "/item_give <item as JSON> (dev: an item the launcher's item crafter composed, with its mods, into the inventory; a JSON array gives each item in it; Agents/docs/dev/item-crafter.md)", async args =>
         {
-            if (args.Length == 0) throw new ArgumentException("which item?");
+            if (args.Length == 0) throw new ArgumentException("请指定物品？");
             if (ItemsFor(player).Error is { } error) { await player.Commands!.Reply(error); return; }
             var items = ItemsOf(player);
             var added = new List<InventoryItem>();
@@ -440,7 +440,7 @@ static class GmCommands
             var (x, y, degrees) = PlaceArgs(args, "/guild_stash_place");
             if (player.GuildStashObject == 0) { await player.Commands!.Reply("此区域没有公会仓库"); return; }
             player.GuildStashAt = (x, y);
-            await MoveStationary(player, player.GuildStashObject, x, y, degrees, Player.StashBlockerSize, "guild stash");
+            await MoveStationary(player, player.GuildStashObject, x, y, degrees, Player.StashBlockerSize, "公会仓库");
         })
         .Add("wp_place", "/wp_place [x y degrees] (dev: move and turn this area's waypoint; without arguments shows where it is)", async args =>
         {
@@ -454,8 +454,8 @@ static class GmCommands
             var (x, y, degrees) = placement;
             float radians = degrees * MathF.PI / 180;
             player.MoveWaypoint(waypoint with { GridX = x, GridY = y, Rotation = radians });
-            await Send(player, TeleportPacket(WaypointCatalog.ObjectId, x, y), $"waypoint to ({x}, {y})");
-            await Send(player, InstanceHideoutEditing.Rotation(WaypointCatalog.ObjectId, radians), $"waypoint turned {degrees}°");
+            await Send(player, TeleportPacket(WaypointCatalog.ObjectId, x, y), $"传送点到 ({x}, {y})");
+            await Send(player, InstanceHideoutEditing.Rotation(WaypointCatalog.ObjectId, radians), $"传送点旋转至 {degrees}°");
             await player.Commands!.Reply($"传送点位于 ({x}, {y})，{degrees}°");
         })
         .Add("wp_state", "/wp_state active <n> | bits all|none|area|<bit> | model <.ao> (dev: recreate this area's waypoint with StateMachine \"active\" n or another model, or send 0x4c with all, no, this area's or one bit, to find what lights it)", async args =>
@@ -565,7 +565,7 @@ static class GmCommands
             catch (IOException e)
             {
                 Console.WriteLine($"[gm-commands] /stash_add save failed: {e.Message}");
-                result = "Could not save the stash. Check the Gateway log.";
+                result = "无法保存仓库，请查看 Gateway 日志。";
             }
             Console.WriteLine($"[gateway] {player.Connection.Remote} /stash_add {result}");
             await player.Commands!.Reply(result);
@@ -766,7 +766,7 @@ static class GmCommands
                 "large" => 2,
                 _ => -1,
             } : -1;
-            if (size < 0) throw new ArgumentException("small, medium or large");
+            if (size < 0) throw new ArgumentException("small、medium 或 large");
             int passives = args.Length > 1 && int.TryParse(args[1], out int p) ? p : size switch { 2 => 8, 1 => 4, _ => 3 };
             int sockets = args.Length > 2 && int.TryParse(args[1], out _) && int.TryParse(args[2], out int s) ? s : size switch { 2 => 2, 1 => 1, _ => 0 };
             // The numbers may be left out: every word that is not one is a theme or a mod.
@@ -785,7 +785,7 @@ static class GmCommands
             var added = items.Put(PlayerInventories.MainInventory, new InventoryItem(items.NewItemId(), cell.X, cell.Y, jewel));
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], [added]), $"0x00bf inventory 1: /cluster_jewel {size} {passives} {sockets}");
-            string themeName = ItemsFor(player).ByHash(jewel.TypeHash) is { } made && ClusterJewels.ThemeOf(made, jewel) is { } theme ? theme.Name : "no theme";
+            string themeName = ItemsFor(player).ByHash(jewel.TypeHash) is { } made && ClusterJewels.ThemeOf(made, jewel) is { } theme ? theme.Name : "没有主题";
             await player.Commands!.Reply($"已将星团珠宝（{args[0]}，{themeName}，{passives} 点天赋，{sockets} 个插槽）加入背包");
         })
         .Add("corrupt", "/corrupt (dev: marks the held item corrupted, e.g. to make a corrupted magic jewel)", async _ =>
@@ -801,7 +801,7 @@ static class GmCommands
             // The trailing numbers: the level, then the quality.
             var numbers = new List<int>();
             while (args.Length > 1 && numbers.Count < 2 && int.TryParse(args[^1], out int n)) { numbers.Insert(0, n); args = args[..^1]; }
-            if (args.Length == 0) throw new ArgumentException("which gem?");
+            if (args.Length == 0) throw new ArgumentException("请指定宝石？");
             if (ItemsFor(player).Error is { } error) { await player.Commands!.Reply(error); return; }
             string query = string.Join(' ', args);
             if (ItemsFor(player).FindGem(query) is not var (type, variant) || ItemsFor(player).Gem(type) is not { } gem) { await player.Commands!.Reply($"没有名为 \"{query}\" 的宝石"); return; }
@@ -824,7 +824,7 @@ static class GmCommands
         }, "gem")
         .Add("gem_xp", "/gem_xp <amount|near> (dev: set the experience of every gem in the inventory and the sockets; near = one below the next level's threshold)", async args =>
         {
-            if (args.Length != 1) throw new ArgumentException("an amount, or near");
+            if (args.Length != 1) throw new ArgumentException("需要数量，或 near");
             bool near = args[0].Equals("near", StringComparison.OrdinalIgnoreCase);
             int amount = near ? 0 : int.Parse(args[0]);
             var items = ItemsOf(player);
@@ -876,7 +876,7 @@ static class GmCommands
                 return;
             }
             string what = args[0].ToLowerInvariant();
-            if (what is not ("list" or "portal" or "off")) throw new ArgumentException("list, portal or off");
+            if (what is not ("list" or "portal" or "off")) throw new ArgumentException("list、portal 或 off");
             if (what == "off")
             {
                 player.Character.CosmeticPortalVariation = 0;
@@ -900,18 +900,18 @@ static class GmCommands
             {
                 // Nothing named: the first page of the list, so the numbers that pick one are right there.
                 await player.Commands!.Reply($"{Cosmetics.Portals.Count} 个传送门特效：" + string.Join(", ", Cosmetics.Portals.Take(12)) +
-                    (Cosmetics.Portals.Count > 12 ? ", ..." : "") + " — use a number, a name or a piece of one.");
+                    (Cosmetics.Portals.Count > 12 ? ", ..." : "") + " —— 可使用编号、名称或其一部分。");
                 return;
             }
             var matches = CosmeticCatalog.Matches(Cosmetics.Portals, filter);
-            if (matches.Count == 0) throw new ArgumentException($"no portal effect matches \"{filter}\" (try /cosmetic list {filter})");
+            if (matches.Count == 0) throw new ArgumentException($"没有匹配 \"{filter}\" 的传送门特效（试试 /cosmetic list {filter}）");
             if (matches.Count > 1)
             {
                 // Several contain what was typed: name them with the numbers that pick one, rather than guessing which was
                 // meant. The next /cosmetic with one of the numbers (or a longer fragment) applies it.
                 await player.Commands!.Reply($"{matches.Count} 个传送门特效匹配 \"{filter}\"：" +
                     string.Join(", ", matches.Take(12).Select(c => c.ToString())) + (matches.Count > 12 ? ", ..." : "") +
-                    ". Add more of the name, or use one of the numbers.");
+                    "。请补充更多名称，或使用其中一个编号。");
                 return;
             }
             var cosmetic = matches[0];
@@ -934,12 +934,12 @@ static class GmCommands
         })
         .Add("item_mod", "/item_mod [implicit|explicit|enchant|scourge|hidden] <Mods row, Id or part of it> [values…] | /item_mod set [section] <mod> [values…] | /item_mod remove [section] <mod> | /item_mod clear [section] (the held item; missing values are rolled)", async args =>
         {
-            if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("which mod?");
+            if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("请指定词缀？");
             ModSection? section = null;
             if (args[0].Equals("set", StringComparison.OrdinalIgnoreCase))
             {
                 args = args[1..];
-                if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("which mod?");
+                if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("请指定词缀？");
                 ModSection? setSection = null;
                 if (args.Length > 1 && ParseSection(args[0]) is { } parsed) { setSection = parsed; args = args[1..]; }
                 if (ItemsFor(player).Mods.Find(args[0]) is not { } setMod) { await player.Commands!.Reply($"Mods.dat 中没有词缀 \"{args[0]}\""); return; }
@@ -964,7 +964,7 @@ static class GmCommands
             if (args[0].Equals("remove", StringComparison.OrdinalIgnoreCase))
             {
                 args = args[1..];
-                if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("which mod?");
+                if (args.Length == 0 || args.Length == 1 && ParseSection(args[0]) != null) throw new ArgumentException("请指定词缀？");
                 ModSection? removeSection = null;
                 if (args.Length > 1 && ParseSection(args[0]) is { } parsed) { removeSection = parsed; args = args[1..]; }
                 if (ItemsFor(player).Mods.Find(args[0]) is not { } removeMod) { await player.Commands!.Reply($"Mods.dat 中没有词缀 \"{args[0]}\""); return; }
@@ -980,7 +980,7 @@ static class GmCommands
             if (args[0].Equals("clear", StringComparison.OrdinalIgnoreCase))
             {
                 if (args.Length > 2 || args.Length == 2 && (section != null || ParseSection(args[1]) == null))
-                    throw new ArgumentException("expected one known mod section");
+                    throw new ArgumentException("需要一个已知的词缀区段");
                 var only = args.Length > 1 ? ParseSection(args[1]) : section;
                 await ChangeHeldItem(player, i => i with { Mods = [.. i.Mods.Where(m => only is { } o && m.Section != o)] },
                     $"mods cleared{(only is { } o ? $" ({o})" : "")}");
@@ -994,13 +994,13 @@ static class GmCommands
         .Add("roll", "/roll <magic|rare> [item level] (new affixes and name for the held item)", async args =>
         {
             if (args.Length == 0 || !Enum.TryParse<ItemRarity>(args[0], true, out var rarity) || rarity is not (ItemRarity.Magic or ItemRarity.Rare))
-                throw new ArgumentException("magic or rare");
+                throw new ArgumentException("magic 或 rare");
             byte? level = args.Length > 1 ? byte.Parse(args[1]) : null;
             await ChangeHeldItem(player, i => RollsFor(player).Roll(level is byte l ? i with { ItemLevel = l } : i, rarity, Random.Shared),
                 $"rolled {rarity}");
         })
         .Add("item_max", "/item_max (the held item as well rolled as it can be: every implicit and explicit value at the top of its range, a magic or rare item's affixes at their best tier for its item level, the top base defence roll on armour; a value that picks something, as a Timeless Jewel's seed, stays)", async _ =>
-            await ChangeHeldItem(player, i => MaxRolled(player, i), "as well rolled as it can be"))
+            await ChangeHeldItem(player, i => MaxRolled(player, i), "词缀数值已取满"))
         .Add("item_mods", "/item_mods (the held item's rarity and mods)", async args =>
         {
             if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
@@ -1018,7 +1018,7 @@ static class GmCommands
             if (args.Length == 0)
             { await player.Commands!.Reply($"防御基底掷值：{held.Item.DefenceBaseRoll}（普通范围 0 到 31）"); return; }
             if (args.Length != 1 || !byte.TryParse(args[0], out byte roll) || roll > Item.MaximumDefenceBaseRoll)
-                throw new ArgumentException("defence base roll 0 to 31");
+                throw new ArgumentException("防御基底掷值 0 到 31");
             await ChangeHeldItem(player, i => i with { DefenceBaseRoll = roll },
                 $"defence base roll {roll} / {Item.MaximumDefenceBaseRoll}", "Armour");
         })
@@ -1026,13 +1026,13 @@ static class GmCommands
         {
             if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
             if (args.Length == 0) { await player.Commands!.Reply(ItemStates.Describe(held.Item)); return; }
-            var result = args.Aggregate(held.Item, (item, state) => ItemStates.Toggle(item, state) ?? throw new ArgumentException($"no state {state}"));
+            var result = args.Aggregate(held.Item, (item, state) => ItemStates.Toggle(item, state) ?? throw new ArgumentException($"没有状态 {state}"));
             await ChangeHeldItem(player, i => args.Aggregate(i, (item, state) => ItemStates.Toggle(item, state)!),
                 ItemStates.Describe(result), args.Any(ItemStates.NeedsMods) ? "Mods" : "Base");
         })
         .Add("rarity", "/rarity <normal|magic|rare|unique> [unid] (the held item)", async args =>
         {
-            if (args.Length == 0 || !Enum.TryParse<ItemRarity>(args[0], true, out var rarity)) throw new ArgumentException("normal, magic, rare or unique");
+            if (args.Length == 0 || !Enum.TryParse<ItemRarity>(args[0], true, out var rarity)) throw new ArgumentException("normal、magic、rare 或 unique");
             bool identified = !args.Skip(1).Any(a => a.StartsWith("unid", StringComparison.OrdinalIgnoreCase));
             await ChangeHeldItem(player, i => i with { Rarity = rarity, Identified = identified },
                 $"{rarity}{(identified ? "" : ", unidentified")}");
@@ -1057,14 +1057,14 @@ static class GmCommands
         })
         .Add("add_xp", "/add_xp <amount> (experience as from a kill: levels up, saved)", async args =>
         {
-            if (args.Length == 0 || !uint.TryParse(args[0], out uint xp) || xp == 0) throw new ArgumentException("an amount of experience");
+            if (args.Length == 0 || !uint.TryParse(args[0], out uint xp) || xp == 0) throw new ArgumentException("需要经验数量");
             await GainExperience(player, xp, "/add_xp");
         })
         .Add("ascendancy", "/ascendancy [normal|phrecia] [name] (list or choose an available ascendancy)", async args =>
         {
             byte baseClass = (byte)Skills.ClassFor(player.Character.ClassRow).IntegerId;
             var choices = Ascendancies.Choices(baseClass).Where(c => AscendancyPolicies.Available(player, c.Identity)).ToArray();
-            if (choices.Length == 0) throw new ArgumentException("ascendancy data is missing; run scripts/dev/extract-data.ps1");
+            if (choices.Length == 0) throw new ArgumentException("缺少升华数据；请运行 scripts/dev/extract-data.ps1");
             if (args.Length == 0)
             {
                 var current = Game.AscendancyRules.Validate(baseClass, player.Character.MainAscendancy);
@@ -1077,7 +1077,7 @@ static class GmCommands
             string name = string.Join(' ', hasFamily ? args[1..] : args);
             var matching = choices.Where(c => (!hasFamily || c.Identity.Family == family) &&
                 (c.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || c.Identity.Id.Equals(name, StringComparison.OrdinalIgnoreCase))).ToArray();
-            if (matching.Length != 1) throw new ArgumentException("choose one name from /ascendancy, including its normal/phrecia family when needed");
+            if (matching.Length != 1) throw new ArgumentException("请从 /ascendancy 中选择一个名称，必要时带上其 normal/phrecia 系列");
             var chosen = matching[0];
             AscendancyClientCompatibility.RequirePlayable(player, chosen.Identity);
             if (player.Character.MainAscendancy.Selection == chosen.Identity)
@@ -1091,7 +1091,7 @@ static class GmCommands
         })
         .Add("ascendancy_points", "/ascendancy_points <normal|cruel|merciless|eternal|all> (dev: grant each Labyrinth's two ascendancy points once)", async args =>
         {
-            if (args.Length != 1) throw new ArgumentException("a Labyrinth tier or all");
+            if (args.Length != 1) throw new ArgumentException("迷宫层级或 all");
             string tier = args[0].ToLowerInvariant();
             int earned = await Game.AwardAscendancyPoints(player, tier == "all" ? global::AscendancyRules.AwardKeys : [tier]);
             await player.Commands!.Reply($"已获得升华点数 —— {earned}；每一阶只能获得一次。");
@@ -1104,7 +1104,7 @@ static class GmCommands
         })
         .Add("descendancy", "/descendancy [name|none|open [row|name]|refund <node|all>] (dev: the second ascendancy layer 0x33's spare byte selects: Affliction's Wildwood specialisations and the 3.29 Bloodline classes; open shows the client's Descendancy class selector)", async args =>
         {
-            if (Game.Descendancies.Rows.Count <= 1) throw new ArgumentException("Descendancy data is missing; run scripts/dev/extract-data.ps1");
+            if (Game.Descendancies.Rows.Count <= 1) throw new ArgumentException("缺少 Descendancy 数据；请运行 scripts/dev/extract-data.ps1");
             // One Azmeri class at a time: a class flag left from an earlier selection keeps that Wildwood row unlocked
             // for the game's own selector after the character has moved on. The point flags stay, as earned progress.
             async Task ClearAzmeriClass(byte keep)
@@ -1127,9 +1127,9 @@ static class GmCommands
                     ? Game.Descendancies.Find(args[1])?.Index ?? byte.Parse(args[1])
                     : player.Character.DescendancyRow;
                 if (args.Length > 1 && Game.Descendancies.Rows.All(r => r.Index != descRow))
-                    throw new ArgumentException("no such Descendancy row");
+                    throw new ArgumentException("没有该 Descendancy 行");
                 if (descRow == 0)
-                    throw new ArgumentException("no Descendancy chosen; pass a row name or number, for example /descendancy open 6");
+                    throw new ArgumentException("尚未选择 Descendancy；请传入行名或编号，例如 /descendancy open 6");
                 string descName = Game.Descendancies.Rows.FirstOrDefault(r => r.Index == descRow)?.Name ?? "?";
                 await player.Commands!.Reply($"0x7b 类型 0x4c 行 {descRow}（{descName}）");
                 await Game.OpenDescendancySelector(player, descRow);
@@ -1137,13 +1137,13 @@ static class GmCommands
             }
             if (args[0].Equals("refund", StringComparison.OrdinalIgnoreCase))
             {
-                if (args.Length != 2) throw new ArgumentException("a node or all");
+                if (args.Length != 2) throw new ArgumentException("节点或 all");
                 if (player.Character.DescendancyNodes.Count == 0) { await player.Commands!.Reply("尚未分配任何 Descendancy 节点。"); return; }
                 ushort[] nodes = !args[1].Equals("all", StringComparison.OrdinalIgnoreCase)
                     ? [ushort.Parse(args[1])]
                     : [.. player.Character.DescendancyNodes];
                 foreach (ushort n in nodes)
-                    if (!player.Character.DescendancyNodes.Contains(n)) throw new ArgumentException($"{n} is not an allocated descendancy node");
+                    if (!player.Character.DescendancyNodes.Contains(n)) throw new ArgumentException($"{n} 不是已分配的 Descendancy 节点");
                 string? refundError = await ChangePassives(player, nodes, allocate: false,
                     "/descendancy refund", refundPoints: true);
                 await player.Commands!.Reply(refundError ?? $"已退还 {nodes.Length} 个 Descendancy 节点。");
@@ -1158,7 +1158,7 @@ static class GmCommands
                 return;
             }
             string name = string.Join(' ', args);
-            var row = Game.Descendancies.Find(name) ?? throw new ArgumentException("choose one Id from /descendancy");
+            var row = Game.Descendancies.Find(name) ?? throw new ArgumentException("请从 /descendancy 中选择一个 Id");
             // Affliction's Wildwood rows keep their own gate in the client: the Azmeri class flag and the four point flags
             // unlock the tree and its eight points (the 3.29 Bloodline rows use the 0x33 byte alone).
             string[] azmeri = row.Index switch
@@ -1177,14 +1177,14 @@ static class GmCommands
         })
         .Add("gold", "/gold <amount> (dev: add gold, or take it with a negative amount; the account's, saved)", async args =>
         {
-            if (args.Length == 0 || !long.TryParse(args[0], out long delta)) throw new ArgumentException("an amount of gold (negative takes gold)");
+            if (args.Length == 0 || !long.TryParse(args[0], out long delta)) throw new ArgumentException("金币数量（负数为扣除金币）");
             uint gold = PersonalStashOf(player).AddGold(delta);
             await Send(player, InstanceEntities.Gold(gold), $"0x02aa gold: {gold} (/gold {delta})");
             await player.Commands!.Reply($"金币：{gold}");
         })
         .Add("add_passive_points", "/add_passive_points <n> (dev: add n extra passive skill points, saved)", async args =>
         {
-            if (args.Length == 0 || !int.TryParse(args[0], out int add) || add <= 0) throw new ArgumentException("a positive number");
+            if (args.Length == 0 || !int.TryParse(args[0], out int add) || add <= 0) throw new ArgumentException("一个正数");
             ushort total = Saves.Atomically(() =>
             {
                 ushort current = CharacterSaves.Load(CharacterName(player))?.ExtraPassivePoints ?? 0;
@@ -1198,7 +1198,7 @@ static class GmCommands
         })
         .Add("add_refund_points", "/add_refund_points <n> (dev: add n refund points, saved)", async args =>
         {
-            if (args.Length == 0 || !int.TryParse(args[0], out int add) || add <= 0) throw new ArgumentException("a positive number");
+            if (args.Length == 0 || !int.TryParse(args[0], out int add) || add <= 0) throw new ArgumentException("一个正数");
             ushort total = Saves.Atomically(() =>
             {
                 ushort next = (ushort)Math.Min(ushort.MaxValue, (CharacterSaves.Load(CharacterName(player))?.RefundPoints ?? 0) + add);
@@ -1212,7 +1212,7 @@ static class GmCommands
         })
         .Add("add_passive", "/add_passive <PassiveSkillGraphId> [...] (dev: allocate a connected set of passive nodes)", async args =>
         {
-            if (args.Length == 0 || args.Any(a => !ushort.TryParse(a, out _))) throw new ArgumentException("PassiveSkillGraphId numbers");
+            if (args.Length == 0 || args.Any(a => !ushort.TryParse(a, out _))) throw new ArgumentException("PassiveSkillGraphId 编号");
             ushort[] nodes = [.. args.Select(ushort.Parse)];
             string? error = await ChangePassives(player, nodes, allocate: true, "/add_passive");
             await player.Commands!.Reply(error ?? $"已分配天赋 {string.Join(", ", nodes)}。");
@@ -1238,9 +1238,9 @@ static class GmCommands
         })
         .Add("hit", "/hit <fire|cold|lightning|chaos|physical> <damage> [ranged] [freeze] (dev: incoming enemy test contact through resistances or armour)", async args =>
         {
-            if (args.Length < 2) throw new ArgumentException("a damage type and an amount");
-            if (ParseDamageType(args[0]) is not { } type) throw new ArgumentException("fire, cold, lightning, chaos or physical");
-            if (!int.TryParse(args[1], out int amount) || amount <= 0) throw new ArgumentException("a positive amount");
+            if (args.Length < 2) throw new ArgumentException("伤害类型与数量");
+            if (ParseDamageType(args[0]) is not { } type) throw new ArgumentException("fire、cold、lightning、chaos 或 physical");
+            if (!int.TryParse(args[1], out int amount) || amount <= 0) throw new ArgumentException("一个正数");
             if (!TrySyntheticEnemyHit(player, type, amount, false, false, false, out var hit,
                 ranged: args.Length > 2 && args[2] == "ranged"))
             {
@@ -1281,7 +1281,7 @@ static class GmCommands
         {
             string mode = args.Length == 1 ? args[0].ToLowerInvariant() : "";
             bool lucky = mode == "lucky", unlucky = mode == "unlucky";
-            if (mode is not ("lucky" or "unlucky" or "off")) throw new ArgumentException("lucky, unlucky or off");
+            if (mode is not ("lucky" or "unlucky" or "off")) throw new ArgumentException("lucky、unlucky 或 off");
             player.ForceSpellSuppressionLucky = lucky;
             player.ForceSpellSuppressionUnlucky = unlucky;
             player.Pools = PoolsFor(player, player.Pools.Level);
@@ -1294,7 +1294,7 @@ static class GmCommands
             if (args.Length > 0)
             {
                 if (!int.TryParse(args[0], out int requested) || requested < 1 || requested > Progression.MaxLevel)
-                    throw new ArgumentException($"monster level 1 to {Progression.MaxLevel}");
+                    throw new ArgumentException($"怪物等级 1 到 {Progression.MaxLevel}");
                 level = requested;
             }
             int evasion = Monsters.BaseEvasion(level) ?? 0;
@@ -1315,7 +1315,7 @@ static class GmCommands
             if (args.Length > 0)
             {
                 if (!int.TryParse(args[0], out int requested) || requested < 1 || requested > Progression.MaxLevel)
-                    throw new ArgumentException($"monster level 1 to {Progression.MaxLevel}");
+                    throw new ArgumentException($"怪物等级 1 到 {Progression.MaxLevel}");
                 level = requested;
             }
             int monsterAccuracy = Monsters.BaseAccuracy(level) ?? 0;
@@ -1349,9 +1349,9 @@ static class GmCommands
         })
         .Add("spellhit", "/spellhit <fire|cold|lightning|chaos|physical> <damage> (dev: spell hit through resistance and Spell Suppression)", async args =>
         {
-            if (args.Length < 2) throw new ArgumentException("a damage type and an amount");
-            if (ParseDamageType(args[0]) is not { } type) throw new ArgumentException("fire, cold, lightning, chaos or physical");
-            if (!int.TryParse(args[1], out int amount) || amount <= 0) throw new ArgumentException("a positive amount");
+            if (args.Length < 2) throw new ArgumentException("伤害类型与数量");
+            if (ParseDamageType(args[0]) is not { } type) throw new ArgumentException("fire、cold、lightning、chaos 或 physical");
+            if (!int.TryParse(args[1], out int amount) || amount <= 0) throw new ArgumentException("一个正数");
             if (!TrySyntheticEnemyHit(player, type, amount, false, true, true, out var hit))
             {
                 await player.Commands!.Reply(player.PlayerLife == 0 ? "你已经死亡。" : "暂停或正在离开时，敌方测试命中被拒绝。");
@@ -1396,7 +1396,7 @@ static class GmCommands
         {
             string mode = args.Length == 1 ? args[0].ToLowerInvariant() : "";
             bool attack = mode is "attack" or "both", spell = mode is "spell" or "both";
-            if (mode is not ("attack" or "spell" or "both" or "off")) throw new ArgumentException("attack, spell, both or off");
+            if (mode is not ("attack" or "spell" or "both" or "off")) throw new ArgumentException("attack、spell、both 或 off");
             player.ForceAttackBlockLucky = attack;
             player.ForceSpellBlockLucky = spell;
             player.Pools = PoolsFor(player, player.Pools.Level);
@@ -1405,11 +1405,11 @@ static class GmCommands
         })
         .Add("blockhit", "/blockhit <attack|spell> <fire|cold|lightning|chaos|physical> <damage> (dev: hit through block and resistance)", async args =>
         {
-            if (args.Length < 3) throw new ArgumentException("attack|spell, a damage type and an amount");
+            if (args.Length < 3) throw new ArgumentException("attack|spell、伤害类型与数量");
             bool spell = args[0].Equals("spell", StringComparison.OrdinalIgnoreCase);
-            if (!spell && !args[0].Equals("attack", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("attack or spell");
-            if (ParseDamageType(args[1]) is not { } type) throw new ArgumentException("fire, cold, lightning, chaos or physical");
-            if (!int.TryParse(args[2], out int amount) || amount <= 0) throw new ArgumentException("a positive amount");
+            if (!spell && !args[0].Equals("attack", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("attack 或 spell");
+            if (ParseDamageType(args[1]) is not { } type) throw new ArgumentException("fire、cold、lightning、chaos 或 physical");
+            if (!int.TryParse(args[2], out int amount) || amount <= 0) throw new ArgumentException("一个正数");
             if (!TrySyntheticEnemyHit(player, type, amount, true, spell, false, out var hit))
             {
                 await player.Commands!.Reply(player.PlayerLife == 0 ? "你已经死亡。" : "暂停或正在离开时，敌方测试命中被拒绝。");
@@ -1436,7 +1436,7 @@ static class GmCommands
             args => god.Command(player, args))
         .Add("set_aoe", "/set_aoe <percent> | off (adds to the character's increased area of effect, base_skill_area_of_effect_+%, while in this area)", async args =>
         {
-            if (args.Length == 0) throw new ArgumentException("percent or off");
+            if (args.Length == 0) throw new ArgumentException("百分比或 off");
             int? value = args[0].Equals("off", StringComparison.OrdinalIgnoreCase) ? null : int.Parse(args[0]);
             SetBuffStat(player, AoeBuff, Stat.BaseSkillAreaOfEffectPlusPct, value);
             await player.Commands!.Reply(value is int v ? $"本区域范围效果提高 {v:+0;-0}%。" : "范围效果：角色自身数值。");
@@ -1456,14 +1456,14 @@ static class GmCommands
             await Send(player, InstanceProtocol.DeathScreen(flags), $"0x0055 death screen flags 0x{flags:x2}");
         })
         .Add("transition", "/transition [pos <here | x y | +dx +dy> | rot <degrees> | z <z | none> | model <path | none> | index <n>] " +
-            "(dev: show or change the first area transition; it is re-created)", async args =>
+            "(dev：显示或更改第一个区域切换点；它会被重新创建)", async args =>
         {
             string? what = args.FirstOrDefault()?.ToLowerInvariant();
             string[] rest = args.Skip(1).ToArray();
-            if (what is not (null or "pos" or "rot" or "z" or "model" or "index")) throw new ArgumentException("pos, rot, z, model or index");
+            if (what is not (null or "pos" or "rot" or "z" or "model" or "index")) throw new ArgumentException("pos、rot、z、model 或 index");
             if (what is not null && rest.Length == 0) throw new ArgumentException($"{what} needs a value");
             if (what == "pos" && rest.Length != (rest[0] == "here" ? 1 : 2)) throw new ArgumentException("pos here | x y | +dx +dy");
-            if (what is "rot" or "z" or "index" && rest.Length != 1) throw new ArgumentException($"{what} needs one value");
+            if (what is "rot" or "z" or "index" && rest.Length != 1) throw new ArgumentException($"{what} 需要一个值");
             var (px, py) = player.Walk.Position(player.Clock.Elapsed.TotalSeconds);
             if (player.Layout.AreaTransitions.Length == 0) { await player.Commands!.Reply("此区域没有区域切换点。"); return; }
             var (id, at) = player.Layout.AreaTransitions[0];
@@ -1530,7 +1530,7 @@ static class GmCommands
         {
             if (args.Length == 2 && int.TryParse(args[0], out int from) && int.TryParse(args[1], out int to) && from >= 0 && to > from && to <= 3000)
                 LabyrinthTrials.SpikeHitWindow = (from / 1000.0, to / 1000.0);
-            else if (args.Length != 0) throw new ArgumentException("two times, 0 <= from < to <= 3000");
+            else if (args.Length != 0) throw new ArgumentException("两个时间，0 <= from < to <= 3000");
             var (f, t) = LabyrinthTrials.SpikeHitWindow;
             await player.Commands!.Reply($"试炼地刺在发射后 {f * 1000:0} 至 {t * 1000:0} 毫秒命中。");
         })
@@ -1550,7 +1550,7 @@ static class GmCommands
         {
             if (args.Length != 0)
             {
-                if (args.Length is < 2 or > 3) throw new ArgumentException("life and energy shield percentages");
+                if (args.Length is < 2 or > 3) throw new ArgumentException("生命与能量护盾百分比");
                 var damage = (TrialValue(args[0], 1000) / 100, TrialValue(args[1], 1000) / 100);
                 double radius = args.Length > 2 ? TrialValue(args[2], 50, allowZero: false) : LabyrinthTrials.RoombaRadius;
                 LabyrinthTrials.RoombaDamagePerSecond = damage;
@@ -1563,7 +1563,7 @@ static class GmCommands
         {
             if (args.Length != 0)
             {
-                if (args.Length is < 2 or > 3) throw new ArgumentException("life and energy shield percentages");
+                if (args.Length is < 2 or > 3) throw new ArgumentException("生命与能量护盾百分比");
                 var damage = (TrialValue(args[0], 1000) / 100, TrialValue(args[1], 1000) / 100);
                 double radius = args.Length > 2 ? TrialValue(args[2], 50, allowZero: false) : LabyrinthTrials.SawRadius;
                 LabyrinthTrials.SawDamagePerSecond = damage;
@@ -1582,7 +1582,7 @@ static class GmCommands
         {
             if (args.Length != 0)
             {
-                if (args.Length is < 2 or > 4) throw new ArgumentException("life and energy shield percentages");
+                if (args.Length is < 2 or > 4) throw new ArgumentException("生命与能量护盾百分比");
                 var damage = (TrialValue(args[0], 1000) / 100, TrialValue(args[1], 1000) / 100);
                 double burn = args.Length > 2 ? TrialValue(args[2], 60, allowZero: false) : LabyrinthTrials.LavaBurnSeconds;
                 double rest = args.Length > 3 ? TrialValue(args[3], 60) : LabyrinthTrials.LavaRestSeconds;
@@ -1627,7 +1627,7 @@ static class GmCommands
                 return;
             }
             if (!int.TryParse(args[0], out int points) || points is < 0 or > ushort.MaxValue)
-                throw new ArgumentException("a number from 0 to 65535");
+                throw new ArgumentException("0 到 65535 之间的数字");
             player.Character.AtlasPassivePoints = (ushort)points;
             if (CharacterName(player) is { } character)
                 CharacterSaves.SetAtlasPassives(character, player.Character.AtlasPassives, player.Character.AtlasPassivePoints);
@@ -1639,13 +1639,13 @@ static class GmCommands
             // A last number is the seed: a new instance at it, as the capture tour's stops (towns keep seed 1).
             // Nothing named: an empty target matched the atlas's nameless placeholder areas (InvasionBoss,
             // AnyCorruptedSideArea, AnyUberTabTrial), which have no level, and the client crashed entering one.
-            if (args.Length == 0) throw new ArgumentException("which area?");
+            if (args.Length == 0) throw new ArgumentException("请指定区域？");
             uint seed = args.Length > 1 && uint.TryParse(args[^1], out var s) && s != 0 ? s : 0;
             string target = string.Join(' ', seed != 0 ? args[..^1] : args);
-            if (string.IsNullOrWhiteSpace(target)) throw new ArgumentException("which area?");
+            if (string.IsNullOrWhiteSpace(target)) throw new ArgumentException("请指定区域？");
             if (AreaTransitionCatalog.HashOf(target) is not { } hash) { await player.Commands!.Reply($"未知区域 \"{target}\"（需要 data/area-transitions.json）。"); return; }
             if (string.IsNullOrWhiteSpace(AreaTransitionCatalog.NameOf(hash)))
-                throw new ArgumentException("a playable area, not an unnamed placeholder");
+                throw new ArgumentException("可游玩区域，而非未命名占位符");
             await ChangeArea(player, new PendingTransfer(hash, 0, seed != 0) { Seed = seed },
                 seed != 0 ? $"/goto {target} seed {seed}" : $"/goto {target}");
         }, "area")
@@ -1676,14 +1676,14 @@ static class GmCommands
         .Add("hideout_keys", "/hideout_keys <a> <b> (dev: the Player component's two Hideouts.dat keys, HASH16 hex or a hideout area id)", async args =>
         {
             // Both keys are needed: a missing or unreadable one used to be sent as 0, clearing the player's hideout key.
-            if (args.Length != 2) throw new ArgumentException("two keys");
+            if (args.Length != 2) throw new ArgumentException("两个键");
             ushort Key(string s) => HideoutCatalog.Hideouts.FirstOrDefault(h => h.AreaId.Equals(s, StringComparison.OrdinalIgnoreCase)) is { } h ? h.Hash16
                 : ushort.TryParse(s.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? s[2..] : s,
                     System.Globalization.NumberStyles.AllowHexSpecifier, null, out var k) ? k
-                : throw new ArgumentException($"\"{s}\" is neither a hideout area id nor a HASH16");
+                : throw new ArgumentException($"\"{s}\" 既不是藏身处区域 id，也不是 HASH16");
             ushort a = Key(args[0]), b = Key(args[1]);
             await Send(player, InstanceEntities.PlayerHideoutsUpdate(player.Id, a, b), $"0x02bc player hideout keys 0x{a:x4} 0x{b:x4}");
-            await Send(player, InstanceChat.ChatLine($"Hideout keys 0x{a:x4} 0x{b:x4}."), "0x0017 chat line: hideout keys");
+            await Send(player, InstanceChat.ChatLine($"藏身处键 0x{a:x4} 0x{b:x4}。"), "0x0017 chat line: hideout keys");
         })
         .Add("waypoints", "/waypoints [all | reset] (list the activated waypoints; dev: activate all and visit every pinned area, or keep only the towns')", async args =>
         {
@@ -1714,10 +1714,10 @@ static class GmCommands
         })
         .Add("npc", "/npc <NPCs row, Id or name> [rotation°] (spawns an NPC next to you)", async args =>
         {
-            if (args.Length == 0) throw new ArgumentException("which NPC");
+            if (args.Length == 0) throw new ArgumentException("请指定 NPC");
             float? deg = args.Length > 1 && float.TryParse(args[^1], System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out float d) ? d : null;
-            if (deg is float angle && !float.IsFinite(angle)) throw new ArgumentException("degrees: a finite number");
+            if (deg is float angle && !float.IsFinite(angle)) throw new ArgumentException("角度：有限数值");
             if (Npcs.Error is { } error) { await player.Commands!.Reply(error); return; }
             string query = string.Join(' ', deg is null ? args : args[..^1]);
             if (Npcs.Find(query) is not { } npc) { await player.Commands!.Reply($"没有 NPC {query}。"); return; }
@@ -1730,7 +1730,7 @@ static class GmCommands
         {
             if (args.Length < 4 || !int.TryParse(args[^3], out int x) || !int.TryParse(args[^2], out int y)) throw new ArgumentException("/npc_place <name> <x> <y> <degrees>");
             float deg = float.Parse(args[^1], System.Globalization.CultureInfo.InvariantCulture);
-            if (!float.IsFinite(deg)) throw new ArgumentException("degrees: a finite number");
+            if (!float.IsFinite(deg)) throw new ArgumentException("角度：有限数值");
             string name = string.Join(' ', args[..^3]);
             KeyValuePair<uint, SpawnedNpc> found;
             lock (player.Npcs) found = player.Npcs.FirstOrDefault(n => n.Value.Npc.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
@@ -1743,9 +1743,9 @@ static class GmCommands
         })
         .Add("npc_face", "/npc_face <name> <degrees> (turn an NPC here)", async args =>
         {
-            if (args.Length < 2) throw new ArgumentException("name and degrees");
+            if (args.Length < 2) throw new ArgumentException("名称与角度");
             float deg = float.Parse(args[^1], System.Globalization.CultureInfo.InvariantCulture);
-            if (!float.IsFinite(deg)) throw new ArgumentException("degrees: a finite number");
+            if (!float.IsFinite(deg)) throw new ArgumentException("角度：有限数值");
             string name = string.Join(' ', args[..^1]);
             KeyValuePair<uint, SpawnedNpc> found;
             lock (player.Npcs) found = player.Npcs.FirstOrDefault(n => n.Value.Npc.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
@@ -1760,7 +1760,7 @@ static class GmCommands
         // Probe: S→C 0x7b (open a UI) with any kind and its four u32s (16-waypoints.md §3; kind 0 = World panel).
         .Add("ui", "/ui <kind hex> [a] [b] [c] [d] (S→C 0x7b open a UI)", async args =>
         {
-            if (args.Length == 0) throw new ArgumentException("which kind");
+            if (args.Length == 0) throw new ArgumentException("请指定类型");
             byte kind = Convert.ToByte(args[0].Replace("0x", "", StringComparison.OrdinalIgnoreCase), 16);
             uint U(int i) => args.Length > i ? Convert.ToUInt32(args[i], args[i].StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? 16 : 10) : 0;
             await Send(player, InstanceWaypoints.OpenUi(kind, U(1), U(2), U(3), U(4)), $"0x007b open UI kind 0x{kind:x2} ({U(1)}, {U(2)}, {U(3)}, {U(4)})");
@@ -1829,7 +1829,7 @@ static class GmCommands
         // bounds-checks the index against the actor's animation count, so an out-of-range value is ignored.
         .Add("anim", "/anim <index> [speed] (0x1b2 kind 0: play an animation on the nearest monster)", async args =>
         {
-            if (args.Length < 1 || !uint.TryParse(args[0], out uint index)) throw new ArgumentException("an animation index");
+            if (args.Length < 1 || !uint.TryParse(args[0], out uint index)) throw new ArgumentException("动画索引");
             float speed = args.Length > 1 ? float.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 1f;
             var here = player.Walk.Position(player.Clock.Elapsed.TotalSeconds);
             uint? pick = player.Area.Monsters.Where(kv => kv.Value.Life > 0)
@@ -1858,7 +1858,7 @@ static class GmCommands
         {
             string? prefix = args.Length > 0 && args[0].StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? args[0] : null;
             if (prefix is not null) args = args[1..];
-            if (args.Length == 0) throw new ArgumentException("which action?");
+            if (args.Length == 0) throw new ArgumentException("请指定动作？");
             string verb = args[0].ToLowerInvariant();
             if (verb is "skill" or "life" or "anim" && args.Length < 2) throw new ArgumentException($"{verb} needs a value");
             double now = player.Clock.Elapsed.TotalSeconds;

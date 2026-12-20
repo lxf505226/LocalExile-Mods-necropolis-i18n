@@ -70,7 +70,7 @@ static class TeleportTargets
     public static Destination? Resolve(Player player, IReadOnlyList<string> args, IReadOnlyList<Target> candidates, out string? error)
     {
         error = null;
-        if (args.Count == 0) { error = "Usage: /tp <x> <y> | /tp <+dx> <+dy> | /tp <id> | /tp <name> [n] | /tp list [filter]"; return null; }
+        if (args.Count == 0) { error = "用法：/tp <x> <y> | /tp <+dx> <+dy> | /tp <id> | /tp <name> [n] | /tp list [filter]"; return null; }
         var layout = player.Layout;
         if (args.Count == 2 && Coordinate(args[0]) is { } cx && Coordinate(args[1]) is { } cy)
         {
@@ -78,13 +78,13 @@ static class TeleportTargets
             int x = cx.Relative ? px + cx.Value : cx.Value, y = cy.Relative ? py + cy.Value : cy.Value;
             if (x < 0 || y < 0 || (layout.GridW > 0 && x >= layout.GridW) || (layout.GridH > 0 && y >= layout.GridH))
             {
-                error = $"({x}, {y}) is outside the area ({layout.GridW}x{layout.GridH}).";
+                error = $"({x}, {y}) 超出区域范围（{layout.GridW}x{layout.GridH}）。";
                 return null;
             }
             if (layout.Walkable is not { } walkable || walkable(x, y)) return new(x, y, null);
             var (nx, ny) = layout.Near((x, y));
-            if (!walkable(nx, ny)) { error = $"No walkable cell near ({x}, {y})."; return null; }
-            return new(nx, ny, $"({x}, {y}), not walkable");
+            if (!walkable(nx, ny)) { error = $"({x}, {y}) 附近没有可行走的格子。"; return null; }
+            return new(nx, ny, $"({x}, {y})，不可行走");
         }
         Target? pick;
         if (args.Count == 1 && Id(args[0]) is { } id && candidates.FirstOrDefault(c => c.Id == id) is { } byId) pick = byId;
@@ -100,12 +100,12 @@ static class TeleportTargets
             string name = string.Join(' ', words);
             var exact = candidates.Where(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).ToList();
             var matches = exact.Count > 0 ? exact : [.. candidates.Where(c => c.Name.Contains(name, StringComparison.OrdinalIgnoreCase))];
-            if (matches.Count == 0) { error = $"Nothing called \"{name}\" here. /tp list shows the places."; return null; }
-            if (index > matches.Count) { error = $"Only {matches.Count} place(s) called \"{name}\" here."; return null; }
+            if (matches.Count == 0) { error = $"此处没有名为 \"{name}\" 的地点。/tp list 可显示所有地点。"; return null; }
+            if (index > matches.Count) { error = $"此处只有 {matches.Count} 个地点名为 \"{name}\"。"; return null; }
             pick = matches[index - 1];
         }
         var (tx, ty) = layout.Near((pick.X, pick.Y));
-        return new(tx, ty, $"{pick.Name} at ({pick.X}, {pick.Y})");
+        return new(tx, ty, $"{pick.Name} 位于 ({pick.X}, {pick.Y})");
     }
 
     /// <summary>The /tp list reply: one line per place (its index among places of the same name, id and cell), optionally
@@ -120,7 +120,7 @@ static class TeleportTargets
             if (filter is { Length: > 0 } && !c.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
             lines.Add($"{c.Name}{(n > 1 ? $" {n}" : "")}{(c.Id is { } id ? $" 0x{id:x}" : "")} ({c.X}, {c.Y})");
         }
-        return lines.Count == 0 ? "No places." : string.Join('\n', lines);
+        return lines.Count == 0 ? "没有地点。" : string.Join('\n', lines);
     }
 
     static (int Value, bool Relative)? Coordinate(string s) =>

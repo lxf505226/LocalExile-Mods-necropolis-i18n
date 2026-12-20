@@ -78,7 +78,7 @@ static partial class GmCommandsRules
         string name = size switch { 2 => "Large Cluster Jewel", 1 => "Medium Cluster Jewel", 0 => "Small Cluster Jewel", _ => "" };
         if (name.Length == 0 || Items.Find(name) is not { Cluster: { } cluster } type)
         {
-            error = "The cluster jewel data is missing";
+            error = "缺少星团珠宝数据";
             return null;
         }
         var offered = cluster.Offered.ToList();

@@ -19,15 +19,15 @@ public sealed partial class Mercenaries326Mod
 
     static string Refusal(Result result) => result switch
     {
-        Result.NoEncounter => "No mercenary encounter in this area.",
-        Result.WrongStage => "Open the encounter before choosing a duel. A duel already underway cannot be changed.",
-        Result.NotOwner => "Only the owner of this encounter can choose the duel.",
-        Result.PlayerDead => "You must be alive to start a duel.",
-        Result.InsufficientGold => "You do not have enough gold for the wager.",
-        Result.RosterFull => "Your permanent mercenary roster is full.",
-        Result.Unavailable => "This offer is unavailable for this encounter.",
-        Result.Busy => "The mercenary is busy. Try again shortly.",
-        _ => $"Duel refused ({result})."
+        Result.NoEncounter => "此区域没有佣兵遭遇。",
+        Result.WrongStage => "请先开启遭遇再选择决斗。已开始的决斗无法更改。",
+        Result.NotOwner => "只有该遭遇的发起者才能选择决斗。",
+        Result.PlayerDead => "你必须存活才能开始决斗。",
+        Result.InsufficientGold => "你的金币不足以支付赌注。",
+        Result.RosterFull => "你的永久佣兵名册已满。",
+        Result.Unavailable => "该提议在此遭遇中不可用。",
+        Result.Busy => "该佣兵正忙，请稍后再试。",
+        _ => $"决斗被拒绝（{result}）。"
     };
 
     static Result CheckOffer(Player player, MercenaryEncounterInfo? info)
@@ -102,7 +102,7 @@ public sealed partial class Mercenaries326Mod
                 if (ExileRules.Name(mask).Replace("/", "").Equals(name, StringComparison.OrdinalIgnoreCase))
                     return StartExile(player, mask);
         }
-        return player.Commands!.Reply("Usage: /merc326 exile [replace <attr>] (Str, Dex, Int, Str/Dex, Str/Int, Dex/Int or Str/Dex/Int).");
+        return player.Commands!.Reply("用法：/merc326 exile [replace <attr>]（属性写法：Str、Dex、Int、Str/Dex、Str/Int、Dex/Int 或 Str/Dex/Int）。");
     }
 
     Task RequestExile(Player player, ExileRequest request) => StartExile(player, request.Replace, request);
@@ -117,7 +117,7 @@ public sealed partial class Mercenaries326Mod
         }
         else if (confirmed is not null && (confirmed.WagerCost != info.WagerCost || confirmed.AttributeMask != info.AttributeMask))
         {
-            await player.Commands!.Reply("The mercenary offer changed. Review the wager and choose again.");
+            await player.Commands!.Reply("佣兵提议已变化，请重新查看赌注并再次选择。");
         }
         else
         {
@@ -125,11 +125,11 @@ public sealed partial class Mercenaries326Mod
             bool full = ExileRules.NeedsReplacement(entries, info.AttributeMask);
             if (full && !entries.Any(e => e.AttributeMask == replace))
             {
-                await player.Commands!.Reply($"All exile slots are full. Choose /merc326 exile replace <attr> from {Describe(entries)}.");
+                await player.Commands!.Reply($"放逐名额已满。请从 {Describe(entries)} 中选择一项，使用 /merc326 exile replace <attr>。");
             }
             else if (!full && replace.HasValue)
             {
-                await player.Commands!.Reply("No replacement needed. Use /merc326 exile to start the duel.");
+                await player.Commands!.Reply("无需替换。使用 /merc326 exile 开始决斗。");
             }
             else
             {
@@ -143,7 +143,7 @@ public sealed partial class Mercenaries326Mod
                 {
                     var session = NativeBridgeProtocol.Session(player);
                     lock (session) session.Value.Replacement = replace;
-                    await player.Commands!.Reply($"Exile duel accepted. Win to exclude {ExileRules.Name(info.AttributeMask)} for {ExileRules.Duration} natural encounters.");
+                    await player.Commands!.Reply($"已接受放逐决斗。获胜后可在接下来 {ExileRules.Duration} 次自然遭遇中排除 {ExileRules.Name(info.AttributeMask)}。");
                 }
                 else await player.Commands!.Reply(Refusal(result));
             }
@@ -163,13 +163,13 @@ public sealed partial class Mercenaries326Mod
                 replace = session.Value.Replacement;
                 session.Value.Replacement = null;
             }
-            string message = "Exile duel lost. Your exiled attributes are unchanged.";
+            string message = "放逐决斗失败。你的放逐属性未改变。";
             if (outcome.Won)
             {
                 var next = ApplyVictory(ActiveExiles(player), outcome.AttributeMask, replace);
                 message = await GameEvents.SetMercenaryExiledAttributes(player, next)
-                    ? $"Exiled {ExileRules.Name(outcome.AttributeMask)} for the next {ExileRules.Duration} natural encounters."
-                    : "Exile duel won, but the roster could not be saved.";
+                    ? $"已放逐 {ExileRules.Name(outcome.AttributeMask)}，持续接下来 {ExileRules.Duration} 次自然遭遇。"
+                    : "放逐决斗获胜，但名册保存失败。";
             }
             if (!player.Closed && !player.LeavingArea) await player.Commands!.Reply(message);
         }

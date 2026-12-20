@@ -352,7 +352,7 @@ static class GmCommands
                 await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                     uniqueItems.NextRevision(PlayerInventories.MainInventory), [], uniqueAdded),
                     $"0x00bf inventory 1: /item {unique.Name} x {uniqueAdded.Count}");
-                await player.Commands!.Reply($"Added {unique.Name}{(max ? ", as well rolled as it can be" : "")}");
+                await player.Commands!.Reply($"已添加 {unique.Name}{(max ? "，且词缀数值已取满" : "")}");
                 return;
             }
             if (UniquesFor(player).NamedMap(query) is { } legendary)
@@ -425,8 +425,8 @@ static class GmCommands
             await Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
                 items.NextRevision(PlayerInventories.MainInventory), [], added), $"0x00bf inventory 1: /item_give × {added.Count}");
             await player.Commands!.Reply(failure is null
-                ? added.Count == 1 && singleName is not null ? $"Added {singleName}" : $"Added {added.Count} item(s)"
-                : $"Added {added.Count} item(s), then stopped: {failure}");
+                ? added.Count == 1 && singleName is not null ? $"已添加 {singleName}" : $"已添加 {added.Count} 件物品"
+                : $"已添加 {added.Count} 件物品，随后停止：{failure}");
         })
         .Add("stash_place", "/stash_place <x> <y> <degrees> (dev: move and turn the stash of this area until you leave it; it opens from its new cell)", async args =>
         {
@@ -883,8 +883,8 @@ static class GmCommands
                 CharacterSaves.SetPortalCosmetic(CharacterName(player), 0);
                 bool back = await ResendMapPortals(player);
                 await player.Commands!.Reply(back
-                    ? "Portal cosmetic off: the open portals are back to the base effect."
-                    : "Portal cosmetic off: the next portal uses the base effect.");
+                    ? "传送门外观已关闭：已开启的传送门恢复为基础特效。"
+                    : "传送门外观已关闭：下一个传送门将使用基础特效。");
                 return;
             }
             string filter = string.Join(' ', args.Skip(1).Where(a => !a.Equals("portal", StringComparison.OrdinalIgnoreCase)));
@@ -892,7 +892,7 @@ static class GmCommands
             {
                 var shown = filter.Length == 0 ? Cosmetics.Portals : CosmeticCatalog.Matches(Cosmetics.Portals, filter);
                 await player.Commands!.Reply(shown.Count == 0
-                    ? Cosmetics.Portals.Count == 0 ? "No portal effects: data/tables is missing." : $"No portal effects match \"{filter}\"."
+                    ? Cosmetics.Portals.Count == 0 ? "没有传送门特效：缺少 data/tables。" : $"没有匹配 \"{filter}\" 的传送门特效。"
                     : $"{shown.Count} portal effects: " + string.Join(", ", shown.Take(12).Select(c => c.ToString())) + (shown.Count > 12 ? ", ..." : ""));
                 return;
             }
@@ -929,8 +929,8 @@ static class GmCommands
             player.PortalRotationDegrees = FiniteNumber(args[0]) % 360;
             int rebuilt = await RebuildMapPortals(player);
             await player.Commands!.Reply(rebuilt == 0
-                ? $"Map portals will be created at {player.PortalRotationDegrees:0.#}°."
-                : $"{rebuilt} map portal(s) rebuilt at {player.PortalRotationDegrees:0.#}°.");
+                ? $"地图传送门将按 {player.PortalRotationDegrees:0.#}° 创建。"
+                : $"已按 {player.PortalRotationDegrees:0.#}° 重建 {rebuilt} 个地图传送门。");
         })
         .Add("item_mod", "/item_mod [implicit|explicit|enchant|scourge|hidden] <Mods row, Id or part of it> [values…] | /item_mod set [section] <mod> [values…] | /item_mod remove [section] <mod> | /item_mod clear [section] (the held item; missing values are rolled)", async args =>
         {
@@ -1005,9 +1005,9 @@ static class GmCommands
         {
             if (ItemsOf(player).Items(PlayerInventories.Cursor) is not [var held, ..]) { await player.Commands!.Reply("请先拿起一件物品"); return; }
             await player.Commands!.Reply($"{(held.Item.NameWords.Count > 0 ? RollsFor(player).NameOf(held.Item.NameWords) + ", " : "")}" +
-                $"{ItemsFor(player).ByHash(held.Item.TypeHash)?.Name} ilvl {held.Item.ItemLevel}, {held.Item.Rarity}" +
-                $"{(held.Item.Identified ? "" : ", unidentified")}: " +
-                (held.Item.Mods.Count == 0 ? "no mods" : string.Join("; ", held.Item.Mods.Select(ItemsFor(player).Mods.Describe))));
+                $"{ItemsFor(player).ByHash(held.Item.TypeHash)?.Name} 物品等级 {held.Item.ItemLevel}，{held.Item.Rarity}" +
+                $"{(held.Item.Identified ? "" : "，未鉴定")}：" +
+                (held.Item.Mods.Count == 0 ? "没有词缀" : string.Join("；", held.Item.Mods.Select(ItemsFor(player).Mods.Describe))));
         })
         .Add("base_defence", "/base_defence [0 to 31] (show or set the held armour's shared defence base roll)", async args =>
         {
@@ -1230,11 +1230,11 @@ static class GmCommands
             int fire = p.FireResistance + penalty, cold = p.ColdResistance + penalty;
             int lightning = p.LightningResistance + penalty, chaos = p.ChaosResistance + penalty;
             await player.Commands!.Reply(
-                $"Kitava penalty {penalty}%. " +
-                $"Fire {fire}% (passives {p.FireResistance}%, max {p.FireMaxResistance}%, capped {DamageModel.Capped(fire, p.FireMaxResistance)}%), " +
-                $"Cold {cold}% (passives {p.ColdResistance}%, max {p.ColdMaxResistance}%, capped {DamageModel.Capped(cold, p.ColdMaxResistance)}%), " +
-                $"Lightning {lightning}% (passives {p.LightningResistance}%, max {p.LightningMaxResistance}%, capped {DamageModel.Capped(lightning, p.LightningMaxResistance)}%), " +
-                $"Chaos {chaos}% (passives {p.ChaosResistance}%, max {p.ChaosMaxResistance}%, capped {DamageModel.Capped(chaos, p.ChaosMaxResistance)}%).");
+                $"奇塔弗惩罚 {penalty}%。" +
+                $"火焰 {fire}%（天赋 {p.FireResistance}%，上限 {p.FireMaxResistance}%，封顶后 {DamageModel.Capped(fire, p.FireMaxResistance)}%），" +
+                $"冰霜 {cold}%（天赋 {p.ColdResistance}%，上限 {p.ColdMaxResistance}%，封顶后 {DamageModel.Capped(cold, p.ColdMaxResistance)}%），" +
+                $"闪电 {lightning}%（天赋 {p.LightningResistance}%，上限 {p.LightningMaxResistance}%，封顶后 {DamageModel.Capped(lightning, p.LightningMaxResistance)}%），" +
+                $"混沌 {chaos}%（天赋 {p.ChaosResistance}%，上限 {p.ChaosMaxResistance}%，封顶后 {DamageModel.Capped(chaos, p.ChaosMaxResistance)}%）。");
         })
         .Add("hit", "/hit <fire|cold|lightning|chaos|physical> <damage> [ranged] [freeze] (dev: incoming enemy test contact through resistances or armour)", async args =>
         {
@@ -1381,9 +1381,9 @@ static class GmCommands
         {
             var p = player.Pools;
             await player.Commands!.Reply(
-                $"Attack crit {p.AttackCriticalStrikeChance / 100.0:0.##}% ({p.CriticalStrikeChancePct}% increased), " +
-                $"multiplier {AttackCriticalMultiplier(player, CharacterPlayerStats(player))}%. Spell crit reference (5% base) {p.SpellCriticalStrikeChance / 100.0:0.##}% " +
-                $"({p.SpellCriticalStrikeChancePct}% increased), multiplier {p.SpellCriticalStrikeMultiplier}%.");
+                $"攻击暴击率 {p.AttackCriticalStrikeChance / 100.0:0.##}%（提高 {p.CriticalStrikeChancePct}%），" +
+                $"暴击伤害倍率 {AttackCriticalMultiplier(player, CharacterPlayerStats(player))}%。法术暴击参考值（基础 5%）{p.SpellCriticalStrikeChance / 100.0:0.##}% " +
+                $"（提高 {p.SpellCriticalStrikeChancePct}%），暴击伤害倍率 {p.SpellCriticalStrikeMultiplier}%。");
         })
         .Add("block", "/block (attack and spell block chance and caps)", async _ =>
         {
@@ -1496,14 +1496,14 @@ static class GmCommands
             if (args.Length < 1) { await player.Commands!.Reply(string.Join(", ", player.Character.QuestFlags.DefaultIfEmpty("没有任务旗标"))); return; }
             bool off = args.Length > 1 && args[1].Equals("off", StringComparison.OrdinalIgnoreCase);
             await SetQuestFlags(player, [args[0]], on: !off);
-            await player.Commands!.Reply($"{args[0]} {(off ? "cleared" : "set")}");
+            await player.Commands!.Reply($"{args[0]} 已{(off ? "清除" : "设置")}");
         }, "quest_flag")
         .Add("trials", "/trials [on|off] [1|2|3|4] (dev: set or clear the Trials of Ascendancy's quest flags and league quest flags, saved, of one Labyrinth tier (1 Normal's six, 2 Cruel's three, 3 Merciless's three, 4 Eternal's six) or of all, then open the Trial Plaque window with the trials done)", async args =>
         {
             bool change = args.Length >= 1 && (args[0].Equals("on", StringComparison.OrdinalIgnoreCase) || args[0].Equals("off", StringComparison.OrdinalIgnoreCase));
             int tier = args.Length > (change ? 1 : 0) && int.TryParse(args[change ? 1 : 0], out int n) && n is >= 1 and <= 4 ? n : 0;
             List<LabyrinthTrials.Trial> trials = [.. LabyrinthTrials.Trials.Where(t => tier == 0 || LabyrinthTrials.Tier(t) == tier)];
-            string which = tier == 0 ? "every tier" : $"tier {tier}";
+            string which = tier == 0 ? "所有层级" : $"层级 {tier}";
             if (change)
             {
                 bool on = args[0].Equals("on", StringComparison.OrdinalIgnoreCase);
@@ -1512,10 +1512,10 @@ static class GmCommands
                 // Without the Normal trials the Sarn Encampment's statue closes again (its plaque opens it).
                 if (!on && tier is 0 or 1)
                     await SetQuestFlags(player, [LabyrinthTrials.SarnStatueOpened, LabyrinthTrials.LabyrinthAccess], false);
-                await player.Commands!.Reply($"{trials.Count} trial(s) of {which} {(on ? "done" : "cleared")}: their quest flags and league quest flags.");
+                await player.Commands!.Reply($"{which}的 {trials.Count} 个试炼已{(on ? "标记为完成" : "清除")}：包括角色任务旗标与联盟任务旗标。");
             }
             int own = trials.Count(t => player.Character.HasQuestFlag(t.Flag)), league = trials.Count(t => player.Character.LeagueQuestFlags.Contains(t.LeagueFlag));
-            await player.Commands!.Reply($"Trials done ({which}): {own} of {trials.Count} by the character's quest flag, {league} by the league's.");
+            await player.Commands!.Reply($"试炼完成情况（{which}）：按角色任务旗标 {own}/{trials.Count}，按联盟旗标 {league}/{trials.Count}。");
             await Send(player, InstanceWaypoints.OpenUi(InstanceWaypoints.TrialPlaqueUi), "0x007b open the Trial Plaque window (/trials)");
         })
         .Add("lab_layout", "/lab_layout [1|2|3|4] [yyyy-mm-dd] (dev: today's Labyrinth layout of a tier, or another day's, 1 Normal by default: each room's area, section, connections and secrets; /goto a listed area to play today's room with its node)", async args =>
@@ -1902,15 +1902,15 @@ static class GmCommands
                 case "skills":
                     var actions = MonsterActions.Names(player, id.Value);
                     await player.Commands!.Reply(actions is { Count: > 0 }
-                        ? $"{who}: {string.Join(", ", actions)}"
-                        : $"{who}: the server knows no skill of its actor.");
+                        ? $"{who}：{string.Join("、", actions)}"
+                        : $"{who}：服务器不知道其施法者的任何技能。");
                     return;
                 case "skill":
                     if (!args[1].StartsWith("0x", StringComparison.OrdinalIgnoreCase))
                     {
                         bool taken = await MonsterActions.Use(player, id.Value, args[1]);
                         await player.Commands!.Reply(taken ? $"{who}：{args[1]}。"
-                            : $"{who}: it does not carry \"{args[1]}\" (see /entity skills).");
+                            : $"{who}：它没有携带 \"{args[1]}\"（参见 /entity skills）。");
                         return;
                     }
                     ushort skill = Convert.ToUInt16(args[1], 16);
@@ -1949,7 +1949,7 @@ static class GmCommands
         .Add("ai", "/ai [on|off] (monsters chase you when you come near; emerge monsters rise either way)", async args =>
         {
             if (args.Length > 0) player.AiEnabled = !args[0].Equals("off", StringComparison.OrdinalIgnoreCase);
-            await player.Commands!.Reply($"Monster AI is {(player.AiEnabled ? "on" : "off")}.");
+            await player.Commands!.Reply($"怪物 AI 为{(player.AiEnabled ? "开" : "关")}。");
         });
     }
 }

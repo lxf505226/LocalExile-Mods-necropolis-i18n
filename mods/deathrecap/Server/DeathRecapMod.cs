@@ -437,7 +437,7 @@ public sealed class DeathRecapMod : IMod, IDisposable
                 WithRem(string.Create(c, $"承受混沌伤害提高 {chaosTaken}%")));
         }
         if (id == "blinded")
-            return new("Blinded", "致盲（20%）", WithRem("20% less Accuracy & Evasion"));
+            return new("Blinded", "致盲（20%）", WithRem("命中与闪避降低 20%"));
         if (id.Contains("debilitat", StringComparison.Ordinal))
             return new("Debilitated", "虚弱", WithRem("造成伤害降低 10%", "移动速度降低 20%"));
 
@@ -504,7 +504,7 @@ public sealed class DeathRecapMod : IMod, IDisposable
         {
             int pct = Math.Abs(SumStat(Stat.BaseChaosDamageResistancePct));
             return new("Despair", pct > 0 ? string.Create(c, $"绝望（{pct}%）") : "绝望",
-                WithRem(pct > 0 ? string.Create(c, $"混沌抗性 -{pct}%") : "Reduced Chaos Resistance"));
+                WithRem(pct > 0 ? string.Create(c, $"混沌抗性 -{pct}%") : "混沌抗性降低"));
         }
         if (id is "curse_punishment" or "curse_newpunishment")
             return new("Punishment", "惩罚", WithRem("低血时承受伤害提高"));
@@ -526,7 +526,7 @@ public sealed class DeathRecapMod : IMod, IDisposable
         {
             int pct = Math.Abs(SumStat(Stat.ActionSpeedMinusPct));
             return new("ChilledGround", pct > 0 ? string.Create(c, $"冰缓地面（{pct}%）") : "冰缓地面",
-                WithRem(pct > 0 ? string.Create(c, $"{pct}% reduced Action Speed") : "行动速度降低"));
+                WithRem(pct > 0 ? string.Create(c, $"行动速度降低 {pct}%") : "行动速度降低"));
         }
         if (id.Contains("shocked_ground", StringComparison.Ordinal) || id.Contains("ground_lightning", StringComparison.Ordinal))
             return new("ShockedGround", "感电地面", WithRem("承受伤害提高"));

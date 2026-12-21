@@ -92,7 +92,7 @@ public sealed class DeathRecapClientMod : IClientMod
     const int KillingBlowMaxChars = 60;
     static int TipHeight(int lines) => TipPadY + TipTitleHeight + (lines > 0 ? TipTitleGap + (lines * TipLineHeight) : 0) + TipBottomPad;
     const float Parked = -100000f;
-    const string FooterText = "Alt+D to toggle    /recap in chat    Alt+Shift+D: cursor check";
+    const string FooterText = "Alt+D 切换    /recap 在聊天中查看    Alt+Shift+D：光标位置";
     const int BarHeight = 14;
     const string Gold = "rgb( 244, 192, 118 )";     // matches Resurrect button text gold
     const string Parchment = "rgb( 224, 188, 146 )";
@@ -190,14 +190,14 @@ public sealed class DeathRecapClientMod : IClientMod
         context.TrackDisposable(game.Files.RegisterVirtualTextFile(DeathRecapProtocol.ButtonUiPath, ButtonMarkup, priority: 60));
         context.TrackDisposable(game.Input.Keybinds.Register(
             DeathRecapProtocol.ToggleKeybindId,
-            "Toggle Death Recap",
+            "切换死亡回顾",
             KeyChord.FromKey('D', KeyModifiers.Alt),
             () => OnGameThread(() => { if (IsOpen) Close(); else Open(); }),
             allowWhenTextInputFocused: false,
             suppressGameInput: true));
         context.TrackDisposable(game.Input.Keybinds.Register(
             DeathRecapProtocol.ToggleKeybindId + ".debug",
-            "Death Recap: show cursor position",
+            "死亡回顾：显示光标位置",
             KeyChord.FromKey('D', KeyModifiers.Alt | KeyModifiers.Shift),
             () => OnGameThread(() =>
             {
@@ -550,9 +550,9 @@ public sealed class DeathRecapClientMod : IClientMod
         if (!IsOpen) return;
         var c = CultureInfo.InvariantCulture;
         var r = _recap;
-        Set(_subtitle, r is null ? "No death recorded yet"
-            : r.TotalDamage == 0 && r.Hits == 0 ? "No damage recorded in your last 10 seconds"
-            : string.Create(c, $"Taken {r.TotalDamage:N0} damage in {r.Seconds:0.0} seconds"));
+        Set(_subtitle, r is null ? "还没有死亡记录"
+            : r.TotalDamage == 0 && r.Hits == 0 ? "最近 10 秒内没有伤害记录"
+            : string.Create(c, $"在 {r.Seconds:0.0} 秒内承受 {r.TotalDamage:N0} 点伤害"));
 
         // As PoE2's bars: one scale for every type (the largest taken + mitigated), solid taken then dim mitigated.
         int scale = r?.Types.Max(t => t.Taken + t.Mitigated) ?? 0;
@@ -645,9 +645,9 @@ public sealed class DeathRecapClientMod : IClientMod
         IReadOnlyList<DeathRecapDebuff> debuffs = _recap?.Debuffs ?? [];
         int maxScroll = MaxDebuffScroll();
         _debuffScroll = Math.Clamp(_debuffScroll, 0, maxScroll);
-        Set(_debuffsHeader, debuffs.Count > 0 ? $"Debuffs ({debuffs.Count})" : "Debuffs");
+        Set(_debuffsHeader, debuffs.Count > 0 ? $"减益（{debuffs.Count}）" : "减益");
         Set(_debuffsToggle, _debuffsOpen ? "[-]" : "[+]");
-        Set(_debuffsNone, _debuffsOpen && debuffs.Count == 0 && _recap is not null ? "None" : "");
+        Set(_debuffsNone, _debuffsOpen && debuffs.Count == 0 && _recap is not null ? "无" : "");
 
         int start = _debuffScroll * SlotsPerRow;
         for (int i = 0; i < SlotsPerRow; i++)
@@ -728,25 +728,25 @@ public sealed class DeathRecapClientMod : IClientMod
                 int hitTaken = Math.Max(0, taken - overTime);
                 var lines = new List<string>(5)
                 {
-                    string.Create(c, $"Taken: {taken:N0} ({Pct(taken, r.TotalDamage)}% of total)"),
+                    string.Create(c, $"承受：{taken:N0}（占总伤害 {Pct(taken, r.TotalDamage)}%）"),
                 };
                 if (overTime > 0)
                 {
                     lines.Add(hitTaken > 0
-                        ? string.Create(c, $"Hits: {hitTaken:N0}  ·  Over time: {overTime:N0}")
-                        : string.Create(c, $"Over time: {overTime:N0} (100%)"));
+                        ? string.Create(c, $"命中：{hitTaken:N0}  ·  持续伤害：{overTime:N0}")
+                        : string.Create(c, $"持续伤害：{overTime:N0}（100%）"));
                 }
                 if (hitTaken > 0 || mitigated > 0)
                 {
-                    lines.Add(string.Create(c, $"Mitigated (hits): {mitigated:N0} ({Pct(mitigated, hitTaken + mitigated)}%)"));
-                    lines.Add(string.Create(c, $"Hits before mitigation: {hitTaken + mitigated:N0}"));
+                    lines.Add(string.Create(c, $"已减免（命中）：{mitigated:N0}（{Pct(mitigated, hitTaken + mitigated)}%）"));
+                    lines.Add(string.Create(c, $"减免前命中：{hitTaken + mitigated:N0}"));
                 }
                 else if (overTime == 0)
                 {
-                    lines.Add("Mitigated: 0 (0%)");
-                    lines.Add("Before mitigation: 0");
+                    lines.Add("已减免：0（0%）");
+                    lines.Add("减免前：0");
                 }
-                return ($"{DeathRecapProtocol.Types[type]} Damage", lines);
+                return ($"{DeathRecapProtocol.Types[type]}伤害", lines);
             }, IsDebuff: false));
         }
         for (int i = 0; i < Rows; i++)
@@ -756,7 +756,7 @@ public sealed class DeathRecapClientMod : IClientMod
             RegisterHoverCell(new HoverCell(cell, $"attacker {idx + 1}", () => ($"{idx + 1}. {a.Name}", AttackerLines(a, r.TotalDamage)), IsDebuff: false));
         }
         if (_killingZone is { } zone && r.KillingBlow.Length > KillingBlowMaxChars)
-            RegisterHoverCell(new HoverCell(zone, "killing blow", () => ("Killing blow", [r.KillingBlow]), IsDebuff: false));
+            RegisterHoverCell(new HoverCell(zone, "killing blow", () => ("致命一击", [r.KillingBlow]), IsDebuff: false));
     }
 
     /// <summary>Every frame while open: O(1) native hit-test lookup against cached hover cells (zero allocations).</summary>
@@ -1001,7 +1001,7 @@ public sealed class DeathRecapClientMod : IClientMod
         Box(sb, "panel_inner_rim", gx, gy, gw, gh, "argb( 0, 0, 0, 0 )", Rim);
 
         int y = Pad - 6;
-        Label(sb, "\t", "title_label", Pad + 50, y, Inner - 100, TitleHeight, "MiddleCentre", "Fonts.NormalSC", Gold, "Death Summary");
+        Label(sb, "\t", "title_label", Pad + 50, y, Inner - 100, TitleHeight, "MiddleCentre", "Fonts.NormalSC", Gold, "死亡摘要");
         sb.AppendLine("\tbegin BasicButton");
         sb.AppendLine("\t\tid = close_button;");
         sb.AppendLine($"\t\tlocation = {PanelWidth - Pad - TitleHeight}, {y};");
@@ -1019,7 +1019,7 @@ public sealed class DeathRecapClientMod : IClientMod
         int lx = Pad, rx = Pad + LeftWidth + ColumnGap;
         int typesTop = y + SectionHeader + 6, attackersTop = y + SectionHeader + 6;
         Box(sb, "types_box", lx, y, LeftWidth, columnsHeight, "argb( 170, 26, 11, 5 )", Rim);
-        Header(sb, "types_header", lx, y, LeftWidth, "Damage Taken");
+        Header(sb, "types_header", lx, y, LeftWidth, "承受伤害");
         for (int i = 0; i < 5; i++)
         {
             int ry = typesTop + (i * TypeRow);

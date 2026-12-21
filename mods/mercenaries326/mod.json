@@ -1,7 +1,7 @@
 {
   "id": "mercenaries326",
-  "name": "3.26 Mercenaries",
-  "description": "Hire permanent mercenaries on any class, duel to exile attribute types for ten encounters, and customize unique armour, encounter levels and Luminary bonuses.",
+  "name": "3.26 佣兵",
+  "description": "任意职业都可雇佣永久佣兵，通过十场决斗流放不同属性类型的佣兵，并可自定义传奇护甲、遭遇等级与光辉奖励。",
   "author": "mrnamwen",
   "version": "1.2.4",
   "compatibleClientVersions": [

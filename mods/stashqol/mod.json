@@ -1,7 +1,7 @@
 {
   "id": "stashqol",
-  "name": "Stash QoL",
-  "description": "Adds an optional stash action rail, affinity deposits, inventory sorting, bulk sales and upgrades, regex crafting, stack use and Path of Building passive plans.",
+  "name": "仓库体验优化",
+  "description": "添加可选的仓库操作栏、亲和力自动存入、背包整理、批量出售与升级、正则制作、堆叠使用，以及 Path of Building 天赋方案导入。",
   "author": "mrnamwen",
   "version": "1.2.4",
   "compatibleClientVersions": [

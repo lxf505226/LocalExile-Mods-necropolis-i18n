@@ -1,7 +1,7 @@
 {
   "id": "spectremanager",
-  "name": "Spectre Manager",
-  "description": "Remembers every spectre you raise, corpse-item spectres included, and lets you summon corpses with /spectres or manage your spectres from a window (Alt+L, needs LECE).",
+  "name": "幽魂管理器",
+  "description": "记住你唤醒的每一种幽魂（包括尸体物品幽魂），并允许你通过 /spectres 召唤尸体，或在窗口中管理幽魂（Alt+L，需 LECE）。",
   "author": "PonyWarrior",
   "version": "0.1.6",
   "compatibleClientVersions": [

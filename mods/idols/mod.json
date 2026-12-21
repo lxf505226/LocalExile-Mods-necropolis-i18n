@@ -1,7 +1,7 @@
 {
   "id": "idols",
-  "name": "Idols",
-  "description": "Legacy of Phrecia's Idols: items with map modifiers that affect every map you open while they lie in the Idol inventory, with an optional LECE 32-cell Idol Board.",
+  "name": "圣像",
+  "description": "弗雷西亚的遗产——圣像：放在圣像物品栏中即可影响你打开的每一张地图的词缀物品，另有可选的 LECE 32 格圣像棋盘。",
   "author": "mrnamwen",
   "version": "1.3.4",
   "compatibleClientVersions": [

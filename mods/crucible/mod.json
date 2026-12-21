@@ -1,7 +1,7 @@
 {
   "id": "crucible",
-  "name": "Crucible",
-  "description": "Restore the Crucible league with weapon and shield passive trees, league drops, Geodes, Remnants, the Forge of the Titans combining bench and furnaces, and an optional LECE plugin for the native Forge interface.",
+  "name": "熔炉",
+  "description": "恢复熔炉联盟：包含武器与盾牌天赋树、联盟掉落、晶簇、残迹、融合工艺台与熔炉的泰坦之炉，以及为原生熔炉界面提供的可选 LECE 插件。",
   "author": "evrydayjunglist",
   "version": "1.3.4",
   "compatibleClientVersions": [

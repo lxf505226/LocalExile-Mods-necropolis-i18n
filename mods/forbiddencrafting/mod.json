@@ -1,7 +1,7 @@
 {
   "id": "forbiddencrafting",
-  "name": "Forbidden Crafting",
-  "description": "Crafting currencies that move, empower and add modifiers, among them unique items' modifiers, Necropolis, runesmithing, Labyrinth enchantments and Scourge modifiers, and a Forbidden Orb of Siphoning beside Siphon Orb.",
+  "name": "禁忌制作",
+  "description": "会移动、强化和添加词缀的制作通货，包含传奇物品的词缀、魔影墓场、符文锻造、迷宫附魔与灾祸词缀，以及汲取石旁的禁忌汲取石。",
   "author": "Gerden",
   "version": "0.6.3",
   "compatibleClientVersions": [

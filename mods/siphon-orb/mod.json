@@ -1,7 +1,7 @@
 {
   "id": "siphon-orb",
-  "name": "Orb of Siphoning",
-  "description": "Adds Orb of Siphoning and Charged Orb of Siphoning custom currencies with a native Recombinator-style modifier picker UI to steal an explicit modifier from one Magic or Rare item and imbue it onto another.",
+  "name": "汲取石",
+  "description": "新增汲取石与充能汲取石两种自定义通货，带有原生重组器风格的词缀选择界面，可从一件魔法或稀有物品上窃取一条固定词缀并灌注到另一件物品上。",
   "author": "mrnamwen",
   "version": "1.2.8",
   "compatibleClientVersions": [

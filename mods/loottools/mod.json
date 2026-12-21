@@ -1,7 +1,7 @@
 {
   "id": "loottools",
-  "name": "Loot Tools",
-  "description": "Pull, pick up and merge nearby loot with /loottools or use the optional LECE toolbar for filter-aware actions and quick filter reloads.",
+  "name": "拾取工具",
+  "description": "使用 /loottools 或可选的 LECE 工具栏拉取、拾取并合并附近战利品，支持按过滤器操作与快速重载过滤器。",
   "author": "mrnamwen",
   "version": "1.2.4",
   "compatibleClientVersions": [

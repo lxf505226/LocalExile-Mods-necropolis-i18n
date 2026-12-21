@@ -110,7 +110,7 @@ begin Frame
             text_align = MiddleCentre;
             font = Fonts.NormalSC;
             foreground_colour = rgb( 245, 218, 174 );
-            text = "放逐";
+            text = "EXILE";
         end
     end
 end

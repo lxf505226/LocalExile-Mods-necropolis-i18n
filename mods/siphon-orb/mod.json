@@ -3,7 +3,7 @@
   "name": "汲取石",
   "description": "新增汲取石与充能汲取石两种自定义通货，带有原生重组器风格的词缀选择界面，可从一件魔法或稀有物品上窃取一条固定词缀并灌注到另一件物品上。",
   "author": "mrnamwen",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "compatibleClientVersions": [
     "0.8.0-beta",
     "0.9.0-beta",

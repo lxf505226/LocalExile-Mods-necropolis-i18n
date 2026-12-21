@@ -116,6 +116,8 @@ public sealed class NecropolisClientMod : IClientMod
     }
 
     IClientContext? _ctx;
+    // 中文字体：ImGui 默认字体不含 CJK 字形，不加载时中文会显示成问号。
+    OverlayFontHandle _cjkFont;
     bool _unloading;
     bool _open;
     int _activeTab; // 0 = Morgue Craft (default), 1 = Coffin Locker
@@ -267,6 +269,16 @@ public sealed class NecropolisClientMod : IClientMod
     {
         _ctx = context;
         _unloading = false;
+        // 中文字体：使用游戏自带的中文字体渲染模组面板，避免中文变成问号。
+        try
+        {
+            _cjkFont = context.Game.Overlay.LoadFontFromFile("Art/2DArt/Fonts/hkyt.ttf", 13f);
+            context.Logger.Info($"[necropolis] 中文字体加载: {(_cjkFont.IsValid ? "成功" : "失败")}");
+        }
+        catch (Exception e)
+        {
+            context.Logger.Warn($"[necropolis] 中文字体加载异常: {e.Message}");
+        }
 
         context.TrackDisposable(context.Net.OnGameThread<MorgueOpenMsg>(msg =>
         {
@@ -478,7 +490,9 @@ public sealed class NecropolisClientMod : IClientMod
             ctx.Game.Lifecycle.AreaEntered -= OnAreaEntered;
             ctx.Game.Screens.ScreenChanged -= OnScreenChanged;
             ctx.Game.Overlay.ShortcutPressed -= OnOverlayShortcutPressed;
+            if (_cjkFont.IsValid) { try { ctx.Game.Overlay.DestroyFont(_cjkFont); } catch { } }
         }
+        _cjkFont = default;
         _ctx = null;
     }
 
@@ -594,7 +608,57 @@ public sealed class NecropolisClientMod : IClientMod
         catch { }
     }
 
+    // 中文字体作用域：绘制期间临时切到中文字体，结束后恢复，保证所有面板中文正常显示。
+    bool PushCjkFont(IOverlayDraw ui)
+    {
+        if (!_cjkFont.IsValid) return false;
+        ui.PushFont(_cjkFont, 13f);
+        return true;
+    }
+
     void DrawHubTab(IOverlayDraw ui)
+    {
+        bool pushed = PushCjkFont(ui);
+        try { DrawHubTabCore(ui); }
+        finally { if (pushed) ui.PopFont(); }
+    }
+
+    void DrawHideoutWidget(IOverlayDraw ui)
+    {
+        bool pushed = PushCjkFont(ui);
+        try { DrawHideoutWidgetCore(ui); }
+        finally { if (pushed) ui.PopFont(); }
+    }
+
+    void DrawCoffinToast(IOverlayDraw ui)
+    {
+        bool pushed = PushCjkFont(ui);
+        try { DrawCoffinToastCore(ui); }
+        finally { if (pushed) ui.PopFont(); }
+    }
+
+    void DrawMorgueWindow(IOverlayDraw ui)
+    {
+        bool pushed = PushCjkFont(ui);
+        try { DrawMorgueWindowCore(ui); }
+        finally { if (pushed) ui.PopFont(); }
+    }
+
+    void DrawAutoDeleteFilterWindow(IOverlayDraw ui)
+    {
+        bool pushed = PushCjkFont(ui);
+        try { DrawAutoDeleteFilterWindowCore(ui); }
+        finally { if (pushed) ui.PopFont(); }
+    }
+
+    void DrawDeleteCoffinsWindow(IOverlayDraw ui)
+    {
+        bool pushed = PushCjkFont(ui);
+        try { DrawDeleteCoffinsWindowCore(ui); }
+        finally { if (pushed) ui.PopFont(); }
+    }
+
+    void DrawHubTabCore(IOverlayDraw ui)
     {
         MorgueStateSyncMsg snap;
         lock (_stateLock) snap = _state;
@@ -664,7 +728,7 @@ public sealed class NecropolisClientMod : IClientMod
         return 26;
     }
 
-    void DrawHideoutWidget(IOverlayDraw ui)
+    void DrawHideoutWidgetCore(IOverlayDraw ui)
     {
         if (_hideoutWidgetDismissed || _unloading || _open || _ctx is null || !_ctx.Game.Screens.IsInGame)
             return;
@@ -763,7 +827,7 @@ public sealed class NecropolisClientMod : IClientMod
         }
     }
 
-    void DrawCoffinToast(IOverlayDraw ui)
+    void DrawCoffinToastCore(IOverlayDraw ui)
     {
         if (_unloading || _ctx is null || !_ctx.Game.Screens.IsInGame)
             return;
@@ -901,7 +965,7 @@ public sealed class NecropolisClientMod : IClientMod
         }
     }
 
-    void DrawMorgueWindow(IOverlayDraw ui)
+    void DrawMorgueWindowCore(IOverlayDraw ui)
     {
         if (_unloading || !_open || _ctx is null || !_ctx.Game.Screens.IsInGame)
         {
@@ -3519,7 +3583,7 @@ public sealed class NecropolisClientMod : IClientMod
         return OverlayColors.Text;
     }
 
-    void DrawAutoDeleteFilterWindow(IOverlayDraw ui)
+    void DrawAutoDeleteFilterWindowCore(IOverlayDraw ui)
     {
         if (_hasPendingAutoDeleteSync && (!_showAutoDeleteFilterWindow || Stopwatch.GetTimestamp() >= _autoDeleteSyncDueTicks))
             FlushPendingAutoDeleteSync();
@@ -3627,7 +3691,7 @@ public sealed class NecropolisClientMod : IClientMod
         SendAction(new MorgueSetAutoDeleteFilterMsg(enabled, [.. _autoDeleteRulesDraft], _autoDeleteMinLevelDraft), NecropolisProtocol.MsgSetAutoDeleteFilter);
     }
 
-    void DrawDeleteCoffinsWindow(IOverlayDraw ui)
+    void DrawDeleteCoffinsWindowCore(IOverlayDraw ui)
     {
         if (_unloading || !_showDeleteCoffinsWindow || _ctx is null || !_ctx.Game.Screens.IsInGame)
         {

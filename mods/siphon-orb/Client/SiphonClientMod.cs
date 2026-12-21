@@ -495,7 +495,7 @@ public sealed class SiphonClientMod : IClientMod
         }
         else
         {
-            SetLabel("stored_mod_label", "(None)");
+            SetLabel("stored_mod_label", "（无）");
         }
 
         SetVisible("item_header_rare", !isMagic);

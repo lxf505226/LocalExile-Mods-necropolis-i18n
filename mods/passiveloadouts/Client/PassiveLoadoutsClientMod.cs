@@ -196,7 +196,7 @@ public sealed class PassiveLoadoutsClientMod : IClientMod
             _tabs.Add(boxSlot);
 
             float saveCenter = left + RenameBoxWidth + Spacing + saveW / 2f;
-            var saveSlot = screens.RegisterSlotButton(ScreenSlot.PassiveTreeHeader, "passiveloadouts.rename.save", "Save",
+            var saveSlot = screens.RegisterSlotButton(ScreenSlot.PassiveTreeHeader, "passiveloadouts.rename.save", "保存",
                 () => SubmitRename(ren, _renameBox?.Text),
                 new SlotAttachmentOptions(Order: 101, Width: saveW, Height: 34f, Spacing: Spacing));
             saveSlot.Mounted += c => c.SetPosition(saveCenter, RowY);
@@ -204,7 +204,7 @@ public sealed class PassiveLoadoutsClientMod : IClientMod
             _tabs.Add(saveSlot);
 
             float cancelCenter = left + RenameBoxWidth + Spacing + saveW + Spacing + cancelW / 2f;
-            var cancelSlot = screens.RegisterSlotButton(ScreenSlot.PassiveTreeHeader, "passiveloadouts.rename.cancel", "Cancel",
+            var cancelSlot = screens.RegisterSlotButton(ScreenSlot.PassiveTreeHeader, "passiveloadouts.rename.cancel", "取消",
                 () =>
                 {
                     _renaming = null;

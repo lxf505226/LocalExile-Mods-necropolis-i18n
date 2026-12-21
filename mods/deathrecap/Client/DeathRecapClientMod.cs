@@ -1046,7 +1046,7 @@ public sealed class DeathRecapClientMod : IClientMod
 
         // Attackers (numbered, wheel-scrollable with a thin PoE orange scrollbar when > 4 attackers).
         Box(sb, "attackers_box", rx, y, RightWidth, AttackersHeight, "argb( 170, 26, 11, 5 )", Rim);
-        Header(sb, "attackers_header", rx, y, RightWidth, "Attackers");
+        Header(sb, "attackers_header", rx, y, RightWidth, "攻击者");
         Label(sb, "\t", "attacker_scroll_label", rx + RightWidth - 78, y + 2, 68, SectionHeader, "MiddleRight", "Fonts.Small", Parchment);
         for (int i = 0; i < Rows; i++)
         {
@@ -1074,7 +1074,7 @@ public sealed class DeathRecapClientMod : IClientMod
         int dy = y + AttackersHeight + 10;
         int debuffsBoxH = columnsHeight - AttackersHeight - 10;
         Box(sb, "debuffs_box", rx, dy, RightWidth, debuffsBoxH, "argb( 170, 26, 11, 5 )", Rim);
-        Header(sb, "debuffs_header", rx, dy, RightWidth, "Debuffs");
+        Header(sb, "debuffs_header", rx, dy, RightWidth, "减益");
         Label(sb, "\t", "debuffs_toggle", rx + RightWidth - 60, dy + 1, 48, SectionHeader, "MiddleRight", "Fonts.NormalSC", Gold, "[-]");
         Label(sb, "\t", "debuffs_none", rx + 16, dy + SectionHeader + 12, RightWidth - 40, 24, "MiddleLeft", "Fonts.Small", "rgb( 194, 168, 138 )");
         sb.AppendLine("\tbegin Frame");
@@ -1099,7 +1099,7 @@ public sealed class DeathRecapClientMod : IClientMod
         y += 26;
         Label(sb, "\t", "footer_label", Pad, y, Inner, 20, "MiddleCentre", "Fonts.Small", "rgb( 138, 124, 104 )", FooterText);
         y += 20;
-        Label(sb, "\t", "credit_label", Pad, y, Inner, 18, "MiddleCentre", "Fonts.Small", "rgb( 186, 134, 78 )", "<smaller>{mod by shefskii}");
+        Label(sb, "\t", "credit_label", Pad, y, Inner, 18, "MiddleCentre", "Fonts.Small", "rgb( 186, 134, 78 )", "<smaller>模组作者：shefskii");
 
         // Hover cells: invisible and mouse-enabled, each exactly over its visible box, after everything they cover so the
         // game's hit test reports them (not the labels or bars inside).

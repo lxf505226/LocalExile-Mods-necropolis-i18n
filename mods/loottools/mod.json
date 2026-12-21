@@ -3,7 +3,7 @@
   "name": "拾取工具",
   "description": "使用 /loottools 或可选的 LECE 工具栏拉取、拾取并合并附近战利品，支持按过滤器操作与快速重载过滤器。",
   "author": "mrnamwen",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "compatibleClientVersions": [
     "0.8.0-beta",
     "0.9.0-beta",

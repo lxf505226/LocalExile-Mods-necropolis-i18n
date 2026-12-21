@@ -3,7 +3,7 @@
   "name": "转生",
   "description": "与纳瓦莉一起让你的流放者退休，获得永久加成或金币，并带着传送点与生命之书开启新的一生。",
   "author": "evrydayjunglist",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "compatibleClientVersions": ["0.7.1-beta", "0.7.2-beta", "0.7.3-beta", "0.8.0-beta", "0.9.0-beta", "0.9.1-beta"],
   "depends": ["Game"],
   "leagues": "listed",

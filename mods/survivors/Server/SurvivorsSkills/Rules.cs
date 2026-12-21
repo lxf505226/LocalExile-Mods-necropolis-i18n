@@ -163,12 +163,12 @@ static partial class SurvivorsSkills
         string target = choice.Target >= 0 && choice.Target < catalog.Count ? catalog[choice.Target].Name : "?";
         return choice.Kind switch
         {
-            SurvivorsChoiceKind.NewSkill => $"新技能：{name}",
-            SurvivorsChoiceKind.SkillRank => $"{name} -> 等阶 {run.RankOf(choice.Index) + 1}",
+            SurvivorsChoiceKind.NewSkill => SurvivorsLang.T($"New skill: {name}", $"新技能：{name}"),
+            SurvivorsChoiceKind.SkillRank => SurvivorsLang.T($"{name} -> rank {run.RankOf(choice.Index) + 1}", $"{name} -> 等阶 {run.RankOf(choice.Index) + 1}"),
             SurvivorsChoiceKind.Support => $"{name} -> {target}",
-            SurvivorsChoiceKind.Blessing => $"{name} -> 等级 {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}",
+            SurvivorsChoiceKind.Blessing => SurvivorsLang.T($"{name} -> level {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}", $"{name} -> 等级 {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}"),
             SurvivorsChoiceKind.Item => $"Unique: {name}",
-            SurvivorsChoiceKind.Heal => "生命石：恢复全部生命",
+            SurvivorsChoiceKind.Heal => SurvivorsLang.T("Healthstone: restores all life", "生命石：恢复全部生命"),
             _ => name,
         };
     }
@@ -546,9 +546,9 @@ static partial class SurvivorsSkills
         aims = [.. pick.Take(Math.Min(cast.Count, inReach.Count)).Select(t => (t.X, t.Y))];
         if (SurvivorsTrace)
             Console.WriteLine($"[gateway] {player.Connection.Remote} survivors cast {skill.Name} rank {rank}: {aims.Count} aim(s) of {cast.Count}, " +
-                $"穿透 {profile.Pierce}，连锁 {profile.Chain}，分裂 {profile.Fork}，半径 {profile.Radius:0.#}，" +
-                $"速度 {profile.Speed:0.#}，命中 {shot.Hit}，暴击率 {shot.CriticalChance / 100.0:0.##}%，" +
-                $"偷取 {shot.Leech.Life.MinTotal:0.#}，间隔 {cast.Interval:0.00} 秒");
+                $"pierce {profile.Pierce}, chain {profile.Chain}, fork {profile.Fork}, radius {profile.Radius:0.#}, " +
+                $"speed {profile.Speed:0.#}, hit {shot.Hit}, crit {shot.CriticalChance / 100.0:0.##}%, " +
+                $"leech {shot.Leech.Life.MinTotal:0.#}, interval {cast.Interval:0.00} s");
         await SurvivorsPlayCastAnimation(player, skill, cast.Interval);
         if (!ownership.Current) return 0;
         var owner = new ProjectileActorKey(player.Id, player.ProjectileEpoch);
@@ -586,7 +586,7 @@ static partial class SurvivorsSkills
             ? (float)Math.Clamp(clip.LengthMs / 1000.0 / interval, 0.1, 10) : 1;
         await global::Game.SendWorldRecord(player, player.Id, InstanceProtocol.AnimationUpdate(player.Id, 0, clip.Index, speed),
             $"0x01b2 survivors cast {clip.Name} ({kind}) for {skill.Name}: index {clip.Index}, " +
-            $"{clip.LengthMs} 毫秒，间隔 {interval:0.00} 秒（速度 {speed:0.##}）", still: () => ownership.Current);
+            SurvivorsLang.T($"{clip.LengthMs} ms over {interval:0.00} s (speed {speed:0.##})", $"{clip.LengthMs} 毫秒，间隔 {interval:0.00} 秒（速度 {speed:0.##}）"), still: () => ownership.Current);
     }
 
     /// <summary>

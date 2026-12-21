@@ -3,7 +3,7 @@
   "name": "死亡摘要",
   "description": "为 PoE1 打造的 PoE2 风格死亡总结：死亡后显示你承受了多少伤害、来得有多快，各伤害类型及对应持续伤害的减免，带编号可滚动的攻击者列表，生效中的异常状态与减益，以及致命一击。按 Alt+D 切换面板（需 LECE）；/recap 在聊天栏打印。轻量，并在实际客户端做过性能测试。",
   "author": "shefskii",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "compatibleClientVersions": [
     "0.7.2-beta",
     "0.7.3-beta",

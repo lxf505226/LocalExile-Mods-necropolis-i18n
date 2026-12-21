@@ -65,9 +65,9 @@ internal sealed class ExilePanel : IDisposable
         try
         {
             if (root is not IUiWindow { IsOpen: true } || root.NativeHandle == 0)
-                throw new InvalidOperationException("Missing native action frame.");
+                throw new InvalidOperationException("缺少原生动作框架。");
             _button = root.Require<IButton>("exile");
-            if (_button.NativeHandle == 0) throw new InvalidOperationException("Missing native Exile button.");
+            if (_button.NativeHandle == 0) throw new InvalidOperationException("缺少原生放逐按钮。");
             _button.SetSize(Width, Height);
             _faces = [root.Require<IUiControl>("faceNormal"), root.Require<IUiControl>("faceHover"), root.Require<IUiControl>("faceDown")];
             _button.Clicked += OpenDialog;
@@ -120,7 +120,7 @@ internal sealed class ExilePanel : IDisposable
                 || _button.Rect is not { Width: > 0, Height: > 0 })
             {
                 root.Visible = false;
-                if (++_unresolved >= 3) Fail("Could not measure the encounter footer.");
+                if (++_unresolved >= 3) Fail("无法测量遭遇战页脚。");
                 return;
             }
             _lastPanel = panel;
@@ -144,19 +144,19 @@ internal sealed class ExilePanel : IDisposable
         string attr = ExileRules.Name(offer.AttributeMask);
         var lines = new List<TooltipLine>
         {
-            new(offer.IsWarrantCall ? $"{offer.DisplayName} (Warrant)" : offer.DisplayName),
-            new($"Wager {offer.WagerCost:N0} gold", "rgb(255, 213, 115)"),
-            new($"Win to exclude {attr} for {ExileRules.Duration} natural encounters."),
-            new("No hire, temporary recruit, item or Warrant."),
-            new("Warrant calls bypass exclusions and do not count."),
-            new($"Active exiles ({state.Exiled.Length}/{ExileRules.Limit})", "rgb(227, 194, 146)")
+            new(offer.IsWarrantCall ? $"{offer.DisplayName}（令状）" : offer.DisplayName),
+            new($"赌注 {offer.WagerCost:N0} 金币", "rgb(255, 213, 115)"),
+            new($"获胜后可在接下来 {ExileRules.Duration} 次自然遭遇中排除 {attr}。"),
+            new("不会获得雇佣、临时招募、物品或令状。"),
+            new("令状召唤会绕过排除项，且不计入统计。"),
+            new($"生效中的放逐（{state.Exiled.Length}/{ExileRules.Limit}）", "rgb(227, 194, 146)")
         };
         foreach (var entry in state.Exiled) lines.Add(new(entry.ToString()));
         if (offer.Refusal is { } reason) lines.Add(new(reason, "rgb(242, 121, 103)"));
         else if (ExileRules.NeedsReplacement(state.Exiled, offer.AttributeMask))
-            lines.Add(new("Choose an exile to replace before starting the duel."));
+            lines.Add(new("开始决斗前请选择要替换的放逐项。"));
         else if (state.Exiled.Any(e => e.AttributeMask == offer.AttributeMask))
-            lines.Add(new("Victory refreshes the existing exile."));
+            lines.Add(new("获胜会刷新现有放逐项。"));
         return TooltipContent.FromLines($"Exile {attr}", lines, titleColor: "rgb(227, 194, 146)");
     }
 
@@ -167,9 +167,9 @@ internal sealed class ExilePanel : IDisposable
         if (!game.Screens.IsPanelOpen(GamePanel.MercenaryEncounter)) return;
         try
         {
-            var hud = game.Screens.GetPanelControl(GamePanel.Hud) ?? throw new InvalidOperationException("HUD unavailable.");
+            var hud = game.Screens.GetPanelControl(GamePanel.Hud) ?? throw new InvalidOperationException("HUD 不可用。");
             var dialog = _dialog = game.Ui.CreateWindowInto(hud, Path + "ConfirmExile.ui", "mercenaries326.confirm");
-            if (!dialog.IsOpen || dialog.NativeHandle == 0) throw new InvalidOperationException("Missing confirmation frame.");
+            if (!dialog.IsOpen || dialog.NativeHandle == 0) throw new InvalidOperationException("缺少确认框架。");
             dialog.Closed += () => { if (_dialog == dialog) _dialog = null; };
             var confirm = dialog.Require<IButton>("confirm");
             var cancel = dialog.Require<IButton>("cancel");
@@ -178,11 +178,11 @@ internal sealed class ExilePanel : IDisposable
             bool refresh = state.Exiled.Any(e => e.AttributeMask == offer.AttributeMask);
             byte? replace = null;
             dialog.Require<ILabel>("name").Text = offer.DisplayName;
-            dialog.Require<ILabel>("wager").Text = $"Wager {offer.WagerCost:N0} gold. Defeat forfeits the wager.";
+            dialog.Require<ILabel>("wager").Text = $"赌注 {offer.WagerCost:N0} 金币。失败将失去赌注。";
             dialog.Require<ILabel>("consequence").Text =
                 $"Win to {(refresh ? "renew" : "exile")} {ExileRules.Name(offer.AttributeMask)} for {ExileRules.Duration} natural encounters.";
             var prompt = dialog.Require<ILabel>("prompt");
-            prompt.Text = full ? "Choose an exile to replace on victory" : $"Active exiles ({state.Exiled.Length}/{ExileRules.Limit})";
+            prompt.Text = full ? "选择获胜后要替换的放逐项" : $"生效中的放逐（{state.Exiled.Length}/{ExileRules.Limit}）";
             confirm.Enabled = !full;
             confirm.SetSize(252, 58);
             cancel.SetSize(252, 58);
@@ -199,7 +199,7 @@ internal sealed class ExilePanel : IDisposable
                 slot.Clicked += () =>
                 {
                     replace = entry.AttributeMask;
-                    prompt.Text = $"Victory replaces {ExileRules.Name(entry.AttributeMask)}";
+                    prompt.Text = $"获胜将替换 {ExileRules.Name(entry.AttributeMask)}";
                     foreach (var choice in slots) choice.Enabled = choice != slot;
                     confirm.Enabled = true;
                 };
@@ -214,9 +214,9 @@ internal sealed class ExilePanel : IDisposable
             };
             dialog.SetSize(DialogWidth, DialogHeight);
             if (!CenterDialog(dialog))
-                throw new InvalidOperationException("Could not center the confirmation.");
+                throw new InvalidOperationException("无法将确认框居中。");
             if (dialog.Rect is not { Width: > 0, Height: > 0 } || confirm.NativeHandle == 0 || cancel.NativeHandle == 0
-                || slots.Any(s => s.NativeHandle == 0)) throw new InvalidOperationException("Incomplete confirmation layout.");
+                || slots.Any(s => s.NativeHandle == 0)) throw new InvalidOperationException("确认布局不完整。");
         }
         catch (Exception ex) { Fail(ex.Message); }
     }
@@ -259,7 +259,7 @@ internal sealed class ExilePanel : IDisposable
     void Fail(string reason)
     {
         _failed = true;
-        _context.Logger.Warn($"Exile controls unavailable. Use /merc326 exile. {reason}");
+        _context.Logger.Warn($"放逐控件不可用。请使用 /merc326 exile。{reason}");
         Hide();
     }
 

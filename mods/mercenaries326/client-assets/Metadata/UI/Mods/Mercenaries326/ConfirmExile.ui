@@ -22,7 +22,7 @@ begin Frame
         text_align = MiddleCentre;
         font = Fonts.LargeSC;
         foreground_colour = rgb( 227, 194, 146 );
-        text = "Exile Duel";
+        text = "放逐决斗";
     end
     begin Frame
         id = divider;
@@ -73,7 +73,7 @@ begin Frame
         text_align = MiddleCentre;
         font = Fonts.Normal;
         foreground_colour = rgb( 183, 171, 152 );
-        text = "This duel grants no recruit, item or Warrant.";
+        text = "此决斗不会给予招募、物品或令状。";
     end
     begin Label
         id = prompt;
@@ -91,34 +91,34 @@ begin Frame
         location = 48, 324;
         size = 254, 56;
         mouse_enabled = true;
-        text = "Choose";
+        text = "选择";
     end
     begin Button
         id = slot1;
         location = 313, 324;
         size = 254, 56;
         mouse_enabled = true;
-        text = "Choose";
+        text = "选择";
     end
     begin Button
         id = slot2;
         location = 578, 324;
         size = 254, 56;
         mouse_enabled = true;
-        text = "Choose";
+        text = "选择";
     end
     begin Button
         id = cancel;
         location = 168, 403;
         size = 252, 58;
         mouse_enabled = true;
-        text = "Cancel";
+        text = "取消";
     end
     begin Button
         id = confirm;
         location = 460, 403;
         size = 252, 58;
         mouse_enabled = true;
-        text = "Start Duel";
+        text = "开始决斗";
     end
 end

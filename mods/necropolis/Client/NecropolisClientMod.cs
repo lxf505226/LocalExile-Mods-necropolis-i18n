@@ -413,10 +413,10 @@ public sealed class NecropolisClientMod : IClientMod
         context.TrackDisposable(context.Game.Overlay.RegisterTab(
             new OverlayTabDescriptor(
                 Id: "necropolis.morgue_tab",
-                Label: "Necropolis Morgue",
+                Label: NecropolisClientLang.T("Necropolis Morgue", "魔影墓场停尸房"),
                 Group: "MODS",
                 Order: 55,
-                Summary: "Coffin Locker, 64-grave Morgue map, live craft preview, and Reward Tray.",
+                Summary: NecropolisClientLang.T("Coffin Locker, 64-grave Morgue map, live craft preview, and Reward Tray.", "灵柩柜、64 座墓穴的停尸房地图、实时制作预览与奖励托盘。"),
                 OwnerModId: "necropolis"),
             DrawHubTab));
 

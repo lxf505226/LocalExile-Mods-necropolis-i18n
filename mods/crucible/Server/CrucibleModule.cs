@@ -67,7 +67,7 @@ public sealed class CrucibleModule : IModule
         GameEvents.MapOpening.Add(id, CrucibleRemnants.OnMapOpening);
         GameEvents.InventoryChanged.Add(id, CrucibleRemnants.OnInventoryChanged);
         GameEvents.Command(id, "crucible",
-            "/crucible open | device (open Forge of the Titans from a Primeval/Primordial Remnant, or open the classic Map Device)",
+            "/crucible open | device（用原始/太古残迹打开泰坦之炉，或打开经典地图装置）",
             async (player, args) =>
             {
                 string sub = args.Length == 1 ? args[0].ToLowerInvariant() : "";
@@ -81,7 +81,7 @@ public sealed class CrucibleModule : IModule
                         await CrucibleRemnants.TryOpenClassicDevice(player);
                         break;
                     default:
-                        await PlayerOf(player).Tell("Usage: /crucible open (opens Forge of the Titans from a Primeval/Primordial Remnant in the Map Device or inventory) | /crucible device (opens the classic 6-slot Map Device window).");
+                        await PlayerOf(player).Tell("用法：/crucible open（用地图装置或背包中的原始/太古残迹打开泰坦之炉） | /crucible device（打开经典的 6 槽地图装置窗口）。");
                         break;
                 }
             });

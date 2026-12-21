@@ -3,7 +3,7 @@
   "name": "熔炉",
   "description": "恢复熔炉联盟：包含武器与盾牌天赋树、联盟掉落、晶簇、残迹、融合工艺台与熔炉的泰坦之炉，以及为原生熔炉界面提供的可选 LECE 插件。",
   "author": "evrydayjunglist",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "compatibleClientVersions": [
     "0.7.3-beta",
     "0.8.0-beta",

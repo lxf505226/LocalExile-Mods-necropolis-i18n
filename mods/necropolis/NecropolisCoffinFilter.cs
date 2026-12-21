@@ -45,14 +45,15 @@ public static class NecropolisCoffinFilter
 
         foreach (string tag in fullSubTags)
         {
+            string zhTag = NecropolisClientLang.TagZh(tag);
             list.Add(new TagGroup(
-                GroupName: tag,
+                GroupName: NecropolisClientLang.T(tag, zhTag),
                 WholeTagKey: $"tag:{tag}",
                 Options:
                 [
-                    new SubTagOption($"sub:{tag}:Weight", NecropolisClientLang.T($"{tag} Weight (More)", $"{tag} 权重（更多）")),
-                    new SubTagOption($"sub:{tag}:Tier", NecropolisClientLang.T($"{tag} Tier Rating", $"{tag} 阶级评级")),
-                    new SubTagOption($"sub:{tag}:Scarcer", NecropolisClientLang.T($"{tag} Scarcer", $"{tag} 更稀有")),
+                    new SubTagOption($"sub:{tag}:Weight", NecropolisClientLang.T($"{tag} Weight (More)", $"{zhTag}权重（更多）")),
+                    new SubTagOption($"sub:{tag}:Tier", NecropolisClientLang.T($"{tag} Tier Rating", $"{zhTag}词缀等阶")),
+                    new SubTagOption($"sub:{tag}:Scarcer", NecropolisClientLang.T($"{tag} Scarcer", $"{zhTag}更稀有")),
                 ]));
         }
 
@@ -103,24 +104,24 @@ public static class NecropolisCoffinFilter
             GroupName: NecropolisClientLang.T("Special Outcomes", "特殊结果"),
             Options:
             [
-                new SubTagOption("sub:Outcomes:Fracture", "Fracture"),
-                new SubTagOption("sub:Outcomes:Split", "Split"),
-                new SubTagOption("sub:Outcomes:Mirror", "Mirror"),
+                new SubTagOption("sub:Outcomes:Fracture", NecropolisClientLang.T("Fracture", "裂解")),
+                new SubTagOption("sub:Outcomes:Split", NecropolisClientLang.T("Split", "分裂")),
+                new SubTagOption("sub:Outcomes:Mirror", NecropolisClientLang.T("Mirror", "镜像")),
                 new SubTagOption("sub:Outcomes:Copy", NecropolisClientLang.T("Additional Copy", "额外复制")),
-                new SubTagOption("sub:Outcomes:Corrupt", "Corrupt"),
+                new SubTagOption("sub:Outcomes:Corrupt", NecropolisClientLang.T("Corrupt", "腐化")),
                 new SubTagOption("sub:Outcomes:Influence", NecropolisClientLang.T("Shaper / Elder / Conqueror Influence", "塑者/尊者/征服者影响")),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "Unique",
+            GroupName: NecropolisClientLang.T("Unique", "传奇"),
             WholeTagKey: "tag:Unique",
             Options:
             [
-                new SubTagOption("sub:Unique:Perandus", "Perandus"),
-                new SubTagOption("sub:Unique:Veruso", "Veruso"),
-                new SubTagOption("sub:Unique:Phrecia", "Phrecia"),
-                new SubTagOption("sub:Unique:Nevalius", "Nevalius"),
-                new SubTagOption("sub:Unique:Grattus", "Grattus"),
+                new SubTagOption("sub:Unique:Perandus", NecropolisClientLang.T("Perandus", "佩兰杜斯")),
+                new SubTagOption("sub:Unique:Veruso", NecropolisClientLang.T("Veruso", "维鲁索")),
+                new SubTagOption("sub:Unique:Phrecia", NecropolisClientLang.T("Phrecia", "弗蕾西亚")),
+                new SubTagOption("sub:Unique:Nevalius", NecropolisClientLang.T("Nevalius", "内瓦利乌斯")),
+                new SubTagOption("sub:Unique:Grattus", NecropolisClientLang.T("Grattus", "格拉图斯")),
             ]));
 
         list.Add(new TagGroup(

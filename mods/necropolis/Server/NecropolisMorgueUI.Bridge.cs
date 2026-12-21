@@ -596,11 +596,20 @@ public sealed partial class NecropolisMorgueUI
         if (id.Equals("ModCondensing", StringComparison.OrdinalIgnoreCase))
             return NecropolisLang.T("Modifier Tier Rating", "词缀等阶修正");
         if (id.StartsWith("More", StringComparison.OrdinalIgnoreCase) && id.Contains("ModWeighting", StringComparison.OrdinalIgnoreCase))
-            return NecropolisLang.T($"{ResolveShortTag(id, rawMod)} More", $"{ResolveShortTag(id, rawMod)} 更多");
+        {
+            string shortTagM = ResolveShortTag(id, rawMod);
+            return NecropolisLang.T($"{shortTagM} More", $"{NecropolisLang.T(shortTagM, NecropolisLang.TagZh(shortTagM))} 更多");
+        }
         if (id.StartsWith("Rarer", StringComparison.OrdinalIgnoreCase) && id.Contains("ModWeighting", StringComparison.OrdinalIgnoreCase))
-            return NecropolisLang.T($"{ResolveShortTag(id, rawMod)} Tier Rating", $"{ResolveShortTag(id, rawMod)} 词缀等阶");
+        {
+            string shortTagT = ResolveShortTag(id, rawMod);
+            return NecropolisLang.T($"{shortTagT} Tier Rating", $"{NecropolisLang.T(shortTagT, NecropolisLang.TagZh(shortTagT))} 词缀等阶");
+        }
         if (id.Contains("Condensing", StringComparison.OrdinalIgnoreCase))
-            return NecropolisLang.T($"{ResolveShortTag(id, rawMod)} Scarcer", $"{ResolveShortTag(id, rawMod)} 更稀有");
+        {
+            string shortTagS = ResolveShortTag(id, rawMod);
+            return NecropolisLang.T($"{shortTagS} Scarcer", $"{NecropolisLang.T(shortTagS, NecropolisLang.TagZh(shortTagS))} 更稀有");
+        }
         if (id.Contains("Mirror", StringComparison.OrdinalIgnoreCase))
             return NecropolisLang.T("Mirror", "镜像");
         if (id.Contains("Fracture", StringComparison.OrdinalIgnoreCase))
@@ -645,6 +654,7 @@ public sealed partial class NecropolisMorgueUI
                 ModId: entry.Data.CraftingModId,
                 ModText: FormatModText(entry.Data, catalog),
                 MonsterName: FormatMonsterName(entry.Data.MonsterVarietyId),
+                MonsterVarietyId: entry.Data.MonsterVarietyId,
                 IsAdjacencyBuffer: IsAdjacencyBuffer(entry.Data, catalog)));
         }
 
@@ -668,14 +678,15 @@ public sealed partial class NecropolisMorgueUI
                 ModId: data.CraftingModId,
                 ModText: FormatModText(data, catalog),
                 MonsterName: FormatMonsterName(data.MonsterVarietyId),
-                EffectMultiplier: multiplierBySlot.GetValueOrDefault(slotId, 1.0)));
+                EffectMultiplier: multiplierBySlot.GetValueOrDefault(slotId, 1.0),
+                MonsterVarietyId: data.MonsterVarietyId));
         }
 
         MorguePreviewDto? previewDto = null;
         if (summary is not null)
         {
             var topBaseDtos = topBases
-                .Select(b => new MorgueBasePreviewDto(b.BaseType.Name, b.ProbabilityPct))
+                .Select(b => new MorgueBasePreviewDto(b.BaseType.Name, b.ProbabilityPct, b.BaseType.Id))
                 .ToList();
 
             var allTags = new HashSet<string>(summary.TagWeightBonusPct.Keys, StringComparer.OrdinalIgnoreCase);
@@ -717,7 +728,7 @@ public sealed partial class NecropolisMorgueUI
             foreach (var (cType, pct) in summary.CorpseNotConsumedChancePct.OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase))
             {
                 if (pct > 0)
-                    specialEffects.Add(NecropolisLang.T($"{Math.Min(100.0, pct):0.#}% Chance {cType} Corpses Not Consumed", $"{Math.Min(100.0, pct):0.#}% 几率 {cType} 尸体不被消耗"));
+                    specialEffects.Add(NecropolisLang.T($"{Math.Min(100.0, pct):0.#}% Chance {cType} Corpses Not Consumed", $"{Math.Min(100.0, pct):0.#}% 几率 {TypeZh(cType)} 尸体不被消耗"));
             }
             if (summary.SpecialBaseFlags.Count > 0)
                 specialEffects.Add(NecropolisLang.T($"Special Base Pool Active ({summary.SpecialBaseFlags.Count})", $"特殊基底池生效（{summary.SpecialBaseFlags.Count}）"));
@@ -794,7 +805,8 @@ public sealed partial class NecropolisMorgueUI
                 Mirrored: entry.Item.Mirrored,
                 Corrupted: entry.Item.Corrupted,
                 Mods: mods,
-                ItemClass: itemClass));
+                ItemClass: itemClass,
+                BaseTypeId: bt?.Id ?? ""));
         }
 
         var archetypes = new List<string> { "Auto" };
@@ -994,6 +1006,27 @@ public sealed partial class NecropolisMorgueUI
         return string.Join("; ", parts);
     }
 
+    static string TitleTag(string tag) => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tag.Replace('_', ' '));
+
+    static string TypeZh(string type) => type.ToLowerInvariant() switch
+    {
+        "beast" => "野兽", "undead" => "不死", "demon" => "恶魔", "construct" => "构装", "humanoid" => "人形", "eldritch" => "异界", _ => type,
+    };
+
+    static string CraftIsZh(string baseKey) => baseKey switch
+    {
+        "amulet" => "制作结果为护符", "belt" => "制作结果为腰带", "ring" => "制作结果为戒指",
+        "bone_ring" => "制作结果为骸骨戒指", "breach_ring" => "制作结果为裂隙戒指",
+        "cerulean_ring" => "制作结果为蔚蓝戒指（需匹配怪物）", "iolite_ring" => "制作结果为堇青石戒指（需匹配怪物）",
+        "opal_ring" => "制作结果为蛋白石戒指（需匹配怪物）", "steel_ring" => "制作结果为钢戒指（需匹配怪物）",
+        "vermillion_ring" => "制作结果为朱砂戒指（需匹配怪物）",
+        "grasping_mail" => "制作结果为攫取锁甲", "heist_weapon" => "制作结果为劫掠武器",
+        "minion_wand" => "制作结果为召唤法杖", "ritual_armour" => "制作结果为仪式护甲",
+        "sacrificial_garb" => "制作结果为献祭之袍", "ward_armour" => "制作结果为护盾护甲",
+        "stygian_vise" => "制作结果为冥河腰带", "talisman" => "制作结果为护符",
+        _ => "制作结果为" + baseKey.Replace('_', ' '),
+    };
+
     static string HumanizeStat(string statId, int value)
     {
         if (statId.Equals("necropolis_mod_condensing_%", StringComparison.OrdinalIgnoreCase))
@@ -1003,14 +1036,116 @@ public sealed partial class NecropolisMorgueUI
             statId.EndsWith("_mod_+%", StringComparison.OrdinalIgnoreCase))
         {
             string tag = statId["necropolis_rarer_".Length..^"_mod_+%".Length];
-            return NecropolisLang.T($"+{value} to {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tag.Replace('_', ' '))} Modifier Tier Rating", $"+{value} {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tag.Replace('_', ' '))} 词缀等阶修正");
+            return NecropolisLang.T($"+{value} to {TitleTag(tag)} Modifier Tier Rating", $"+{value} {NecropolisLang.TagZh(tag)}词缀等阶修正");
         }
 
         if (statId.StartsWith("necropolis_", StringComparison.OrdinalIgnoreCase) &&
             statId.EndsWith("_mod_condensing_%", StringComparison.OrdinalIgnoreCase))
         {
             string tag = statId["necropolis_".Length..^"_mod_condensing_%".Length];
-            return NecropolisLang.T($"{value}% Scarcer {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tag.Replace('_', ' '))} Modifiers", $"{value}% 更稀有的 {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tag.Replace('_', ' '))} 词缀");
+            return NecropolisLang.T($"{value}% Scarcer {TitleTag(tag)} Modifiers", $"{value}% 更稀有的 {NecropolisLang.TagZh(tag)} 词缀");
+        }
+
+        string lower = statId.ToLowerInvariant();
+        string body = lower.StartsWith("necropolis_", StringComparison.Ordinal) ? lower["necropolis_".Length..] : lower;
+        string sg = value >= 0 ? "+" : "";
+
+        // 标签权重/相邻/不消耗类（中文模式给出完整中文短语；英文保持原通用措辞）。
+        if (body.EndsWith("_mod_weight_+%", StringComparison.Ordinal))
+        {
+            string tag = body[..^"_mod_weight_+%".Length];
+            return NecropolisLang.T($"{sg}{value}% {TitleTag(tag)} Mod Weight", $"{sg}{value}% {NecropolisLang.TagZh(tag)}词缀权重");
+        }
+        if (body == "exclusive_mod_weight_+%")
+            return NecropolisLang.T($"{sg}{value}% Exclusive Mod Weight", $"{sg}{value}% 专属词缀权重");
+        if (body == "influence_mod_weight_+%")
+            return NecropolisLang.T($"{sg}{value}% Influence Mod Weight", $"{sg}{value}% 势力词缀权重");
+        if (body.StartsWith("adjacent_", StringComparison.Ordinal) && body.EndsWith("_corpse_effect_+%", StringComparison.Ordinal))
+        {
+            string type = body["adjacent_".Length..^"_corpse_effect_+%".Length];
+            return NecropolisLang.T($"{sg}{value}% Adjacent {TitleTag(type)} Corpse Effect", $"{sg}{value}% 相邻{TypeZh(type)}尸体效果");
+        }
+        if (body.EndsWith("_corpses_not_consumed_chance_%", StringComparison.Ordinal))
+        {
+            string type = body[..^"_corpses_not_consumed_chance_%".Length];
+            return NecropolisLang.T($"{sg}{value}% {TitleTag(type)} Corpses Not Consumed Chance", $"{sg}{value}% {TypeZh(type)}尸体不被消耗几率");
+        }
+        switch (body)
+        {
+            case "num_explicit_modifiers_+":
+                return NecropolisLang.T($"{sg}{value} Num Explicit Modifiers +", $"{(value >= 0 ? "+" : "")}{value} 显式词缀数量");
+            case "item_level_+":
+                return NecropolisLang.T($"{sg}{value} Item Level +", $"{(value >= 0 ? "+" : "")}{value} 物品等级");
+            case "quality_+":
+                return NecropolisLang.T($"{sg}{value} Quality +", $"{sg}{value}% 品质");
+            case "prefix_weighting_+%":
+                return NecropolisLang.T($"{sg}{value}% Prefix Weighting", $"{sg}{value}% 前缀权重");
+            case "suffix_weighting_+%":
+                return NecropolisLang.T($"{sg}{value}% Suffix Weighting", $"{sg}{value}% 后缀权重");
+            case "row_effect_+%":
+                return NecropolisLang.T($"{sg}{value}% Row Effect", $"{sg}{value}% 行效果");
+            case "column_effect_+%":
+                return NecropolisLang.T($"{sg}{value}% Column Effect", $"{sg}{value}% 列效果");
+            case "additional_item_chance_%":
+                return NecropolisLang.T($"{sg}{value}% Additional Item Chance", $"{sg}{value}% 额外物品几率");
+            case "fracture_chance_%":
+                return NecropolisLang.T($"{sg}{value}% Fracture Chance", $"{sg}{value}% 裂解几率");
+            case "split_crafted_items_chance_%":
+                return NecropolisLang.T($"{sg}{value}% Split Crafted Items Chance", $"{sg}{value}% 分裂制作物品几率");
+            case "mirror_crafted_items_chance_%":
+                return NecropolisLang.T($"{sg}{value}% Mirror Crafted Items Chance", $"{sg}{value}% 镜像制作物品几率");
+            case "corrupted_item_implicit_chance_+%":
+                return NecropolisLang.T($"{sg}{value}% Corrupted Item Implicit Chance", $"{sg}{value}% 腐化物品固定词缀几率");
+            case "corrupt_item":
+                return NecropolisLang.T($"{sg}{value} Corrupt Item", "腐化物品");
+            case "base_has_str_requirement":
+                return NecropolisLang.T($"{sg}{value} Base Has Str Requirement", "基底需要力量");
+            case "base_has_dex_requirement":
+                return NecropolisLang.T($"{sg}{value} Base Has Dex Requirement", "基底需要敏捷");
+            case "base_has_int_requirement":
+                return NecropolisLang.T($"{sg}{value} Base Has Int Requirement", "基底需要智慧");
+            case "base_has_no_str_requirement":
+                return NecropolisLang.T($"{sg}{value} Base Has No Str Requirement", "基底无需力量");
+            case "base_has_no_dex_requirement":
+                return NecropolisLang.T($"{sg}{value} Base Has No Dex Requirement", "基底无需敏捷");
+            case "base_has_no_int_requirement":
+                return NecropolisLang.T($"{sg}{value} Base Has No Int Requirement", "基底无需智慧");
+            case "can_roll_exclusive_mods":
+                return NecropolisLang.T($"{sg}{value} Can Roll Exclusive Mods", "可掷出专属词缀");
+            case "display_requires_matching_monster":
+                return NecropolisLang.T($"{sg}{value} Display Requires Matching Monster", "仅在尸体类型匹配时生效");
+            case "add_conqueror_influence":
+                return NecropolisLang.T($"{sg}{value} Add Conqueror Influence", "添加征服者势力");
+            case "add_elder_or_shaper_influence":
+                return NecropolisLang.T($"{sg}{value} Add Elder Or Shaper Influence", "添加塑界者或裂界者势力");
+            case "add_sell_price_implicit":
+                return NecropolisLang.T($"{sg}{value} Add Sell Price Implicit", "添加高额商人售价固定词缀");
+            case "meteor_shower_on_pack_death":
+                return NecropolisLang.T($"{sg}{value} Meteor Shower On Pack Death", "击杀怪群时降下陨石雨");
+            case "corrupting_tempest_on_pack_death":
+                return NecropolisLang.T($"{sg}{value} Corrupting Tempest On Pack Death", "击杀怪群时出现腐化风暴");
+            case "strongbox_on_pack_death":
+                return NecropolisLang.T($"{sg}{value} Strongbox On Pack Death", "击杀怪群时出现保险箱");
+            case "tormented_spirit_on_pack_death":
+                return NecropolisLang.T($"{sg}{value} Tormented Spirit On Pack Death", "击杀怪群时释放苦难幽魂");
+            case "force_lantern_mod_hash":
+                return NecropolisLang.T($"{sg}{value} Force Lantern Mod", "强制灯笼词缀");
+        }
+        if (body.StartsWith("craft_is_", StringComparison.Ordinal))
+        {
+            string baseKey = body["craft_is_".Length..];
+            return NecropolisLang.T($"{sg}{value} Craft Is {TitleTag(baseKey)}", CraftIsZh(baseKey));
+        }
+        if (body.StartsWith("unique_", StringComparison.Ordinal))
+        {
+            var um = System.Text.RegularExpressions.Regex.Match(body, @"^unique_([a-z]+)_(\d+)$");
+            if (um.Success)
+            {
+                string enName = TitleTag(um.Groups[1].Value);
+                string zhName = um.Groups[1].Value switch { "perandus" => "佩兰杜斯", "veruso" => "维鲁索", "phrecia" => "弗蕾西亚", "nevalius" => "内瓦利乌斯", "grattus" => "格拉图斯", _ => enName };
+                string num = um.Groups[2].Value;
+                return NecropolisLang.T($"{sg}{value} Unique {enName} {num}", $"传奇制作：{zhName} {num}");
+            }
         }
 
         switch (statId)

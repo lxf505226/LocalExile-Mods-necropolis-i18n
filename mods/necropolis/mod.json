@@ -3,7 +3,7 @@
   "name": "魔影墓场：制作与灵柩",
   "description": "核心魔影墓场尸体制作，带 2D 64 格停尸房与灵柩储藏库界面、磁吸自动拾取，以及葬礼人阿里莫尔。",
   "author": "sodaveins",
-  "version": "1.0.14",
+  "version": "1.0.18",
   "compatibleClientVersions": ["0.8.0-beta", "0.9.0-beta", "0.9.1-beta"],
   "kind": "feature",
   "leagues": "all",

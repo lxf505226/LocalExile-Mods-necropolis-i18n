@@ -59,10 +59,10 @@ public static class StandardSiphoning
 
     static string? Unusable(Item item)
     {
-        if (item.Corrupted) return "the item is corrupted";
-        if (item.Mirrored) return "the item is mirrored";
-        if (!item.Identified) return "the item is unidentified";
-        if (item.Rarity is not (ItemRarity.Magic or ItemRarity.Rare)) return "only magic or rare items can be siphoned";
+        if (item.Corrupted) return "物品已腐化";
+        if (item.Mirrored) return "物品是镜像物品";
+        if (!item.Identified) return "物品尚未鉴定";
+        if (item.Rarity is not (ItemRarity.Magic or ItemRarity.Rare)) return "只有魔法或稀有物品可以被汲取";
         return null;
     }
 
@@ -73,9 +73,9 @@ public static class StandardSiphoning
     {
         if (Unusable(item) is { } why) return new([], why);
         var affixes = Explicits(item, catalog);
-        if (affixes.Count == 0) return new([], "the item has no explicit modifier to siphon");
-        if (affixes.All(a => a.Fractured)) return new([], "every explicit modifier of the item is fractured");
-        return new([.. affixes.Select(a => Option(a, a.Fractured ? "fractured modifiers cannot be siphoned" : null))], null);
+        if (affixes.Count == 0) return new([], "该物品没有可汲取的词缀");
+        if (affixes.All(a => a.Fractured)) return new([], "该物品的所有词缀都已被裂解");
+        return new([.. affixes.Select(a => Option(a, a.Fractured ? "裂解词缀无法被汲取" : null))], null);
     }
 
     /// <summary>The option as it is on the item now: the same explicit with the same values, or null when it is gone.</summary>
@@ -88,9 +88,9 @@ public static class StandardSiphoning
     public static Siphoning.ImplantPlan PlanImplant(Item target, ItemMod stored, ItemCatalog catalog, Rules rules)
     {
         if (Unusable(target) is { } why) return new([], false, why, null);
-        if (catalog.Mods.ByHash(stored.Hash) is not { } mod) return new([], false, "the stored modifier is unknown", null);
+        if (catalog.Mods.ByHash(stored.Hash) is not { } mod) return new([], false, "已存词缀未知", null);
         var affixes = Explicits(target, catalog);
-        if (affixes.Count == 0) return new([], false, "the item has no explicit modifier to replace", null);
+        if (affixes.Count == 0) return new([], false, "该物品没有可被替换的词缀", null);
         var all = Explicits(target, catalog, implanted: true);
         bool prefix = mod.GenerationType == 1, suffix = mod.GenerationType == 2;
         string group = Group(mod, stored.Hash);
@@ -98,15 +98,15 @@ public static class StandardSiphoning
 
         string? Reason(Affix replaced)
         {
-            if (replaced.Fractured) return "fractured modifiers cannot be replaced";
-            if (!rules.CrossSlot && prefix && !replaced.Prefix) return "a prefix can only replace a prefix (cross-slot replacement is off)";
-            if (!rules.CrossSlot && suffix && !replaced.Suffix) return "a suffix can only replace a suffix (cross-slot replacement is off)";
+            if (replaced.Fractured) return "裂解词缀无法被替换";
+            if (!rules.CrossSlot && prefix && !replaced.Prefix) return "前缀只能替换前缀（跨槽位替换已关闭）";
+            if (!rules.CrossSlot && suffix && !replaced.Suffix) return "后缀只能替换后缀（跨槽位替换已关闭）";
             var others = all.Where(a => a.Index != replaced.Index).ToList();
             if (group.Length > 0 && others.FirstOrDefault(a => a.Group.Equals(group, StringComparison.OrdinalIgnoreCase)) is { } clash)
-                return $"it clashes with \"{ModText.Of(clash.Mod, catalog.Mods)}\"";
-            if (others.Any(a => a.Id.Equals(mod.Id, StringComparison.OrdinalIgnoreCase))) return "the item already has this modifier";
-            if (others.Count(a => a.Prefix) + (prefix ? 1 : 0) > maxPrefixes) return $"the prefixes would be over {maxPrefixes}";
-            if (others.Count(a => a.Suffix) + (suffix ? 1 : 0) > maxSuffixes) return $"the suffixes would be over {maxSuffixes}";
+                return $"与「{ModText.Of(clash.Mod, catalog.Mods)}」冲突";
+            if (others.Any(a => a.Id.Equals(mod.Id, StringComparison.OrdinalIgnoreCase))) return "物品已有这条词缀";
+            if (others.Count(a => a.Prefix) + (prefix ? 1 : 0) > maxPrefixes) return $"前缀数量会超过 {maxPrefixes}";
+            if (others.Count(a => a.Suffix) + (suffix ? 1 : 0) > maxSuffixes) return $"后缀数量会超过 {maxSuffixes}";
             return null;
         }
 

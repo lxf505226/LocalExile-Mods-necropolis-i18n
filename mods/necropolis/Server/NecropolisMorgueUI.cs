@@ -117,9 +117,9 @@ public sealed partial class NecropolisMorgueUI : IDisposable
                 lock (player.Npcs) player.Npcs.Remove(id);
                 player.HideoutEditor.Unregister(id);
                 player.RemoveBlocker(id);
-                await global::Game.SendWorldRemoval(player, id, "Necropolis hideout cleanup");
+                await global::Game.SendWorldRemoval(player, id, "魔影墓场藏身处清理");
             }
-            catch (Exception e) { _mod?.Log($"Hideout cleanup failed: {e.Message}"); }
+            catch (Exception e) { _mod?.Log($"藏身处清理失败：{e.Message}"); }
             finally { Program.ViewOf.Value = previous; }
         }
     }
@@ -196,7 +196,7 @@ public sealed partial class NecropolisMorgueUI : IDisposable
                 try
                 {
                     if (await world.SpawnHideoutStation(HideoutSlot.Small4, NecropolisLockerHideoutType,
-                        "necropolis-locker", "Necropolis Locker") is uint station)
+                        "necropolis-locker", "魔影墓场灵柩柜") is uint station)
                         TrackSpawn(player, station);
                 }
                 finally { Program.ViewOf.Value = previous; }
@@ -339,10 +339,10 @@ public sealed partial class NecropolisMorgueUI : IDisposable
             if (summary is not null)
             {
                 string topBase = topBases.Count > 0 ? $"{topBases[0].BaseType.Name} ({topBases[0].ProbabilityPct:0.#}%)" : "none";
-                await mp.Tell($"  Preview: iLvl {summary.FinalItemLevel}, {summary.TargetCraftItemTypeName}, Top Base: {topBase}");
+                await mp.Tell($"  预览：物品等级 {summary.FinalItemLevel}，{summary.TargetCraftItemTypeName}，最佳基底：{topBase}");
             }
         }
-        await mp.Tell("  Open Morgue & Coffin Locker: /necro_morgue or click the Necropolis Locker in your Hideout.");
+        await mp.Tell("  打开停尸房与灵柩柜：/necro_morgue，或点击藏身处里的魔影墓场灵柩柜。");
     }
 
     // -------------------------------------------------------------------------
@@ -365,8 +365,8 @@ public sealed partial class NecropolisMorgueUI : IDisposable
         var locker = _service.GetLockerCoffins(player);
         var tray = _service.GetRewardTray(player);
 
-        await mp.Tell($"=== Necropolis Morgue (14x7, {graves.Count}/64 buried | Locker: {locker.Count} | Tray: {tray.Count}) ===");
-        if (tray.Count > 0) await mp.Tell("Use /necro_morgue claim to collect your crafted rewards.");
+        await mp.Tell($"=== 魔影墓场停尸房（14x7，已埋 {graves.Count}/64 | 灵柩柜：{locker.Count} | 托盘：{tray.Count}）===");
+        if (tray.Count > 0) await mp.Tell("使用 /necro_morgue claim 领取制作奖励。");
         for (int y = 0; y < NecropolisGraveyardGraph.GridHeight; y++)
         {
             var sb = new StringBuilder();
@@ -389,7 +389,7 @@ public sealed partial class NecropolisMorgueUI : IDisposable
         if (summary is not null)
             await SendDetailedPreviewAsync(player, summary, topBases);
         else
-            await mp.Tell("LECE client UI is required for interactive 2D Morgue crafting. Enable LECE and use /necro_morgue or the Hideout widget.");
+            await mp.Tell("交互式 2D 停尸房制作需要 LECE 客户端界面。请启用 LECE，然后使用 /necro_morgue 或藏身处部件。");
     }
 
     static async Task SendDetailedPreviewAsync(Player player, CraftSummary s, IReadOnlyList<BasePreviewEntry> topBases)
@@ -399,7 +399,7 @@ public sealed partial class NecropolisMorgueUI : IDisposable
             ? string.Join(", ", topBases.Select(b => $"{b.BaseType.Name} ({b.ProbabilityPct:0.#}%)"))
             : "none";
 
-        await mp.Tell($"--- Craft Preview ({s.CorpseCount} coffins, Avg Lv.{s.AverageCorpseLevel} -> iLvl {s.FinalItemLevel}, Type: {s.TargetCraftItemTypeName}) ---");
+        await mp.Tell($"--- 制作预览（{s.CorpseCount} 个灵柩，平均等级 {s.AverageCorpseLevel} -> 物品等级 {s.FinalItemLevel}，类型：{s.TargetCraftItemTypeName}）---");
         await mp.Tell($"  Top-5 Bases: {topText}");
 
         var tagEffects = s.TagWeightBonusPct
@@ -409,7 +409,7 @@ public sealed partial class NecropolisMorgueUI : IDisposable
             .Select(kv => $"{kv.Key}: {(kv.Value > 0 ? "+" : "")}{kv.Value:0.#}%");
         string tagsStr = string.Join(", ", tagEffects);
         if (!string.IsNullOrEmpty(tagsStr))
-            await mp.Tell($"  Tag Weights: {tagsStr}");
+            await mp.Tell($"  标签权重：{tagsStr}");
 
         await mp.Tell(
             $"  TierRating: +{s.GlobalTierRating:0.#} | ExplicitDelta: {s.ExplicitModDelta:+#;-#;0} | Q: +{s.QualityBonus}% | " +

@@ -34,65 +34,65 @@ public static class NecropolisCoffinFilter
                 WholeTagKey: $"tag:{tag}",
                 Options:
                 [
-                    new SubTagOption($"sub:{tag}:Weight", $"{tag} Weight (More)"),
-                    new SubTagOption($"sub:{tag}:Tier", $"{tag} Tier Rating"),
-                    new SubTagOption($"sub:{tag}:Scarcer", $"{tag} Scarcer"),
+                    new SubTagOption($"sub:{tag}:Weight", $"{tag} 权重（更多）"),
+                    new SubTagOption($"sub:{tag}:Tier", $"{tag} 阶级评级"),
+                    new SubTagOption($"sub:{tag}:Scarcer", $"{tag} 更稀有"),
                 ]));
         }
 
         // Minion has Weight and Scarcer in PoE 3.24 (no RarerMinionModWeighting)
         list.Add(new TagGroup(
-            GroupName: "Minion",
+            GroupName: "召唤物",
             WholeTagKey: "tag:Minion",
             Options:
             [
-                new SubTagOption("sub:Minion:Weight", "Minion Weight (More)"),
-                new SubTagOption("sub:Minion:Scarcer", "Minion Scarcer"),
+                new SubTagOption("sub:Minion:Weight", "召唤物权重（更多）"),
+                new SubTagOption("sub:Minion:Scarcer", "召唤物更稀有"),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "Prefix / Suffix & Global",
+            GroupName: "前缀/后缀与全局",
             Options:
             [
-                new SubTagOption("sub:Global:Tier", "Global Modifier Tier Rating"),
-                new SubTagOption("sub:Global:Prefix", "Prefix Weighting"),
-                new SubTagOption("sub:Global:Suffix", "Suffix Weighting"),
-                new SubTagOption("sub:Global:Explicit", "+/- Explicit Modifiers"),
-                new SubTagOption("sub:Global:iLvl", "+1 Item Level"),
-                new SubTagOption("sub:Global:Quality", "Quality Bonus"),
-                new SubTagOption("sub:Global:Exclusive", "Exclusive / Haunted Mods"),
-                new SubTagOption("sub:Global:Replace", "Replace With Random Mod"),
+                new SubTagOption("sub:Global:Tier", "全局词缀阶级评级"),
+                new SubTagOption("sub:Global:Prefix", "前缀权重"),
+                new SubTagOption("sub:Global:Suffix", "后缀权重"),
+                new SubTagOption("sub:Global:Explicit", "+/− 显式词缀"),
+                new SubTagOption("sub:Global:iLvl", "+1 物品等级"),
+                new SubTagOption("sub:Global:Quality", "品质加成"),
+                new SubTagOption("sub:Global:Exclusive", "专属/萦缠词缀"),
+                new SubTagOption("sub:Global:Replace", "替换为随机词缀"),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "Rerolls",
+            GroupName: "重掷",
             Options:
             [
-                new SubTagOption("sub:Rerolls:Explicit", "Reroll Explicit Values (Keep Best)"),
-                new SubTagOption("sub:Rerolls:Defences", "Reroll Base Defences"),
-                new SubTagOption("sub:Rerolls:Implicits", "Reroll Implicits"),
-                new SubTagOption("sub:Rerolls:HigherBase", "Roll Base Higher Level"),
+                new SubTagOption("sub:Rerolls:Explicit", "重掷显式数值（保留最佳）"),
+                new SubTagOption("sub:Rerolls:Defences", "重掷基底防御"),
+                new SubTagOption("sub:Rerolls:Implicits", "重掷隐式词缀"),
+                new SubTagOption("sub:Rerolls:HigherBase", "掷出更高等级基底"),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "Sockets & Links",
+            GroupName: "插槽与连接",
             Options:
             [
-                new SubTagOption("sub:Sockets:Sockets", "Reroll Sockets"),
-                new SubTagOption("sub:Sockets:Links", "Reroll Links"),
-                new SubTagOption("sub:Sockets:MinLinks", "Minimum Linked Sockets"),
+                new SubTagOption("sub:Sockets:Sockets", "重掷插槽"),
+                new SubTagOption("sub:Sockets:Links", "重掷连接"),
+                new SubTagOption("sub:Sockets:MinLinks", "最少连接插槽"),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "Special Outcomes",
+            GroupName: "特殊结果",
             Options:
             [
                 new SubTagOption("sub:Outcomes:Fracture", "Fracture"),
                 new SubTagOption("sub:Outcomes:Split", "Split"),
                 new SubTagOption("sub:Outcomes:Mirror", "Mirror"),
-                new SubTagOption("sub:Outcomes:Copy", "Additional Copy"),
+                new SubTagOption("sub:Outcomes:Copy", "额外复制"),
                 new SubTagOption("sub:Outcomes:Corrupt", "Corrupt"),
-                new SubTagOption("sub:Outcomes:Influence", "Shaper / Elder / Conqueror Influence"),
+                new SubTagOption("sub:Outcomes:Influence", "塑者/尊者/征服者影响"),
             ]));
 
         list.Add(new TagGroup(
@@ -108,23 +108,23 @@ public static class NecropolisCoffinFilter
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "Special Bases & Requirements",
+            GroupName: "特殊基底与需求",
             Options:
             [
-                new SubTagOption("sub:Bases:Rings", "Special Rings (Breach / Bone / Matching)"),
-                new SubTagOption("sub:Bases:Armour", "Special Armour (Grasping / Ritual / Ward)"),
-                new SubTagOption("sub:Bases:Weapons", "Special Weapons (Minion Wand / Heist)"),
-                new SubTagOption("sub:Bases:Other", "Stygian Vise / Talisman / Sell Price"),
-                new SubTagOption("sub:Bases:AttrReq", "Attribute Requirements (Str / Dex / Int)"),
+                new SubTagOption("sub:Bases:Rings", "特殊戒指（裂隙/骸骨/匹配）"),
+                new SubTagOption("sub:Bases:Armour", "特殊护甲（攫取/仪式/护盾）"),
+                new SubTagOption("sub:Bases:Weapons", "特殊武器（召唤物法杖/劫掠）"),
+                new SubTagOption("sub:Bases:Other", "冥河腰带/护符/售价"),
+                new SubTagOption("sub:Bases:AttrReq", "属性需求（力量/敏捷/智慧）"),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "Adjacency & Meta",
+            GroupName: "相邻与元数据",
             Options:
             [
-                new SubTagOption("sub:Adjacency:RowCol", "Row / Column Effect"),
-                new SubTagOption("sub:Adjacency:CorpseEffect", "Adjacent Corpse Effect"),
-                new SubTagOption("sub:Adjacency:NotConsumed", "Corpses Not Consumed"),
+                new SubTagOption("sub:Adjacency:RowCol", "行/列效果"),
+                new SubTagOption("sub:Adjacency:CorpseEffect", "相邻尸体效果"),
+                new SubTagOption("sub:Adjacency:NotConsumed", "尸体不被消耗"),
             ]));
 
         return list;

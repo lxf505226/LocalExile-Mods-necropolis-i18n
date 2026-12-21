@@ -21,15 +21,15 @@ public sealed class NecropolisMod : IMod, IDisposable
         _settings = NecropolisSettings.Clamp(mod.Settings<NecropolisSettings>());
 
         if (!Item.CanSerialize([Item.NecropolisCorpseContentKey]))
-            mod.Log("Native NecropolisCorpse support unavailable. Filled Coffin drops will be skipped.");
+            mod.Log("原生 NecropolisCorpse 支持不可用，将跳过满灵柩掉落。");
 
         var catalog = NecropolisCatalog.Load(msg => mod.Log(msg));
 
         if (_settings.debugLogging)
         {
-            mod.Log($"Loaded {catalog.CraftingMods.Count} crafting mods, {catalog.CorpseTypes.Count} corpse types, " +
-                    $"{catalog.CraftBases.Count} craft bases, {catalog.CraftItemTypes.Count} craft item types, " +
-                    $"{catalog.UniqueCrafts.Count} unique crafts.");
+            mod.Log($"已载入 {catalog.CraftingMods.Count} 条制作词缀、{catalog.CorpseTypes.Count} 种尸体类型、" +
+                    $"{catalog.CraftBases.Count} 个制作基底、{catalog.CraftItemTypes.Count} 种制作物品类型、" +
+                    $"{catalog.UniqueCrafts.Count} 条传奇制作。");
         }
 
         _morgueService = new NecropolisMorgueService(_settings);
@@ -42,7 +42,7 @@ public sealed class NecropolisMod : IMod, IDisposable
             {
                 int moved = await _morgueService.CollectCoffinsFromInventoryAsync(player);
                 if (moved > 0)
-                    await Program.PlayerOf(player).Tell($"Auto-collected {moved} Filled Coffin(s) into Necropolis Locker.");
+                    await Program.PlayerOf(player).Tell($"已自动收集 {moved} 个满灵柩到魔影墓场灵柩柜。");
             }
         }));
 
@@ -120,7 +120,7 @@ public sealed class NecropolisMod : IMod, IDisposable
 
         if (s.debugLogging)
         {
-            _context?.Log($"Dropped Filled Coffin: Lv.{corpseLevel} {corpseType.Name} ({roll.Monster.VarietyId}) -> {mod.Id}");
+            _context?.Log($"掉落满灵柩：等级 {corpseLevel} {corpseType.Name}（{roll.Monster.VarietyId}）-> {mod.Id}");
         }
     }
 }

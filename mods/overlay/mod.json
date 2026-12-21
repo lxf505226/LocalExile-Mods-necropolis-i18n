@@ -3,7 +3,7 @@
   "name": "游戏内覆盖层",
   "description": "由 LECE 1.5.0+ 驱动的 Dear ImGui / ImPlot 游戏内覆盖层与共享模组标签中心（DX12 与 Vulkan）。包含实时状态、玩家、实体、模组标签页、控制台、帮助命令表单、世界/传送、角色工具、可交互的服务器可行走小地图（右键传送）、同步漂移与时序图表、数据包计数器、带点击穿透 HUD 条的采集检查清单、日志与设置。Insert 切换；/overlay 在无 LECE 时于聊天栏打印摘要。",
   "author": "evrydayjunglist",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "compatibleClientVersions": [
     "0.7.3-beta",
     "0.8.0-beta",

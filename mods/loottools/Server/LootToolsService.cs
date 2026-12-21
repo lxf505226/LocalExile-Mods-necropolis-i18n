@@ -133,11 +133,11 @@ internal sealed class LootToolsService(LootToolsSettings settings)
         Candidates(player, null, radius, ActionKind.Merge).Skip(1).Any();
 
     static LootToolsToastNotification Unavailable(string title) =>
-        new(title, "Loot actions require a live character in a combat area.", "Warning");
+        new(title, "拾取操作需要一名位于战斗区域中的在线角色。", "Warning");
 
     public async Task<LootToolsToastNotification> Magnet(Player player, uint[]? ids, int requestedRadius)
     {
-        const string title = "Loot Magnet";
+        const string title = "物品磁吸";
         if (!Eligible(player)) return Unavailable(title);
         int radius = Clamp(requestedRadius, Settings.MaxMagnetRadius);
         int moved = 0;
@@ -161,12 +161,12 @@ internal sealed class LootToolsService(LootToolsSettings settings)
             await Remove(player, c);
             await Publish(player, id, drop, c.Origin);
         }
-        return moved == 0 ? new(title, "No eligible items to pull.") : new(title, $"Pulled {moved} item(s).", "Success");
+        return moved == 0 ? new(title, "没有可拉取的物品。") : new(title, $"已拉取 {moved} 件物品。", "Success");
     }
 
     public async Task<LootToolsToastNotification> Pickup(Player player, uint[]? ids, int requestedRadius)
     {
-        const string title = "AoE Pickup";
+        const string title = "范围拾取";
         if (!Eligible(player)) return Unavailable(title);
         int radius = Clamp(requestedRadius, Settings.MaxPickupRadius);
         int picked = 0, gold = 0, full = 0, claimed = 0;
@@ -203,11 +203,11 @@ internal sealed class LootToolsService(LootToolsSettings settings)
 
         if (full > 0) await Program.Send(player, InstanceItems.InventoryFull(), "0x0117 Loot Tools inventory full");
         List<string> parts = [];
-        if (picked > 0) parts.Add($"Picked up {picked} item(s)");
+        if (picked > 0) parts.Add($"已拾取 {picked} 件物品");
         if (gold > 0) parts.Add($"+{gold} gold");
-        if (goldAtLimit) parts.Add("gold limit reached");
-        if (full > 0) parts.Add($"{full} did not fit");
-        return new(title, parts.Count > 0 ? string.Join(", ", parts) + "." : "No eligible items to pick up.",
+        if (goldAtLimit) parts.Add("已达金币上限");
+        if (full > 0) parts.Add($"有 {full} 件放不下");
+        return new(title, parts.Count > 0 ? string.Join("，", parts) + "。" : "没有可拾取的物品。",
             full > 0 || goldAtLimit ? "Warning" : claimed > 0 ? "Success" : "Info", gold);
     }
 
@@ -241,10 +241,10 @@ internal sealed class LootToolsService(LootToolsSettings settings)
 
     public async Task<LootToolsToastNotification> Merge(Player player, uint[]? ids, int requestedRadius)
     {
-        const string title = "Ground Merge";
+        const string title = "地面合并";
         if (!Eligible(player)) return Unavailable(title);
         if (ids is null && Preferences(player).ScopeMergeToFilter)
-            return new(title, "This merge needs filter-visible items from LECE.", "Warning");
+            return new(title, "此合并需要 LECE 过滤器中可见的物品。", "Warning");
         int radius = Clamp(requestedRadius, Settings.MaxMergeRadius);
         int removed = 0, created = 0;
         var ground = player.Instance.Ground;
@@ -287,8 +287,8 @@ internal sealed class LootToolsService(LootToolsSettings settings)
             foreach (var c in taken) await Remove(player, c);
             foreach (var (id, drop) in replacements) await Publish(player, id, drop, anchor.Origin);
         }
-        return removed == 0 ? new(title, "No compatible stacks to consolidate.")
-            : new(title, $"Merged {removed} stacks into {created} pile(s).", "Success");
+        return removed == 0 ? new(title, "没有可合并的兼容堆叠。")
+            : new(title, $"已将 {removed} 个堆叠合并为 {created} 堆。", "Success");
     }
 
     static IEnumerable<List<Candidate>> CompatibleGroups(IEnumerable<Candidate> candidates)

@@ -125,7 +125,7 @@ public sealed class IdolsClientMod : IClientMod
         ReleaseHud();
     }
 
-    void ReserveMenu() => _menu ??= Game.Screens.RegisterHudMenuEntry("board", "Idol Board", Art + "Normal",
+    void ReserveMenu() => _menu ??= Game.Screens.RegisterHudMenuEntry("board", "神像板", Art + "Normal",
         Toggle, Art + "Hover", Art + "Down");
 
     void ReleaseMenu()
@@ -147,8 +147,8 @@ public sealed class IdolsClientMod : IClientMod
             tooltip: () =>
             {
                 string? key = Game.Input.Keybinds.Entries.FirstOrDefault(k => k.Id == IdolBoardProtocol.TogglePanelKeybindId)?.CurrentChord.ToString();
-                return TooltipContent.FromLines($"Idol Board · {key ?? "Alt+I"}",
-                    [new($"{_state?.OccupiedCells ?? 0} of {IdolBoardGeometry.ActiveCellCount} cells used")]);
+                return TooltipContent.FromLines($"神像板 · {key ?? "Alt+I"}",
+                    [new($"已使用 {_state?.OccupiedCells ?? 0} / {IdolBoardGeometry.ActiveCellCount} 格")]);
             });
     }
 
@@ -171,7 +171,7 @@ public sealed class IdolsClientMod : IClientMod
         if (!_boardAvailable)
         {
             _boardAvailable = true;
-            _toggle = Game.Input.Keybinds.Register(IdolBoardProtocol.TogglePanelKeybindId, "Toggle Phrecia Idol Board",
+            _toggle = Game.Input.Keybinds.Register(IdolBoardProtocol.TogglePanelKeybindId, "切换费西亚神像板",
                 KeyChord.FromKey('I', KeyModifiers.Alt), Toggle, allowWhenTextInputFocused: false, suppressGameInput: true);
             ReserveMenu();
             EnsureHud();
@@ -207,7 +207,7 @@ public sealed class IdolsClientMod : IClientMod
         if (_pending || _input is null || !_boardAvailable || !SafeToInteract()) return;
         _pending = true;
         _pendingSeconds = 0;
-        _view!.Status("Moving Idols…");
+        _view!.Status("正在移动神像…");
         _context.Net.Send(message);
     }
 
@@ -226,7 +226,7 @@ public sealed class IdolsClientMod : IClientMod
         if (_state is null || !_boardAvailable || _failed) return;
         if ((Game.Screens.ActivePanels & Competing) != 0)
         {
-            Game.Toasts.Show("Idol Board", "Close the other panel first.", ToastSeverity.Info);
+            Game.Toasts.Show("神像板", "请先关闭另一个面板。", ToastSeverity.Info);
             return;
         }
 
@@ -238,7 +238,7 @@ public sealed class IdolsClientMod : IClientMod
             bool open = Game.Screens.IsPanelOpen(GamePanel.Inventory);
             if ((!wide && open) || (Game.Screens.IsPanelOpen(GamePanel.RightSide) && !open))
             {
-                Game.Toasts.Show("Idol Board", "Close the right panel to inspect the board.", ToastSeverity.Info);
+                Game.Toasts.Show("神像板", "请关闭右侧面板以查看神像板。", ToastSeverity.Info);
                 return;
             }
 
@@ -334,7 +334,7 @@ public sealed class IdolsClientMod : IClientMod
             _pendingSeconds += seconds;
             if (previous < 4 && _pendingSeconds >= 4)
             {
-                if (_input is not null) _view?.Status("Waiting for a fresh board…");
+                if (_input is not null) _view?.Status("正在等待新的神像板…");
                 RequestSync();
             }
             else if (_pendingSeconds >= 10)
@@ -383,8 +383,8 @@ public sealed class IdolsClientMod : IClientMod
         {
             _failed = true;
             Close();
-            _context.Logger.Error($"Idol Board UI unavailable: {ex.Message}");
-            Game.Toasts.Show("Idol Board", "Board unavailable. Use /idols status.", ToastSeverity.Error);
+            _context.Logger.Error($"神像板界面不可用：{ex.Message}");
+            Game.Toasts.Show("神像板", "神像板不可用。请使用 /idols status。", ToastSeverity.Error);
         }
     }
 }

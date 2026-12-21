@@ -32,11 +32,11 @@ public sealed partial class LootToolsClientMod : IClientMod
         var game = context.Game;
         _tools =
         [
-            new("Magnet", "Loot magnet", MagnetKeybindId, 'M', TriggerLootMagnet),
-            new("Pickup", "Pick up loot", AoePickupKeybindId, 'G', TriggerAoePickup),
-            new("Merge", "Merge stacks", LootMergeKeybindId, 'R', TriggerLootMerge),
-            new("Filter", "Reload filter", FilterReloadKeybindId, 'F', TriggerFilterReload),
-            new("Settings", "Loot Tools", TogglePanelKeybindId, 'K', TogglePanel),
+            new("Magnet", "战利品吸附", MagnetKeybindId, 'M', TriggerLootMagnet),
+            new("Pickup", "拾取战利品", AoePickupKeybindId, 'G', TriggerAoePickup),
+            new("Merge", "合并堆叠", LootMergeKeybindId, 'R', TriggerLootMerge),
+            new("Filter", "重新载入过滤器", FilterReloadKeybindId, 'F', TriggerFilterReload),
+            new("Settings", "战利品工具", TogglePanelKeybindId, 'K', TogglePanel),
         ];
         foreach (var tool in _tools)
             context.TrackDisposable(game.Input.Keybinds.Register(tool.Binding, tool.Caption,
@@ -158,16 +158,16 @@ public sealed partial class LootToolsClientMod : IClientMod
         if (_filterEvent is { } result)
         {
             _filterEvent = null;
-            _filterProblem = result.Succeeded ? null : "Filter load failed";
+            _filterProblem = result.Succeeded ? null : "过滤器载入失败";
             if (_reloadRequested)
-                Show("Item Filter", result.Succeeded ? $"Loaded {FormatFilter(result.State)}." : "Filter reload failed.",
+                Show("物品过滤器", result.Succeeded ? $"已载入 {FormatFilter(result.State)}。" : "过滤器重新载入失败。",
                     result.Succeeded ? ToastSeverity.Success : ToastSeverity.Error);
             _reloadRequested = false;
         }
         if (_reloadRequested && now >= _reloadDeadline)
         {
             _reloadRequested = false;
-            Show("Item Filter", "No reload confirmation received.", ToastSeverity.Warning);
+            Show("物品过滤器", "未收到重新载入确认。", ToastSeverity.Warning);
         }
         if (_notification is { } notice)
         {
@@ -213,17 +213,17 @@ public sealed partial class LootToolsClientMod : IClientMod
 
     string? BlockReason(IGameServices game, bool needsFilter)
     {
-        if (_state is null) return "Waiting for the Loot Tools server.";
-        if (game.Lifecycle.CurrentArea is not { } area || !MatchesArea(game, _state)) return "Waiting for area information.";
-        if (!_state.CombatArea || area.IsTown || area.IsHideout || area.IsGuildHideout) return "Enter a combat area.";
+        if (_state is null) return "正在等待战利品工具服务器。";
+        if (game.Lifecycle.CurrentArea is not { } area || !MatchesArea(game, _state)) return "正在等待区域信息。";
+        if (!_state.CombatArea || area.IsTown || area.IsHideout || area.IsGuildHideout) return "请进入战斗区域。";
         if (!needsFilter) return null;
-        if (_reloadRequested) return "Reloading item filter.";
+        if (_reloadRequested) return "正在重新载入物品过滤器。";
         if (_filterProblem is not null) return _filterProblem;
-        return game.ItemFilter.GetState().IsLoaded ? null : "Load an item filter first.";
+        return game.ItemFilter.GetState().IsLoaded ? null : "请先载入物品过滤器。";
     }
 
     static string FormatFilter(ItemFilterState filter) =>
-        !filter.IsLoaded ? "No active filter" : !string.IsNullOrWhiteSpace(filter.FilterName) ? filter.FilterName :
+        !filter.IsLoaded ? "无生效过滤器" : !string.IsNullOrWhiteSpace(filter.FilterName) ? filter.FilterName :
         !string.IsNullOrWhiteSpace(filter.FilterPath) ? Path.GetFileName(filter.FilterPath) : "Default";
 
     static uint[]? VisibleIds(IGameServices game, int radius, bool magnet = false)
@@ -242,23 +242,23 @@ public sealed partial class LootToolsClientMod : IClientMod
         if (!Ready || _context is not { } ctx) return null;
         if (BlockReason(ctx.Game, needsFilter: true) is { } reason)
         {
-            if (!automatic) Show("Loot Tools", reason, ToastSeverity.Warning);
+            if (!automatic) Show("战利品工具", reason, ToastSeverity.Warning);
             return null;
         }
         var ids = VisibleIds(ctx.Game, radius, magnet);
         if (ids is null)
         {
-            if (!automatic) Show("Loot Tools", "Waiting for your character.");
+            if (!automatic) Show("战利品工具", "正在等待你的角色。");
             return null;
         }
         if (ids.Length > MaxCandidateIds)
         {
-            if (!automatic) Show("Loot Tools", "Too many items. Reduce the radius.", ToastSeverity.Warning);
+            if (!automatic) Show("战利品工具", "物品过多，请缩小半径。", ToastSeverity.Warning);
             return null;
         }
         if (ids.Length == 0 && !automatic)
         {
-            Show("Loot Tools", "No filter-visible items in range.");
+            Show("战利品工具", "范围内没有过滤器可见的物品。");
             return null;
         }
         return ids;
@@ -283,7 +283,7 @@ public sealed partial class LootToolsClientMod : IClientMod
         if (!Ready || _context is not { } ctx) return;
         if (BlockReason(ctx.Game, needsFilter: false) is { } reason)
         {
-            if (pass?.Automatic != true) Show("Ground Merge", reason, ToastSeverity.Warning);
+            if (pass?.Automatic != true) Show("地面合并", reason, ToastSeverity.Warning);
             return;
         }
         int radius = pass?.RadiusCells ?? _state!.Preferences.MergeRadius;
@@ -302,9 +302,9 @@ public sealed partial class LootToolsClientMod : IClientMod
         if (!ctx.Game.ItemFilter.Reload())
         {
             _reloadRequested = false;
-            Show("Item Filter", "Filter reload unavailable.", ToastSeverity.Warning);
+            Show("物品过滤器", "无法重新载入过滤器。", ToastSeverity.Warning);
         }
-        else Status("Reloading item filter…");
+        else Status("正在重新载入物品过滤器…");
     }
 
     void Show(string title, string text, ToastSeverity severity = ToastSeverity.Info)

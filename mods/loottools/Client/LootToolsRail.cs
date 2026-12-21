@@ -32,7 +32,7 @@ public sealed partial class LootToolsClientMod
         catch (Exception ex)
         {
             _railFailed = true;
-            _context?.Logger.Warn($"Loot Tools toolbar unavailable: {ex.Message}");
+            _context?.Logger.Warn($"战利品工具工具栏不可用：{ex.Message}");
             ReleaseRail();
         }
     }

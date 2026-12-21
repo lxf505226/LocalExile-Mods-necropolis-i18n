@@ -3,7 +3,7 @@
   "name": "跳过剧情",
   "description": "在角色创建界面添加可选的跳过剧情开关（需 LECE），并提供 /skipcampaign 备用命令，让符合条件的角色直接从不朽海滩开始，并应用剧情任务旗标、万神殿、莉莉·罗斯解锁、天赋与洗点之书、奇塔弗惩罚、传送点、洗点与升华试炼。",
   "author": "mrnamwen",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "compatibleClientVersions": [
     "0.7.3-beta",
     "0.8.0-beta",

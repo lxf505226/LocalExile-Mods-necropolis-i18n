@@ -24,7 +24,7 @@ begin Frame
 		font = Fonts.NormalSC;
 		foreground_colour = rgb( 227, 194, 146 );
 		text_side = right;
-		text = "跳过剧情";
+		text = "Skip Campaign";
 		visible = true;
 	end
 
@@ -35,7 +35,7 @@ begin Frame
 		auto_size = false;
 		font = Fonts.NormalSC;
 		foreground_colour = rgb( 183, 171, 152 );
-		text = "正常开始 · 第一章";
+		text = "Normal Start · Act 1";
 	end
 
 	begin Label
@@ -45,6 +45,6 @@ begin Frame
 		auto_size = false;
 		font = Fonts.Normal;
 		foreground_colour = rgb( 183, 171, 152 );
-		text = "对下一个角色生效";
+		text = "Applies to next character";
 	end
 end

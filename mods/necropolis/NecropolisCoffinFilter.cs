@@ -14,7 +14,23 @@ public static class NecropolisCoffinFilter
 
     public sealed record TagGroup(string GroupName, IReadOnlyList<SubTagOption> Options, string? WholeTagKey = null);
 
-    public static readonly IReadOnlyList<TagGroup> Groups = BuildGroups();
+    // 组名/选项文案由 T() 生成：不能在类型初始化时固定（会冻结为英文）；按当前语言惰性构建并缓存。
+    // 服务端与客户端各自经所在程序集的 NecropolisClientLang.IsZh() 读取本侧语言（服务端在 Mod.Load 设好后才首次访问）。
+    static IReadOnlyList<TagGroup>? _groups;
+    static bool _groupsZh;
+    public static IReadOnlyList<TagGroup> Groups
+    {
+        get
+        {
+            bool zh = NecropolisClientLang.IsZh();
+            if (_groups is null || _groupsZh != zh)
+            {
+                _groupsZh = zh;
+                _groups = BuildGroups();
+            }
+            return _groups;
+        }
+    }
 
     static IReadOnlyList<TagGroup> BuildGroups()
     {
@@ -34,65 +50,65 @@ public static class NecropolisCoffinFilter
                 WholeTagKey: $"tag:{tag}",
                 Options:
                 [
-                    new SubTagOption($"sub:{tag}:Weight", $"{tag} 权重（更多）"),
-                    new SubTagOption($"sub:{tag}:Tier", $"{tag} 阶级评级"),
-                    new SubTagOption($"sub:{tag}:Scarcer", $"{tag} 更稀有"),
+                    new SubTagOption($"sub:{tag}:Weight", NecropolisClientLang.T($"{tag} Weight (More)", $"{tag} 权重（更多）")),
+                    new SubTagOption($"sub:{tag}:Tier", NecropolisClientLang.T($"{tag} Tier Rating", $"{tag} 阶级评级")),
+                    new SubTagOption($"sub:{tag}:Scarcer", NecropolisClientLang.T($"{tag} Scarcer", $"{tag} 更稀有")),
                 ]));
         }
 
         // Minion has Weight and Scarcer in PoE 3.24 (no RarerMinionModWeighting)
         list.Add(new TagGroup(
-            GroupName: "召唤物",
+            GroupName: NecropolisClientLang.T("Minion", "召唤物"),
             WholeTagKey: "tag:Minion",
             Options:
             [
-                new SubTagOption("sub:Minion:Weight", "召唤物权重（更多）"),
-                new SubTagOption("sub:Minion:Scarcer", "召唤物更稀有"),
+                new SubTagOption("sub:Minion:Weight", NecropolisClientLang.T("Minion Weight (More)", "召唤物权重（更多）")),
+                new SubTagOption("sub:Minion:Scarcer", NecropolisClientLang.T("Minion Scarcer", "召唤物更稀有")),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "前缀/后缀与全局",
+            GroupName: NecropolisClientLang.T("Prefix / Suffix & Global", "前缀/后缀与全局"),
             Options:
             [
-                new SubTagOption("sub:Global:Tier", "全局词缀阶级评级"),
-                new SubTagOption("sub:Global:Prefix", "前缀权重"),
-                new SubTagOption("sub:Global:Suffix", "后缀权重"),
-                new SubTagOption("sub:Global:Explicit", "+/− 显式词缀"),
-                new SubTagOption("sub:Global:iLvl", "+1 物品等级"),
-                new SubTagOption("sub:Global:Quality", "品质加成"),
-                new SubTagOption("sub:Global:Exclusive", "专属/萦缠词缀"),
-                new SubTagOption("sub:Global:Replace", "替换为随机词缀"),
+                new SubTagOption("sub:Global:Tier", NecropolisClientLang.T("Global Modifier Tier Rating", "全局词缀阶级评级")),
+                new SubTagOption("sub:Global:Prefix", NecropolisClientLang.T("Prefix Weighting", "前缀权重")),
+                new SubTagOption("sub:Global:Suffix", NecropolisClientLang.T("Suffix Weighting", "后缀权重")),
+                new SubTagOption("sub:Global:Explicit", NecropolisClientLang.T("+/- Explicit Modifiers", "+/− 显式词缀")),
+                new SubTagOption("sub:Global:iLvl", NecropolisClientLang.T("+1 Item Level", "+1 物品等级")),
+                new SubTagOption("sub:Global:Quality", NecropolisClientLang.T("Quality Bonus", "品质加成")),
+                new SubTagOption("sub:Global:Exclusive", NecropolisClientLang.T("Exclusive / Haunted Mods", "专属/萦缠词缀")),
+                new SubTagOption("sub:Global:Replace", NecropolisClientLang.T("Replace With Random Mod", "替换为随机词缀")),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "重掷",
+            GroupName: NecropolisClientLang.T("Rerolls", "重掷"),
             Options:
             [
-                new SubTagOption("sub:Rerolls:Explicit", "重掷显式数值（保留最佳）"),
-                new SubTagOption("sub:Rerolls:Defences", "重掷基底防御"),
-                new SubTagOption("sub:Rerolls:Implicits", "重掷隐式词缀"),
-                new SubTagOption("sub:Rerolls:HigherBase", "掷出更高等级基底"),
+                new SubTagOption("sub:Rerolls:Explicit", NecropolisClientLang.T("Reroll Explicit Values (Keep Best)", "重掷显式数值（保留最佳）")),
+                new SubTagOption("sub:Rerolls:Defences", NecropolisClientLang.T("Reroll Base Defences", "重掷基底防御")),
+                new SubTagOption("sub:Rerolls:Implicits", NecropolisClientLang.T("Reroll Implicits", "重掷隐式词缀")),
+                new SubTagOption("sub:Rerolls:HigherBase", NecropolisClientLang.T("Roll Base Higher Level", "掷出更高等级基底")),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "插槽与连接",
+            GroupName: NecropolisClientLang.T("Sockets & Links", "插槽与连接"),
             Options:
             [
-                new SubTagOption("sub:Sockets:Sockets", "重掷插槽"),
-                new SubTagOption("sub:Sockets:Links", "重掷连接"),
-                new SubTagOption("sub:Sockets:MinLinks", "最少连接插槽"),
+                new SubTagOption("sub:Sockets:Sockets", NecropolisClientLang.T("Reroll Sockets", "重掷插槽")),
+                new SubTagOption("sub:Sockets:Links", NecropolisClientLang.T("Reroll Links", "重掷连接")),
+                new SubTagOption("sub:Sockets:MinLinks", NecropolisClientLang.T("Minimum Linked Sockets", "最少连接插槽")),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "特殊结果",
+            GroupName: NecropolisClientLang.T("Special Outcomes", "特殊结果"),
             Options:
             [
                 new SubTagOption("sub:Outcomes:Fracture", "Fracture"),
                 new SubTagOption("sub:Outcomes:Split", "Split"),
                 new SubTagOption("sub:Outcomes:Mirror", "Mirror"),
-                new SubTagOption("sub:Outcomes:Copy", "额外复制"),
+                new SubTagOption("sub:Outcomes:Copy", NecropolisClientLang.T("Additional Copy", "额外复制")),
                 new SubTagOption("sub:Outcomes:Corrupt", "Corrupt"),
-                new SubTagOption("sub:Outcomes:Influence", "塑者/尊者/征服者影响"),
+                new SubTagOption("sub:Outcomes:Influence", NecropolisClientLang.T("Shaper / Elder / Conqueror Influence", "塑者/尊者/征服者影响")),
             ]));
 
         list.Add(new TagGroup(
@@ -108,23 +124,23 @@ public static class NecropolisCoffinFilter
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "特殊基底与需求",
+            GroupName: NecropolisClientLang.T("Special Bases & Requirements", "特殊基底与需求"),
             Options:
             [
-                new SubTagOption("sub:Bases:Rings", "特殊戒指（裂隙/骸骨/匹配）"),
-                new SubTagOption("sub:Bases:Armour", "特殊护甲（攫取/仪式/护盾）"),
-                new SubTagOption("sub:Bases:Weapons", "特殊武器（召唤物法杖/劫掠）"),
-                new SubTagOption("sub:Bases:Other", "冥河腰带/护符/售价"),
-                new SubTagOption("sub:Bases:AttrReq", "属性需求（力量/敏捷/智慧）"),
+                new SubTagOption("sub:Bases:Rings", NecropolisClientLang.T("Special Rings (Breach / Bone / Matching)", "特殊戒指（裂隙/骸骨/匹配）")),
+                new SubTagOption("sub:Bases:Armour", NecropolisClientLang.T("Special Armour (Grasping / Ritual / Ward)", "特殊护甲（攫取/仪式/护盾）")),
+                new SubTagOption("sub:Bases:Weapons", NecropolisClientLang.T("Special Weapons (Minion Wand / Heist)", "特殊武器（召唤物法杖/劫掠）")),
+                new SubTagOption("sub:Bases:Other", NecropolisClientLang.T("Stygian Vise / Talisman / Sell Price", "冥河腰带/护符/售价")),
+                new SubTagOption("sub:Bases:AttrReq", NecropolisClientLang.T("Attribute Requirements (Str / Dex / Int)", "属性需求（力量/敏捷/智慧）")),
             ]));
 
         list.Add(new TagGroup(
-            GroupName: "相邻与元数据",
+            GroupName: NecropolisClientLang.T("Adjacency & Meta", "相邻与元数据"),
             Options:
             [
-                new SubTagOption("sub:Adjacency:RowCol", "行/列效果"),
-                new SubTagOption("sub:Adjacency:CorpseEffect", "相邻尸体效果"),
-                new SubTagOption("sub:Adjacency:NotConsumed", "尸体不被消耗"),
+                new SubTagOption("sub:Adjacency:RowCol", NecropolisClientLang.T("Row / Column Effect", "行/列效果")),
+                new SubTagOption("sub:Adjacency:CorpseEffect", NecropolisClientLang.T("Adjacent Corpse Effect", "相邻尸体效果")),
+                new SubTagOption("sub:Adjacency:NotConsumed", NecropolisClientLang.T("Corpses Not Consumed", "尸体不被消耗")),
             ]));
 
         return list;

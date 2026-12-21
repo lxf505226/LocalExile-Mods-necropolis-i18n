@@ -113,20 +113,20 @@ static partial class SurvivorsRewards
             if (absent > 0)
             {
                 missingRows++;
-                if (missing.Count < 12) missing.Add($"{definition.Name} ({absent})");
+                if (missing.Count < 12) missing.Add($"{definition.Name}（{absent}）");
             }
             var global = ItemModStats.Global([item], catalog.Mods, Stats);
             var local = ItemModStats.Local(item, catalog.Mods);
             if (global.Count > 0 || local.Count > 0) withStats++;
             else if (empty.Count < 12) empty.Add(definition.Name);
         }
-        await player.Commands!.Reply($"--- Uniques ---\n{uniques.Count} definitions: {creatable} create, {unsupported} " +
-            $"unsupported base type(s), {equipment} fit an equipment row, {withStats} with a recognized stat, " +
+        await player.Commands!.Reply($"--- 传奇 ---\n{uniques.Count} 条定义：{creatable} 条可创建，{unsupported} " +
+            $"条基底类型不受支持，{equipment} 条可放入装备栏，{withStats} 条带可识别属性，" +
             $"{missingRows} with a missing Mods.dat row.");
         if (missing.Count > 0) await player.Commands!.Reply($"Missing Mods.dat rows: {string.Join(", ", missing)}");
-        if (empty.Count > 0) await player.Commands!.Reply($"No stat found: {string.Join(", ", empty)}");
+        if (empty.Count > 0) await player.Commands!.Reply($"未找到属性：{string.Join("、", empty)}");
         Console.WriteLine($"[gateway] {player.Connection.Remote} survivors uniques: {uniques.Count} definitions, {creatable} create, " +
-            $"{equipment} equipment, {withStats} with stats, {missingRows} missing rows, {unsupported} unsupported");
+            $"{equipment} 条装备，{withStats} 条带属性，{missingRows} 条缺行，{unsupported} 条不受支持");
     }
 
     /// <summary>
@@ -364,7 +364,7 @@ static partial class SurvivorsRewards
         StateOf(player).SurvivorsOfferInventoryRegistered = false;
         if (!ownership.Current) return false;
         var catalog = SurvivorsCatalogFor(player);
-        string target = chosen.Target >= 0 && chosen.Target < catalog.Count ? catalog[chosen.Target].Name : "the skill";
+        string target = chosen.Target >= 0 && chosen.Target < catalog.Count ? catalog[chosen.Target].Name : "该技能";
         // A unique item goes straight onto the character: the run's gear choice.
         bool equipped = unique is not null && await SurvivorsEquip(player, unique);
         if (!ownership.Current) return false;

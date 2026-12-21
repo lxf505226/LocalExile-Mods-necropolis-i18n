@@ -133,7 +133,7 @@ static class CampaignState
         if (preset is null)
         {
             error = presets.Count == 0 ? "data/client.db 中没有 CharacterStartQuestState 表（请运行 scripts/dev/extract-data.ps1）。"
-                : $"No preset \"{id}\". Presets: {string.Join(", ", presets.Select(p => p.Id))}.";
+                : $"没有名为 \"{id}\" 的预设。可用预设：{string.Join("、", presets.Select(p => p.Id))}。";
             return null;
         }
         var used = new List<Preset>();

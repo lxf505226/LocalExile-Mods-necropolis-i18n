@@ -93,7 +93,7 @@ static partial class GmCommandsRules
             else if (Items.Mods.ById(word) is { Stats.Count: > 0 } mod) affixes.Add(mod);
             else
             {
-                error = $"\"{word}\" is neither a theme nor a mod. A {name}'s themes: {string.Join(", ", offered.Select(t => t.Name.Replace(' ', '_').ToLowerInvariant()))}";
+                error = $"\"{word}\" 既不是主题也不是词缀。{name} 的主题：{string.Join("、", offered.Select(t => t.Name.Replace(' ', '_').ToLowerInvariant()))}";
                 return null;
             }
         }

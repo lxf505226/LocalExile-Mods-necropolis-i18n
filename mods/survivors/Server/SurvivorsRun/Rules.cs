@@ -173,7 +173,7 @@ static partial class SurvivorsRunRules
         if (SurvivorsRosterFor(player) is not { Varieties.Count: > 0 } roster || SurvivorsCatalogFor(player) is not { Count: > 0 } catalog)
         {
             Console.WriteLine($"[gateway] {player.Connection.Remote} survivors run cannot resume in {player.Layout.Id}: " +
-                $"the area has no spawnable varieties");
+                $"该区域没有可生成的怪物种类");
             return;
         }
         roster = roster with { SkillScale = SurvivorsDamageScale(player, catalog, roster) };
@@ -189,7 +189,7 @@ static partial class SurvivorsRunRules
         await SendCharacterStats(player, PlayerStatChange.Build);
         if (!ownership.Current) return;
         Console.WriteLine($"[gateway] {player.Connection.Remote} survivors run resumes in {player.Layout.Id} (level {carry.Stage + 1}, " +
-            $"{carry.Run.Kills} kills, run level {carry.Run.Level})");
+            $"击杀 {carry.Run.Kills}，对局等级 {carry.Run.Level}）");
         // The player object was created without the run's skills: publish them, and the bar with them.
         await SendSkills(player);
         if (!ownership.Current) return;
@@ -225,9 +225,9 @@ static partial class SurvivorsRunRules
         string opening = why switch
         {
             "victory" => "你在对局中存活了下来",
-            "defeat" => "You died",
+            "defeat" => "你已死亡",
             "stopped" => "对局已停止",
-            _ => "Run ended",
+            _ => "对局结束",
         };
         string text = $"--- 幸存者 ---：\n{opening}，用时 {SurvivorsClock(run.Elapsed)}，击杀 {run.Kills}，对局等级 {run.Level}。";
         if (run.PendingChoices > 0) text += $"\n还有 {run.PendingChoices} 次升级未使用。";
@@ -281,8 +281,8 @@ static partial class SurvivorsRunRules
                     $"x{SurvivorsRules.BossLifeRatio(stage),5:0.00}  +{SurvivorsRules.BossExperience(stage),4}  {rank}");
             }
             if (roster is { } area)
-                lines.Add($"Area {SurvivorsAreaName(player.Layout.Id)}: tiers {area.Varieties.Count}, opening anchor " +
-                    $"{area.WeaponDamage} life, top {area.TopLife} life, boss 0 {Math.Round(SurvivorsPoolTop(area, 0) * SurvivorsRules.BossLifeRatio(0))} life.");
+                lines.Add($"区域 {SurvivorsAreaName(player.Layout.Id)}：{area.Varieties.Count} 个阶级，起始锚点 " +
+                    $"{area.WeaponDamage} 生命，顶级 {area.TopLife} 生命，首领 0 阶 {Math.Round(SurvivorsPoolTop(area, 0) * SurvivorsRules.BossLifeRatio(0))} 生命。");
             await player.Commands!.Reply(string.Join('\n', lines));
             return;
         }
@@ -403,10 +403,10 @@ static partial class SurvivorsRunRules
                 return;
             }
             string baseLine = bare.Herald
-                ? $"base: interval {bare.Interval:0.00}, pulse {bare.HeraldDamage}, radius {bare.HeraldRadius:0.#}"
-                : $"base: interval {bare.Interval:0.00}, radius {bare.Profile?.Radius:0.#}, " +
-                  $"speed {bare.Profile?.Speed:0.#}, crit {bare.Shot?.CriticalChance / 100.0:0.##}%, " +
-                  $"leech {bare.Shot?.Leech.Life.MinTotal:0.#}, hit {bare.Shot?.Hit}";
+                ? $"基础：间隔 {bare.Interval:0.00}，脉冲 {bare.HeraldDamage}，半径 {bare.HeraldRadius:0.#}"
+                : $"基础：间隔 {bare.Interval:0.00}，半径 {bare.Profile?.Radius:0.#}，" +
+                  $"速度 {bare.Profile?.Speed:0.#}，暴击率 {bare.Shot?.CriticalChance / 100.0:0.##}%，" +
+                  $"偷取 {bare.Shot?.Leech.Life.MinTotal:0.#}，命中 {bare.Shot?.Hit}";
             await player.Commands!.Reply($"--- 幸存者矩阵：{skill.Name} 等阶 1 ---\n{baseLine}");
             foreach (int support in Enumerable.Range(0, matrixSupports.Count))
             {
@@ -419,12 +419,12 @@ static partial class SurvivorsRunRules
                 linkedRun.Link(index, support);
                 if (SurvivorsComputeCast(player, linkedRun, skill, 1, index, roster) is not { } with) continue;
                 await player.Commands!.Reply($"{matrixSupports[support].Name}: " +
-                    $"interval {bare.Interval:0.00}->{with.Interval:0.00}, " +
-                    $"radius {bare.Profile?.Radius:0.#}->{with.Profile?.Radius:0.#}, " +
-                    $"speed {bare.Profile?.Speed:0.#}->{with.Profile?.Speed:0.#}, " +
-                    $"crit {bare.Shot?.CriticalChance / 100.0:0.##}->{with.Shot?.CriticalChance / 100.0:0.##}%, " +
-                    $"leech {bare.Shot?.Leech.Life.MinTotal:0.#}->{with.Shot?.Leech.Life.MinTotal:0.#}, " +
-                    $"hit {bare.Shot?.Hit} -> {with.Shot?.Hit}");
+                    $"间隔 {bare.Interval:0.00}->{with.Interval:0.00}，" +
+                    $"半径 {bare.Profile?.Radius:0.#}->{with.Profile?.Radius:0.#}，" +
+                    $"速度 {bare.Profile?.Speed:0.#}->{with.Profile?.Speed:0.#}，" +
+                    $"暴击率 {bare.Shot?.CriticalChance / 100.0:0.##}->{with.Shot?.CriticalChance / 100.0:0.##}%，" +
+                    $"偷取 {bare.Shot?.Leech.Life.MinTotal:0.#}->{with.Shot?.Leech.Life.MinTotal:0.#}，" +
+                    $"命中 {bare.Shot?.Hit} -> {with.Shot?.Hit}");
             }
             return;
         }
@@ -667,7 +667,7 @@ static partial class SurvivorsRunRules
                     int alive;
                     alive = horde.Count(id => player.Area.Monsters.GetValueOrDefault(id) is { Dead: false, Life: > 0 });
                     Console.WriteLine($"[gateway] {player.Connection.Remote} survivors {SurvivorsClock(run.Elapsed)}: horde {alive}/{run.TargetAlive}, " +
-                        $"{run.Kills} kills, run level {run.Level}, {run.Skills.Count} skills, {run.Blessings.Count} blessings, level {stage + 1}");
+                        $"击杀 {run.Kills}，对局等级 {run.Level}，技能 {run.Skills.Count} 个，祝福 {run.Blessings.Count} 个，等级 {stage + 1}");
                 }
                 await AreaDelay(player, SurvivorsStepMs / 1000.0, token);
             }
@@ -682,7 +682,7 @@ static partial class SurvivorsRunRules
             {
                 Release(player, run);
                 Console.WriteLine($"[gateway] {player.Connection.Remote} survivors run ended early at {SurvivorsClock(run.Elapsed)} " +
-                    $"with {run.Kills} kills (area change or closed connection)");
+                    $"击杀 {run.Kills}（区域切换或连接关闭）");
             }
         }
     }

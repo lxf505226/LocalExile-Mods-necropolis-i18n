@@ -546,9 +546,9 @@ static partial class SurvivorsSkills
         aims = [.. pick.Take(Math.Min(cast.Count, inReach.Count)).Select(t => (t.X, t.Y))];
         if (SurvivorsTrace)
             Console.WriteLine($"[gateway] {player.Connection.Remote} survivors cast {skill.Name} rank {rank}: {aims.Count} aim(s) of {cast.Count}, " +
-                $"pierce {profile.Pierce}, chain {profile.Chain}, fork {profile.Fork}, radius {profile.Radius:0.#}, " +
-                $"speed {profile.Speed:0.#}, hit {shot.Hit}, crit {shot.CriticalChance / 100.0:0.##}%, " +
-                $"leech {shot.Leech.Life.MinTotal:0.#}, interval {cast.Interval:0.00} s");
+                $"穿透 {profile.Pierce}，连锁 {profile.Chain}，分裂 {profile.Fork}，半径 {profile.Radius:0.#}，" +
+                $"速度 {profile.Speed:0.#}，命中 {shot.Hit}，暴击率 {shot.CriticalChance / 100.0:0.##}%，" +
+                $"偷取 {shot.Leech.Life.MinTotal:0.#}，间隔 {cast.Interval:0.00} 秒");
         await SurvivorsPlayCastAnimation(player, skill, cast.Interval);
         if (!ownership.Current) return 0;
         var owner = new ProjectileActorKey(player.Id, player.ProjectileEpoch);
@@ -586,7 +586,7 @@ static partial class SurvivorsSkills
             ? (float)Math.Clamp(clip.LengthMs / 1000.0 / interval, 0.1, 10) : 1;
         await global::Game.SendWorldRecord(player, player.Id, InstanceProtocol.AnimationUpdate(player.Id, 0, clip.Index, speed),
             $"0x01b2 survivors cast {clip.Name} ({kind}) for {skill.Name}: index {clip.Index}, " +
-            $"{clip.LengthMs} ms over {interval:0.00} s (speed {speed:0.##})", still: () => ownership.Current);
+            $"{clip.LengthMs} 毫秒，间隔 {interval:0.00} 秒（速度 {speed:0.##}）", still: () => ownership.Current);
     }
 
     /// <summary>

@@ -105,7 +105,7 @@ static class GmCommands
             string next = tab.Type is StashRules.Unique or StashRules.Breach
                 ? "使用此页签前请先重启 LocalExile，以便其页面载入。"
                 : merchant ? "请重新打开商人商店以查看它们。" : "请重新进入区域或重新登录以查看它们。";
-            return $"Added {added.Count} {stash.TypeOf(added[0])} tab(s) {string.Join(", ", added)}. {stash.VisibleCount}/{StashTabCap} visible tabs. {next}";
+            return $"已添加 {added.Count} 个 {stash.TypeOf(added[0])} 页签：{string.Join("、", added)}。可见页签 {stash.VisibleCount}/{StashTabCap}。{next}";
         });
     }
 
@@ -145,10 +145,10 @@ static class GmCommands
         var unwritable = components.Where(c => !NpcObject.CanSerialize(["NPC", c], haveStateMachine: true))
             .Select(c => string.IsNullOrWhiteSpace(c) ? "(unnamed)" : c).Distinct(StringComparer.Ordinal).ToList();
         var reasons = new List<string>();
-        if (unwritable.Count > 0) reasons.Add($"has components the server cannot write: {string.Join(", ", unwritable)}");
+        if (unwritable.Count > 0) reasons.Add($"包含服务器无法写入的组件：{string.Join("、", unwritable)}");
         if (!components.Contains("NPC")) reasons.Add("没有 NPC 组件");
         if (components.Contains("StateMachine") && npc.StateMachine is null) reasons.Add("有 StateMachine 组件但没有状态机数据");
-        return reasons.Count > 0 ? $"{npc} can't be spawned by the server: it {string.Join("; it ", reasons)}."
+        return reasons.Count > 0 ? $"{npc} 无法由服务器生成：{string.Join("；", reasons)}。"
             : $"{npc} 无法由服务器生成。";
     }
 
@@ -186,7 +186,7 @@ static class GmCommands
         // List unknown components first, even if the item also requires an original.
         var unwritable = type.Components.Where(c => !Item.Supported.Contains(c)).Distinct(StringComparer.Ordinal).ToList();
         if (unwritable.Count > 0)
-            return $"{name} has components the server cannot write yet: {string.Join(", ", unwritable)}.";
+            return $"{name} 包含服务器目前无法写入的组件：{string.Join("、", unwritable)}。";
         // A Transformed type is only an item together with the item it was made from (in the game data today: the Energy
         // Blades).
         if (type.Components.Contains("Transformed"))
@@ -194,7 +194,7 @@ static class GmCommands
         if (type.Components.Count == 0)
             return $"{name} 在游戏数据中没有物品组件，服务器无法创建它。";
         // The fallback covers any rule BaseType.Supported gains later without naming a wrong reason.
-        return $"{name} isn't supported by the server ({string.Join(", ", type.Components)}).";
+        return $"{name} 不受服务器支持（{string.Join("、", type.Components)}）。";
     }
 
     static void SetBuffStat(Player player, object owner, uint stat, int? value)
@@ -291,7 +291,7 @@ static class GmCommands
             if (!variety.Supported)
             {
                 await player.Commands!.Reply($"{variety} 暂不支持：其类型包含组件 " +
-                    $"{string.Join(", ", variety.ComponentsOrBase.Except(MonsterObject.BaseComponents))} that are not serialized.");
+                    $"{string.Join("、", variety.ComponentsOrBase.Except(MonsterObject.BaseComponents))} 未被序列化。");
                 return;
             }
             var (x, y) = player.SpawnNear(player.Walk.Position(player.Clock.Elapsed.TotalSeconds));
@@ -893,7 +893,7 @@ static class GmCommands
                 var shown = filter.Length == 0 ? Cosmetics.Portals : CosmeticCatalog.Matches(Cosmetics.Portals, filter);
                 await player.Commands!.Reply(shown.Count == 0
                     ? Cosmetics.Portals.Count == 0 ? "没有传送门特效：缺少 data/tables。" : $"没有匹配 \"{filter}\" 的传送门特效。"
-                    : $"{shown.Count} portal effects: " + string.Join(", ", shown.Take(12).Select(c => c.ToString())) + (shown.Count > 12 ? ", ..." : ""));
+                    : $"{shown.Count} 个传送门特效：" + string.Join("、", shown.Take(12).Select(c => c.ToString())) + (shown.Count > 12 ? " ……" : ""));
                 return;
             }
             if (filter.Length == 0)
@@ -921,7 +921,7 @@ static class GmCommands
             CharacterSaves.SetPortalCosmetic(CharacterName(player), player.Character.CosmeticPortalVariation);   // survives a relog
             bool applied = await ResendMapPortals(player);
             await player.Commands!.Reply($"传送门：{cosmetic.Name}（变体 {cosmetic.Index}）" +
-                (applied ? ", applied to the open portals" : ", the next portal uses it"));
+                (applied ? "，已应用于当前传送门" : "，下一个传送门将使用它"));
         })
         .Add("portal_rotation", "/portal_rotation <degrees> (dev: turn the map portals around the vertical axis; rebuilds the ones standing)", async args =>
         {
@@ -958,7 +958,7 @@ static class GmCommands
                     int index = mods.FindIndex(m => m.Hash == replacement.Hash && m.Section == targetSection);
                     if (index >= 0) mods[index] = replacement;
                     return i with { Mods = mods };
-                }, $"set {ItemsFor(player).Mods.Describe(replacement)}");
+                }, $"已设置为 {ItemsFor(player).Mods.Describe(replacement)}");
                 return;
             }
             if (args[0].Equals("remove", StringComparison.OrdinalIgnoreCase))
@@ -973,7 +973,7 @@ static class GmCommands
                 var removed = held.Item.Mods.First(m => m.Hash == removeMod.Hash && (removeSection is null || m.Section == removeSection));
                 await ChangeHeldItem(player,
                     i => ItemModEdits.Remove(i, removeMod.Hash, removeSection),
-                    $"removed {ItemsFor(player).Mods.Describe(removed)}");
+                    $"已移除 {ItemsFor(player).Mods.Describe(removed)}");
                 return;
             }
             if (args.Length > 1 && ParseSection(args[0]) is { } s) { section = s; args = args[1..]; }
@@ -983,7 +983,7 @@ static class GmCommands
                     throw new ArgumentException("需要一个已知的词缀区段");
                 var only = args.Length > 1 ? ParseSection(args[1]) : section;
                 await ChangeHeldItem(player, i => i with { Mods = [.. i.Mods.Where(m => only is { } o && m.Section != o)] },
-                    $"mods cleared{(only is { } o ? $" ({o})" : "")}");
+                    $"词缀已清除{(only is { } o ? $"（{o}）" : "")}");
                 return;
             }
             if (ItemsFor(player).Mods.Find(args[0]) is not { } mod) { await player.Commands!.Reply($"Mods.dat 中没有词缀 \"{args[0]}\""); return; }
@@ -1020,7 +1020,7 @@ static class GmCommands
             if (args.Length != 1 || !byte.TryParse(args[0], out byte roll) || roll > Item.MaximumDefenceBaseRoll)
                 throw new ArgumentException("防御基底掷值 0 到 31");
             await ChangeHeldItem(player, i => i with { DefenceBaseRoll = roll },
-                $"defence base roll {roll} / {Item.MaximumDefenceBaseRoll}", "Armour");
+                $"防御基底掷值 {roll} / {Item.MaximumDefenceBaseRoll}", "Armour");
         })
         .Add("item_state", "/item_state [corrupted|mirrored|split|synthesised|shaper|elder|crusader|redeemer|hunter|warlord|clear …] (switches them on the held item; without a state, shows them)", async args =>
         {
@@ -1046,7 +1046,7 @@ static class GmCommands
             int capacity = SocketLayout.CapacityOverride;
             if (SocketLayout.Apply(held.Item, type, colours, links, out error, capacity) is not { } result) { await player.Commands!.Reply(error!); return; }
             await ChangeHeldItem(player, i => SocketLayout.Apply(i, type, colours, links, out _, capacity) ?? i,
-                $"sockets: {SocketLayout.Describe(result)}", "Sockets");
+                $"插槽：{SocketLayout.Describe(result)}", "Sockets");
         })
         .Add("set_level", "/set_level <1 to 100> (saved to the account; the level's experience and stats are sent at once)", async args =>
         {
@@ -1087,7 +1087,7 @@ static class GmCommands
             }
             Game.SelectMainAscendancy(player, chosen);
             await player.Commands!.Reply($"已选择主升华 —— {chosen.Name}。正在重新载入区域以显示其天赋树。");
-            await ChangeArea(player, new PendingTransfer(player.Layout.Hash, 0, false), $"ascendancy {chosen.Name}");
+            await ChangeArea(player, new PendingTransfer(player.Layout.Hash, 0, false), $"升华 {chosen.Name}");
         })
         .Add("ascendancy_points", "/ascendancy_points <normal|cruel|merciless|eternal|all> (dev: grant each Labyrinth's two ascendancy points once)", async args =>
         {
@@ -1172,7 +1172,7 @@ static class GmCommands
             await ClearAzmeriClass(keep: row.Index);
             if (azmeri.Length > 0) await SetQuestFlags(player, azmeri);
             await player.Commands!.Reply($"已选择 Descendancy —— {row.Name}（行 {row.Index}）" +
-                (azmeri.Length > 0 ? " with its Azmeri flags" : "") + ". Reloading the area to show its tree.");
+                (azmeri.Length > 0 ? "（含其阿兹莫里旗标）" : "") + "。正在重新载入区域以显示天赋树。");
             await ChangeArea(player, new PendingTransfer(player.Layout.Hash, 0, false), $"descendancy {row.Name}");
         })
         .Add("gold", "/gold <amount> (dev: add gold, or take it with a negative amount; the account's, saved)", async args =>
@@ -1275,7 +1275,7 @@ static class GmCommands
             var (chance, effect, lucky, unlucky) = Suppression(player);
             double effective = DamageModel.EffectiveSuppressionChance(chance, lucky, unlucky);
             await player.Commands!.Reply($"法术抑制：{chance}% 几率（上限 {DamageModel.SpellSuppressionChanceCap}%，实际 {effective:0.#}%" +
-                $"{(lucky ? ", lucky" : "")}{(unlucky ? ", unlucky" : "")}), {effect}% less damage on a suppressed spell hit.");
+                $"{(lucky ? "，幸运" : "")}{(unlucky ? "，不幸" : "")})，被压制的法术命中伤害降低 {effect}%。");
         })
         .Add("suppression_luck", "/suppression_luck <lucky|unlucky|off> (dev: force a lucky/unlucky suppression roll)", async args =>
         {
@@ -1302,12 +1302,12 @@ static class GmCommands
             int chance = DamageModel.AccuracyHitChance(evasion, player.Pools.Accuracy);
             int evasiveChance = DamageModel.AccuracyHitChance(evasiveEvasion, player.Pools.Accuracy);
             var withMastery = player.Pools.AccuracyMoreVsUniquePct != 0 || player.Pools.AccuracyMoreInCloseRangePct != 0
-                ? $" Targets gain {player.Pools.AccuracyMoreVsUniquePct:0.#}% more accuracy against unique enemies and " +
-                  $"{player.Pools.AccuracyMoreInCloseRangePct:0.#}% more within the 20-unit close range, applied per attack roll."
+                ? $" 对传奇敌人命中值提高 {player.Pools.AccuracyMoreVsUniquePct:0.#}%，" +
+                  $"在 20 单位近距离内提高 {player.Pools.AccuracyMoreInCloseRangePct:0.#}%，按每次攻击掷算。"
                 : "";
             await player.Commands!.Reply($"命中值 {player.Pools.Accuracy}（提高 {player.Pools.AccuracyPct}%）：" +
-                $"{chance}% chance to hit a level {level} monster (evasion {evasion}), " +
-                $"{evasiveChance}% against evasive monsters (evasion {evasiveEvasion}). Spells always hit." + withMastery);
+                $"命中 {level} 级怪物的几率为 {chance}%（闪避 {evasion}），" +
+                $"对高闪避怪物为 {evasiveChance}%（闪避 {evasiveEvasion}）。法术必定命中。" + withMastery);
         })
         .Add("defences", "/defences [monster level] (armour, evasion and avoidance; default: your level)", async args =>
         {
@@ -1324,9 +1324,9 @@ static class GmCommands
             int hitChance = DamageModel.AccuracyHitChance(evasion, monsterAccuracy);
             int reduction = DamageModel.ArmourReduction(player.Pools.Armour, monsterDamage);
             await player.Commands!.Reply($"护甲 {player.Pools.Armour}（提高 {player.Pools.ArmourPct}%）：" +
-                $"{reduction}% physical reduction against a level {level} monster hit ({monsterDamage}), " +
-                $"evasion {evasion} ({player.Pools.EvasionPct}% increased): {100 - hitChance}% chance to evade " +
-                $"(monster accuracy {monsterAccuracy}, {hitChance}% chance to be hit).");
+                $"对 {level} 级怪物命中（{monsterDamage}）的物理减伤为 {reduction}%，" +
+                $"闪避值 {evasion}（提高 {player.Pools.EvasionPct}%）：闪避几率 {100 - hitChance}%" +
+                $"（怪物命中值 {monsterAccuracy}，被命中几率 {hitChance}%）。");
         })
         .Add("auras", "/auras [off <name|effectId|all>] (list reservations or disable one, including stances)", async args =>
         {
@@ -1344,8 +1344,8 @@ static class GmCommands
             string list = auras.Count == 0 ? "none" : string.Join(", ", auras.Select(a =>
                 $"{a.Name} ({a.ManaFlat} flat, {a.ManaPercent / 100.0:0.##}% {(a.ReservesLife ? "life" : "mana")})"));
             await player.Commands!.Reply($"光环：{list}。魔力 {player.PlayerMana}/{maxMana}，已保留 {reserved} " +
-                $"({maxMana - reserved} unreserved); Life {player.PlayerLife}/{player.PlayerMaxLife}, {player.PlayerReservedLife} reserved. " +
-                $"Reservation efficiency mana {efficiency}%, life {player.Pools.LifeReservationEfficiencyPct}%, aura effect {auraEffect}%.");
+                $"（未保留 {maxMana - reserved}）；生命 {player.PlayerLife}/{player.PlayerMaxLife}，已保留 {player.PlayerReservedLife}。" +
+                $"保留效率：魔力 {efficiency}%，生命 {player.Pools.LifeReservationEfficiencyPct}%，光环效果 {auraEffect}%。");
         })
         .Add("spellhit", "/spellhit <fire|cold|lightning|chaos|physical> <damage> (dev: spell hit through resistance and Spell Suppression)", async args =>
         {
@@ -1389,7 +1389,7 @@ static class GmCommands
         {
             var p = player.Pools;
             await player.Commands!.Reply($"格挡 {p.BlockChance}%（上限 {p.BlockChanceMax}%，未封顶 {p.BlockChanceUncapped}%，实际 {DamageModel.EffectiveBlockChance(p.BlockChance, p.AttackBlockLucky, p.AttackBlockUnlucky):0.#}%），" +
-                $"spell block {p.SpellBlockChance}% (max {p.SpellBlockChanceMax}%, uncapped {p.SpellBlockChanceUncapped}%, effective {DamageModel.EffectiveBlockChance(p.SpellBlockChance, p.SpellBlockLucky, p.SpellBlockUnlucky):0.#}%)" +
+                $"法术格挡 {p.SpellBlockChance}%（上限 {p.SpellBlockChanceMax}%，未封顶 {p.SpellBlockChanceUncapped}%，实际 {DamageModel.EffectiveBlockChance(p.SpellBlockChance, p.SpellBlockLucky, p.SpellBlockUnlucky):0.#}%）" +
                 $"{(p.AttackBlockLucky ? "; attack lucky" : "")}{(p.SpellBlockLucky ? "; spell lucky" : "")}{(p.AttackBlockUnlucky ? "; attack unlucky" : "")}{(p.SpellBlockUnlucky ? "; spell unlucky" : "")}.");
         })
         .Add("block_luck", "/block_luck <attack|spell|both|off> (dev: force lucky block)", async args =>
@@ -1489,7 +1489,7 @@ static class GmCommands
                 await Send(player, InstanceProtocol.EnterWakeZone(id), $"0x01a9 area transition 0x{id:x} enters wake zone");
             }
             await player.Commands!.Reply($"区域切换点 0x{id:x} 位于 ({at.GridX}, {at.GridY})，{at.Rotation * 180 / MathF.PI:0.#} 度，" +
-                $"height {at.Height?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "terrain"}, model {at.Model ?? "none"}; you at ({px}, {py}).");
+                $"高度 {at.Height?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "地形"}，模型 {at.Model ?? "无"}；你在 ({px}, {py})。");
         })
         .Add("quest_flag", "/quest_flag [<QuestFlags Id> [off]] (dev: list, set or clear quest flags, e.g. /quest_flag a1q1-KilledHillock)", async args =>
         {
@@ -1592,7 +1592,7 @@ static class GmCommands
             }
             var (l, e) = LabyrinthTrials.LavaDamagePerSecond;
             await player.Commands!.Reply($"试炼火焰踏板每秒造成最大生命 {l * 100:0.#}% 与最大能量护盾 {e * 100:0.#}% 的伤害（火焰抗性结算前），" +
-                $"at the peak {LabyrinthTrials.LavaBurnSeconds:0.#} s, cold {LabyrinthTrials.LavaRestSeconds:0.#} s.");
+                $"峰值 {LabyrinthTrials.LavaBurnSeconds:0.#} 秒，冷却 {LabyrinthTrials.LavaRestSeconds:0.#} 秒。");
         })
         .Add("atlas", "/atlas [layout] (dev: show or choose the fallback layout generic maps open)", async args =>
         {
@@ -1623,7 +1623,7 @@ static class GmCommands
             if (args.Length == 0)
             {
                 await player.Commands!.Reply($"异界图鉴天赋点：{player.Character.AtlasPassivePoints}；" +
-                    $"preset allocations: {string.Join(", ", player.Character.AtlasPassives.Select((p, i) => $"{i}={p.Count}"))}.");
+                    $"预设分配：{string.Join("、", player.Character.AtlasPassives.Select((p, i) => $"{i}={p.Count}"))}。");
                 return;
             }
             if (!int.TryParse(args[0], out int points) || points is < 0 or > ushort.MaxValue)
@@ -1666,12 +1666,12 @@ static class GmCommands
         {
             if (args.Length < 1 || !int.TryParse(args[0], out int flag))
             {
-                await Send(player, InstanceChat.ChatLine($"League quest flags: {string.Join(", ", player.Character.LeagueQuestFlags.Order())}"), "0x0017 chat line: league quest flags");
+                await Send(player, InstanceChat.ChatLine($"联盟任务旗标：{string.Join("、", player.Character.LeagueQuestFlags.Order())}"), "0x0017 chat line: league quest flags");
                 return;
             }
             bool off = args.Length > 1 && args[1].Equals("off", StringComparison.OrdinalIgnoreCase);
             await SetLeagueQuestFlags(player, [flag], on: !off);
-            await Send(player, InstanceChat.ChatLine($"League quest flag {flag} {(off ? "cleared" : "set")}."), $"0x0017 chat line: league quest flag {flag}");
+            await Send(player, InstanceChat.ChatLine($"联盟任务旗标 {flag} 已{(off ? "清除" : "设置")}。"), $"0x0017 chat line: league quest flag {flag}");
         })
         .Add("hideout_keys", "/hideout_keys <a> <b> (dev: the Player component's two Hideouts.dat keys, HASH16 hex or a hideout area id)", async args =>
         {

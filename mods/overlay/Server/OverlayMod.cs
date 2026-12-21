@@ -28,7 +28,7 @@ public sealed class OverlayMod : IMod, IDisposable
         public string AllowedAccounts { get; set; } = "";
     }
 
-    const string ChatUsage = "/overlay (show area/position summary and LECE overlay bridge status)";
+    const string ChatUsage = "/overlay（显示区域/位置摘要与 LECE 覆盖层桥接状态）";
     const int MaxMinimapGridDim = 2048;
     const int MaxChunkJsonBytes = 48_000;
     const int MaxMinimapCacheEntries = 16;
@@ -97,8 +97,8 @@ public sealed class OverlayMod : IMod, IDisposable
             bool ready = _bridge.IsPluginReady(player);
             int areas = AreaFrames.LiveAreas().Length;
             await player.Commands!.Reply(
-                $"Overlay: area={player.Layout.Id} (0x{player.Layout.Hash:x4}, seed {player.Seed}) pos=({x}, {y}) grid={player.Layout.GridW}x{player.Layout.GridH} " +
-                $"instances={areas} bridge={(ready ? "connected (press Insert)" : "not connected (chat fallback)")}.");
+                $"覆盖层：区域={player.Layout.Id}（0x{player.Layout.Hash:x4}，种子 {player.Seed}）位置=({x}, {y}) 网格={player.Layout.GridW}x{player.Layout.GridH} " +
+                $"实例数={areas} 桥接={(ready ? "已连接（按 Insert）" : "未连接（使用聊天替代）")}。");
         }));
 
         mod.Log($"Loaded (sync={_settings.SyncIntervalMs}ms, packets={_settings.AllowPacketCounters}, gm={_settings.AllowGmActions}).");
@@ -384,13 +384,13 @@ public sealed class OverlayMod : IMod, IDisposable
         string raw = NativeBridgeProtocol.GetString(root, "commandLine").Trim();
         if (string.IsNullOrEmpty(raw))
         {
-            await SendCmdRespAsync(player, reqId, raw, false, 0, ["Empty command."]).ConfigureAwait(false);
+            await SendCmdRespAsync(player, reqId, raw, false, 0, ["命令为空。"]).ConfigureAwait(false);
             return;
         }
 
         if (!_settings.AllowGmActions || !IsAccountAllowed(player))
         {
-            await SendCmdRespAsync(player, reqId, raw, false, 0, ["Blocked by overlay settings.json (allowGmActions / allowedAccounts)."]).ConfigureAwait(false);
+            await SendCmdRespAsync(player, reqId, raw, false, 0, ["已被 overlay 的 settings.json 阻止（allowGmActions / allowedAccounts）。"]).ConfigureAwait(false);
             return;
         }
 
@@ -444,15 +444,15 @@ public sealed class OverlayMod : IMod, IDisposable
             {
                 ok = await RunCapturedAsync(player, line, AddCapturedLine).ConfigureAwait(false);
                 if (!ok && captured.Count == 0 && parts.Length > 0)
-                    AddCapturedLine($"Unknown command /{parts[0]}. Use Help tab or /commands.");
+                    AddCapturedLine($"未知命令 /{parts[0]}。请使用帮助标签页或 /commands。");
                 else if (captured.Count == 0 && ok)
-                    AddCapturedLine("(command executed with no text output)");
+                    AddCapturedLine("（命令已执行，无文本输出）");
             }
         }
         catch (Exception ex)
         {
             ok = false;
-            AddCapturedLine($"Error: {ex.Message}");
+            AddCapturedLine($"错误：{ex.Message}");
         }
 
         sw.Stop();

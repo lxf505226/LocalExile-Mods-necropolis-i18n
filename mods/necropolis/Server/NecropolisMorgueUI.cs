@@ -80,13 +80,13 @@ public sealed partial class NecropolisMorgueUI : IDisposable
         mod.Lifetime.Own(GameEvents.NpcOptionPicked.Add(id, OnNpcOptionPickedAsync));
         mod.Lifetime.Own(GameEvents.NpcOption.Add(id, OnNpcOptionAsync));
         mod.Lifetime.Own(GameEvents.Command(id, "necro_morgue",
-            "/necro_morgue [claim] — open the Morgue or claim crafted rewards",
+            "/necro_morgue [claim] — 打开停尸房或领取制作好的奖励",
             async (player, args) =>
             {
                 if (args is [var action] && action.Equals("claim", StringComparison.OrdinalIgnoreCase))
                 {
                     var (claimed, remaining) = await _service.ClaimAllRewardsAsync(player);
-                    await Program.PlayerOf(player).Tell($"Claimed {claimed} reward(s), {remaining} remaining.");
+                    await Program.PlayerOf(player).Tell($"已领取 {claimed} 件奖励，剩余 {remaining} 件。");
                     await PushMorgueStateAsync(player);
                 }
                 else await SendMorgueOverviewAsync(player);
@@ -284,7 +284,7 @@ public sealed partial class NecropolisMorgueUI : IDisposable
         if (isStash)
         {
             var coffins = _service.GetLockerCoffins(player);
-            await Program.PlayerOf(player).Tell($"[Open Coffin Stash] Locker has {coffins.Count} coffin(s). Connect LECE client UI to manage your Coffin Locker.");
+            await Program.PlayerOf(player).Tell($"[打开灵柩储藏库] 储藏库有 {coffins.Count} 个灵柩。请连接 LECE 客户端界面以管理灵柩储藏库。");
         }
         else
         {
@@ -332,7 +332,7 @@ public sealed partial class NecropolisMorgueUI : IDisposable
         var graves = _service.GetGraves(player);
         var tray = _service.GetRewardTray(player);
 
-        await mp.Tell($"[Necropolis Morgue] Locker: {locker.Count} coffin(s) | Buried: {graves.Count}/64 | Reward Tray: {tray.Count} item(s)");
+        await mp.Tell($"[魔影墓场] 储藏库：{locker.Count} 个灵柩 | 已埋葬：{graves.Count}/64 | 奖励托盘：{tray.Count} 件物品");
         if (graves.Count > 0)
         {
             var (summary, topBases) = _service.ComputePreview(player);
@@ -412,7 +412,7 @@ public sealed partial class NecropolisMorgueUI : IDisposable
             await mp.Tell($"  标签权重：{tagsStr}");
 
         await mp.Tell(
-            $"  TierRating: +{s.GlobalTierRating:0.#} | ExplicitDelta: {s.ExplicitModDelta:+#;-#;0} | Q: +{s.QualityBonus}% | " +
-            $"Frac: {s.FractureChancePct:0.#}% | Split: {s.SplitChancePct:0.#}% | Mirror: {s.MirrorChancePct:0.#}% | Copy: {s.AdditionalCopyChancePct:0.#}%");
+            $"  词缀等阶：+{s.GlobalTierRating:0.#} | 词缀数量：{s.ExplicitModDelta:+#;-#;0} | 品质：+{s.QualityBonus}% | " +
+            $"裂解：{s.FractureChancePct:0.#}% | 分裂：{s.SplitChancePct:0.#}% | 镜像：{s.MirrorChancePct:0.#}% | 复制：{s.AdditionalCopyChancePct:0.#}%");
     }
 }

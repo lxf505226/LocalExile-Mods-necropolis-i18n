@@ -3,7 +3,7 @@
   "name": "仓库体验优化",
   "description": "添加可选的仓库操作栏、亲和力自动存入、背包整理、批量出售与升级、正则制作、堆叠使用，以及 Path of Building 天赋方案导入。",
   "author": "mrnamwen",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "compatibleClientVersions": [
     "0.7.3-beta",
     "0.8.0-beta",

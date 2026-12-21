@@ -116,7 +116,7 @@ public sealed class SkipCampaignMod : IMod, IDisposable
 
         if (player.Character.Id is { } id && handler.TakeDenial(id) is { } denial)
         {
-            await Client.For(player).SendChat($"[Skip Campaign] Not applied: {denial}").ConfigureAwait(false);
+            await Client.For(player).SendChat($"[跳过剧情] 未应用：{denial}").ConfigureAwait(false);
             await _bridge.EnsureConfigSyncedAsync(player).ConfigureAwait(false);
             return;
         }
@@ -129,7 +129,7 @@ public sealed class SkipCampaignMod : IMod, IDisposable
             if (result.TravelFailure is { } retry)
             {
                 _bridge.QueueNotice(player.Character.Id, player.Character.Name, notice, deferChatSummary: true);
-                await Client.For(player).SendChat($"[Skip Campaign] {retry}").ConfigureAwait(false);
+                await Client.For(player).SendChat($"[跳过剧情] {retry}").ConfigureAwait(false);
                 await _bridge.EnsureConfigSyncedAsync(player).ConfigureAwait(false);
                 return;
             }
@@ -148,7 +148,7 @@ public sealed class SkipCampaignMod : IMod, IDisposable
         else
         {
             if (result.DenialReason is { } reason)
-                await Client.For(player).SendChat($"[Skip Campaign] {reason}").ConfigureAwait(false);
+                await Client.For(player).SendChat($"[跳过剧情] {reason}").ConfigureAwait(false);
             if (_bridge.TakeDeferredChatSummary(player) is { } deferredNotice)
             {
                 await Client.For(player).SendChat(FormatChatSummary(deferredNotice)).ConfigureAwait(false);
@@ -183,16 +183,16 @@ public sealed class SkipCampaignMod : IMod, IDisposable
             if (result.TravelRetried)
             {
                 string destName = ResolveAreaDisplayName(result.TravelTargetAreaId ?? handler.Settings.StartingAreaId);
-                await Client.For(player).SendChat($"[Skip Campaign] Retrying travel to {destName}...").ConfigureAwait(false);
+                await Client.For(player).SendChat($"[跳过剧情] 正在重试传送到 {destName}…").ConfigureAwait(false);
                 return;
             }
 
             if (!result.Applied)
             {
                 string reason = result.TravelFailure ?? result.DenialReason ?? (result.AlreadyFinalized
-                    ? "Campaign skip has already been applied to this character."
-                    : "Campaign skip was not applied.");
-                await Client.For(player).SendChat($"[Skip Campaign] {reason}").ConfigureAwait(false);
+                    ? "此角色已应用过跳过剧情。"
+                    : "跳过剧情未应用。");
+                await Client.For(player).SendChat($"[跳过剧情] {reason}").ConfigureAwait(false);
                 return;
             }
 
@@ -221,7 +221,7 @@ public sealed class SkipCampaignMod : IMod, IDisposable
 
             if (result.TravelFailure is { } travelFailure)
             {
-                await Client.For(player).SendChat($"[Skip Campaign] {travelFailure}").ConfigureAwait(false);
+                await Client.For(player).SendChat($"[跳过剧情] {travelFailure}").ConfigureAwait(false);
             }
 
             return;
@@ -230,15 +230,15 @@ public sealed class SkipCampaignMod : IMod, IDisposable
         SkipCampaignSettings cfg = handler.Settings;
         var status = _bridge.StatusOf(player);
         string clientState = status is { HasSkipCampaignPlugin: true }
-            ? "LECE plugin connected"
+            ? "LECE 插件已连接"
             : status is { HasNativeHost: true }
-                ? "LECE host connected (skip-campaign client plugin not loaded)"
-                : "vanilla client (use /skipcampaign apply)";
+                ? "LECE 宿主已连接（未加载 skip-campaign 客户端插件）"
+                : "原版客户端（请使用 /skipcampaign apply）";
         var world = new LocalExilePlayerWorldAdapter(player, Program.WorldOf(player));
         string? pendingTravel = SkipCampaignHandler.GetPendingTravelArea(world);
         string charState = SkipCampaignHandler.IsPersistedFinalized(world)
-            ? (pendingTravel is not null ? $"applied (travel pending to {ResolveAreaDisplayName(pendingTravel)})" : "applied")
-            : world.GetCharacterData(SkipCampaignProtocol.PendingCharacterDataKey) is not null ? "pending" : "not applied";
+            ? (pendingTravel is not null ? $"已应用（等待传送到 {ResolveAreaDisplayName(pendingTravel)}）" : "applied")
+            : world.GetCharacterData(SkipCampaignProtocol.PendingCharacterDataKey) is not null ? "pending" : "未应用";
 
         await Client.For(player).SendChat(string.Create(
             CultureInfo.InvariantCulture,
@@ -282,7 +282,7 @@ public sealed class SkipCampaignMod : IMod, IDisposable
         }
         catch (Exception ex)
         {
-            mod.Log($"Skip Campaign disabled because settings could not be loaded ({ex.Message}).");
+            mod.Log($"跳过剧情已禁用，因为设置无法载入（{ex.Message}）。");
             return SkipCampaignSettings.Default with { Enabled = false };
         }
     }
@@ -296,7 +296,7 @@ public sealed class SkipCampaignMod : IMod, IDisposable
         var town = WorldAreaTowns.Load(ClientTables.TableOrNull("WorldAreas"))
             .FirstOrDefault(t => string.Equals(t.Id, trimmed, StringComparison.OrdinalIgnoreCase));
         if (town.Id is { } id) return id;
-        mod.Log($"startingAreaId '{trimmed}' is not a known town; using {SkipCampaignProtocol.DefaultStartingAreaId}.");
+        mod.Log($"startingAreaId '{trimmed}' 不是已知城镇；将使用 {SkipCampaignProtocol.DefaultStartingAreaId}。");
         return SkipCampaignProtocol.DefaultStartingAreaId;
     }
 
@@ -410,31 +410,31 @@ public sealed class SkipCampaignMod : IMod, IDisposable
         {
             if (player.Closed)
             {
-                refusalReason = "connection is closed";
+                refusalReason = "连接已关闭";
                 return false;
             }
 
             if (Game.HardcoreProgressBlocked(player))
             {
-                refusalReason = "character has a recorded Hardcore death";
+                refusalReason = "角色有专家模式死亡记录";
                 return false;
             }
 
             if (player.PlayerLife == 0)
             {
-                refusalReason = "character must be alive";
+                refusalReason = "角色必须存活";
                 return false;
             }
 
             if (player.LeavingArea || player.PendingTransfer is not null)
             {
-                refusalReason = "area change is already in progress";
+                refusalReason = "区域切换正在进行中";
                 return false;
             }
 
             if (!Saves.IsOpen || string.IsNullOrWhiteSpace(CharacterName))
             {
-                refusalReason = "character save database is unavailable";
+                refusalReason = "角色存档数据库不可用";
                 return false;
             }
 
@@ -448,7 +448,7 @@ public sealed class SkipCampaignMod : IMod, IDisposable
 
             if (AreaTransitionCatalog.HashOf(areaId) is not { } hash)
             {
-                refusalReason = $"unknown destination area '{areaId}'";
+                refusalReason = $"未知目的地区域 '{areaId}'";
                 return false;
             }
 

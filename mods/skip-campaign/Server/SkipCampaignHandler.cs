@@ -170,16 +170,16 @@ public sealed class SkipCampaignHandler
         }
 
         if (!ValidIdentity(input.CharacterId, input.CharacterName, input.Account, input.League))
-            return Deny(input, "Character identity is unavailable.");
+            return Deny(input, "角色身份不可用。");
 
         if (!Settings.Enabled)
         {
-            return Deny(input, "Skip Campaign is disabled.");
+            return Deny(input, "跳过剧情已禁用。");
         }
 
         if (Settings.RequireLeagueCompletion && !HasCompletedCampaignInLeague(input.Account, input.CharacterId, input.CharacterName, input.League))
         {
-            return Deny(input, $"Requires a living campaign-completed character (level {Settings.CompletionMinLevel}+, in Karui Shores, or in endgame maps) in league '{input.League}'.");
+            return Deny(input, $"需要在联盟 '{input.League}' 中有一个存活且已通关剧情的角色（等级 {Settings.CompletionMinLevel}+，位于卡鲁海岸或终局地图）。");
         }
 
         string startingArea = ResolveStartingArea(Settings);
@@ -203,7 +203,7 @@ public sealed class SkipCampaignHandler
             CreatedUtc: DateTimeOffset.UtcNow);
 
         if (_persistPending?.Invoke(grant) != true)
-            return Deny(input, "Could not save campaign skip approval.");
+            return Deny(input, "无法保存跳过剧情批准。");
 
         _log?.Invoke($"[skip-campaign] Approved for '{input.CharacterName}' ({input.Account}/{input.League}) -> {startingArea} Lv.{startingLevel} (SuppressStartKit=true).");
         return new SkipCampaignCharacterCreatedEffect(
@@ -289,7 +289,7 @@ public sealed class SkipCampaignHandler
                 return new SkipCampaignFirstEnterResult(
                     Applied: false,
                     AlreadyFinalized: true,
-                    DenialReason: "Campaign skip has already been applied to this character.");
+                    DenialReason: "此角色已应用过跳过剧情。");
             }
 
             return await RetryPendingTravelAsync(world, pendingTravelArea, cancellationToken).ConfigureAwait(false);
@@ -300,18 +300,18 @@ public sealed class SkipCampaignHandler
             return new SkipCampaignFirstEnterResult(
                 Applied: false,
                 AlreadyFinalized: false,
-                DenialReason: "Skip Campaign is disabled in settings.");
+                DenialReason: "设置中已禁用跳过剧情。");
         }
 
         if (Settings.RequireLeagueCompletion &&
             !HasCompletedCampaignInLeague(world.Account, world.CharacterId, world.CharacterName, world.League))
         {
-            string reason = $"Requires a living campaign-completed character (level {Settings.CompletionMinLevel}+, in Karui Shores, or in endgame maps) in league '{world.League}'.";
+            string reason = $"需要在联盟 '{world.League}' 中有一个存活且已通关剧情的角色（等级 {Settings.CompletionMinLevel}+，位于卡鲁海岸或终局地图）。";
             return new SkipCampaignFirstEnterResult(Applied: false, AlreadyFinalized: false, DenialReason: reason);
         }
 
         if (!ValidIdentity(world.CharacterId, world.CharacterName, world.Account, world.League))
-            return new(false, false, DenialReason: "Character identity is unavailable.");
+            return new(false, false, DenialReason: "角色身份不可用。");
 
         string? raw = world.GetCharacterData(SkipCampaignProtocol.PendingCharacterDataKey);
         SkipCampaignPendingGrant? existingPending = null;
@@ -354,7 +354,7 @@ public sealed class SkipCampaignHandler
             return new SkipCampaignFirstEnterResult(
                 Applied: false,
                 AlreadyFinalized: true,
-                DenialReason: "Campaign skip travel is already in progress for this character.");
+                DenialReason: "此角色的跳过剧情传送正在进行中。");
         }
 
         try
@@ -365,16 +365,16 @@ public sealed class SkipCampaignHandler
                 return new SkipCampaignFirstEnterResult(
                     Applied: false,
                     AlreadyFinalized: true,
-                    DenialReason: "Campaign skip has already been applied to this character.");
+                    DenialReason: "此角色已应用过跳过剧情。");
             }
 
             if (!world.CanTravelTo(targetAreaId, out string? refusal))
             {
-                string detail = string.IsNullOrWhiteSpace(refusal) ? "cannot travel right now" : refusal;
+                string detail = string.IsNullOrWhiteSpace(refusal) ? "当前无法传送" : refusal;
                 return new SkipCampaignFirstEnterResult(
                     Applied: false,
                     AlreadyFinalized: true,
-                    TravelFailure: $"Cannot travel to '{FormatAreaName(targetAreaId)}' yet: {detail}. Run /skipcampaign apply again once ready.",
+                    TravelFailure: $"目前无法传送到 '{FormatAreaName(targetAreaId)}'：{detail}。准备好后请再次运行 /skipcampaign apply。",
                     TravelTargetAreaId: targetAreaId);
             }
 
@@ -385,7 +385,7 @@ public sealed class SkipCampaignHandler
                 return new SkipCampaignFirstEnterResult(
                     Applied: false,
                     AlreadyFinalized: true,
-                    TravelFailure: $"Could not travel to '{FormatAreaName(targetAreaId)}'. Run /skipcampaign apply again once ready.",
+                    TravelFailure: $"无法传送到 '{FormatAreaName(targetAreaId)}'。准备好后请再次运行 /skipcampaign apply。",
                     TravelTargetAreaId: targetAreaId);
             }
 
@@ -455,7 +455,7 @@ public sealed class SkipCampaignHandler
         && !string.IsNullOrWhiteSpace(league);
 
     private static SkipCampaignFirstEnterResult InvalidSnapshot() =>
-        new(false, false, DenialReason: "Pending skip data is invalid or belongs to another character or league.");
+        new(false, false, DenialReason: "待处理的跳过数据无效，或属于其他角色/联盟。");
 
     private bool TryDecodePendingRecord(string raw, ISkipCampaignPlayerWorld world, out SkipCampaignPendingGrant grant)
     {
@@ -523,7 +523,7 @@ public sealed class SkipCampaignHandler
             return new SkipCampaignFirstEnterResult(
                 Applied: false,
                 AlreadyFinalized: IsPersistedFinalized(world),
-                DenialReason: "Campaign skip is already in progress for this character.");
+                DenialReason: "此角色的跳过剧情正在进行中。");
         }
 
         try
@@ -544,17 +544,17 @@ public sealed class SkipCampaignHandler
                 return new SkipCampaignFirstEnterResult(
                     Applied: false,
                     AlreadyFinalized: false,
-                    DenialReason: $"Campaign skip paused ({eligibilityError ?? "character unavailable"}).");
+                    DenialReason: $"跳过剧情已暂停（{eligibilityError ?? "角色不可用"}）。");
             }
 
             if (needsTravel && !world.CanTravelTo(pending.StartingAreaId, out string? refusal))
-                return new(false, false, DenialReason: $"Cannot apply campaign skip right now: {refusal ?? "travel refused"}.");
+                return new(false, false, DenialReason: $"当前无法应用跳过剧情：{refusal ?? "传送被拒绝"}。");
 
             if (expectedPending is null)
             {
                 expectedPending = EncodePendingRecord(pending);
                 if (!world.TrySavePending(expectedPending))
-                    return new(false, false, DenialReason: "Could not save campaign skip approval.");
+                    return new(false, false, DenialReason: "无法保存跳过剧情批准。");
             }
             else if (world.GetCharacterData(SkipCampaignProtocol.PendingCharacterDataKey) != expectedPending)
                 return InvalidSnapshot();
@@ -568,7 +568,7 @@ public sealed class SkipCampaignHandler
                     return new SkipCampaignFirstEnterResult(
                         Applied: false,
                         AlreadyFinalized: false,
-                        DenialReason: $"Could not set character level to {pending.StartingLevel}; pending skip retained for retry.");
+                        DenialReason: $"无法将角色等级设为 {pending.StartingLevel}；待处理的跳过已保留以便重试。");
                 }
             }
 

@@ -33,7 +33,7 @@ public sealed partial class LootToolsClientMod
     static T Live<T>(IUiControl parent, string id) where T : class, IUiControl
     {
         var control = parent.Require<T>(id);
-        if (control.NativeHandle == 0) throw new InvalidOperationException($"缺少原生控件 '{id}'。");
+        if (control.NativeHandle == 0) throw new InvalidOperationException(L($"Missing native control '{id}'.", $"缺少原生控件 '{id}'。"));
         return control;
     }
 
@@ -55,11 +55,11 @@ public sealed partial class LootToolsClientMod
             // The window is owned by the live HUD. Never mount a fallback or retry a partial native tree.
             window = ctx.Game.Ui.CreateWindowInto(hud, PanelUiPath);
             if (!window.IsOpen || window.NativeHandle == 0)
-                throw new InvalidOperationException("原生窗口未能打开。");
+                throw new InvalidOperationException(L("The native window did not open.", "原生窗口未能打开。"));
             window.SetSize(960, 880);
             window.UpdateLayout();
             if (window.Rect is not { Width: > 0, Height: > 0 })
-                throw new InvalidOperationException("原生窗口没有边界。");
+                throw new InvalidOperationException(L("The native window has no bounds.", "原生窗口没有边界。"));
 
             CentrePanel(ctx.Game, window);
             foreach (string id in new[] { "status_label", "limits_label", "area_status_label", "filter_name_label",
@@ -107,10 +107,10 @@ public sealed partial class LootToolsClientMod
         catch (Exception ex)
         {
             _panelFailed = true;
-            ctx.Logger.Warn($"战利品工具面板在重新载入前不可用：{ex.Message}");
+            ctx.Logger.Warn($"Loot Tools panel unavailable until reload: {ex.Message}");
             DetachPanel();
             if (window is { IsOpen: true }) window.Close();
-            Show("战利品工具", "面板不可用。请使用 /loottools help。", ToastSeverity.Warning);
+            Show(L("Loot Tools", "战利品工具"), L("Panel unavailable. Use /loottools help.", "面板不可用。请使用 /loottools help。"), ToastSeverity.Warning);
         }
     }
 
@@ -148,7 +148,7 @@ public sealed partial class LootToolsClientMod
         {
             _applying = false;
             DraftChanged();
-            Status("服务器未确认更改，请重试。");
+            Status(L("Server did not confirm changes. Try again.", "服务器未确认更改，请重试。"));
         }
     }
 
@@ -169,10 +169,10 @@ public sealed partial class LootToolsClientMod
             auto.IsEnabled = s is not null;
             filter.IsEnabled = s is { RequireFilter: false };
             panel.Require<ILabel>("auto_merge_hint").Text = s is null ? "" : $"Every {s.AutoMergeIntervalSeconds:0.##} s";
-            panel.Require<ILabel>("scope_merge_filter_hint").Text = s?.RequireFilter == true ? "需要服务器" : "手动与自动";
-            panel.Require<ILabel>("limits_label").Text = s is null ? "正在等待设置" : $"每次操作最多 {s.MaxBatchSize} 件物品";
+            panel.Require<ILabel>("scope_merge_filter_hint").Text = s?.RequireFilter == true ? L("Server required", "需要服务器") : L("Manual and auto", "手动与自动");
+            panel.Require<ILabel>("limits_label").Text = s is null ? L("Waiting for settings", "正在等待设置") : L($"Up to {s.MaxBatchSize} items per action", $"每次操作最多 {s.MaxBatchSize} 件物品");
             SetApplyEnabled(false);
-            Status(s is null ? "正在等待服务器" : _applying ? "设置已应用。" : "Ready");
+            Status(s is null ? L("Waiting for server", "正在等待服务器") : _applying ? L("Settings applied.", "设置已应用。") : "Ready");
             _applying = false;
         }
         finally { _syncing = false; }
@@ -205,7 +205,7 @@ public sealed partial class LootToolsClientMod
         var draft = Draft();
         bool changed = draft is not null && draft != _state.Preferences;
         SetApplyEnabled(changed);
-        Status(draft is null ? "请在各范围中输入半径。" : changed ? "点击应用以保存更改。" : "Ready");
+        Status(draft is null ? L("Enter a radius within each range.", "请在各范围中输入半径。") : changed ? L("Apply to save changes.", "点击应用以保存更改。") : "Ready");
     }
 
     void SetApplyEnabled(bool enabled)
@@ -220,7 +220,7 @@ public sealed partial class LootToolsClientMod
         _applying = true;
         _applyDeadline = Environment.TickCount64 + 5000;
         SetApplyEnabled(false);
-        Status("正在保存设置…");
+        Status(L("Saving settings…", "正在保存设置…"));
         _context!.Net.Send(draft);
     }
 
@@ -230,18 +230,18 @@ public sealed partial class LootToolsClientMod
         CentrePanel(game, panel);
         var area = game.Lifecycle.CurrentArea;
         string areaName = area?.AreaName is { Length: > 0 } name ? name :
-            _state?.AreaName ?? _enteredArea ?? game.Lifecycle.CurrentAreaId ?? (game.Lifecycle.IsConnected ? "正在进入区域" : "Unavailable");
+            _state?.AreaName ?? _enteredArea ?? game.Lifecycle.CurrentAreaId ?? (game.Lifecycle.IsConnected ? L("Entering area", "正在进入区域") : "Unavailable");
         string filter = _filterProblem ?? (_reloadRequested ? "Reloading" : FormatFilter(game.ItemFilter.GetState()));
         string? visible = BlockReason(game, needsFilter: true);
         if (visible is null && _state is { } state)
         {
             int radius = state.Preferences.MagnetRadius;
             visible = VisibleIds(game, radius) is { } ids
-                ? $"{radius} 格内可见 {ids.Length} 件" : "正在等待你的角色";
+                ? L($"{ids.Length} visible within {radius} cells", $"{radius} 格内可见 {ids.Length} 件") : L("Waiting for your character", "正在等待你的角色");
         }
         panel.Require<ILabel>("filter_name_label").Text = "Filter · " + Fit(filter, 27);
         panel.Require<ILabel>("area_status_label").Text = "Area · " + Fit(areaName, 29);
-        panel.Require<ILabel>("visible_items_label").Text = Fit(visible ?? "正在等待战利品", 37);
+        panel.Require<ILabel>("visible_items_label").Text = Fit(visible ?? L("Waiting for loot", "正在等待战利品"), 37);
     }
 
     static string Fit(string text, int limit) => text.Length > limit ? text[..(limit - 1)] + "…" : text;
@@ -256,7 +256,7 @@ public sealed partial class LootToolsClientMod
         string? reason = null;
         if (_context is { } ctx)
         {
-            if (tool.Binding == TogglePanelKeybindId && _panelFailed) reason = "请使用 /loottools help。";
+            if (tool.Binding == TogglePanelKeybindId && _panelFailed) reason = L("Use /loottools help.", "请使用 /loottools help。");
             else if (tool.Binding == FilterReloadKeybindId) reason = _reloadRequested ? "Reloading…" : null;
             else if (tool.Binding != TogglePanelKeybindId)
                 reason = BlockReason(ctx.Game, tool.Binding != LootMergeKeybindId || _state?.Preferences.ScopeMergeToFilter == true);

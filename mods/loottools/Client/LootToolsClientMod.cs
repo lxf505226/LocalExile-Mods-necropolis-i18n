@@ -269,7 +269,7 @@ public sealed partial class LootToolsClientMod : IClientMod
 
     static string FormatFilter(ItemFilterState filter) =>
         !filter.IsLoaded ? L("No active filter", "无生效过滤器") : !string.IsNullOrWhiteSpace(filter.FilterName) ? filter.FilterName :
-        !string.IsNullOrWhiteSpace(filter.FilterPath) ? Path.GetFileName(filter.FilterPath) : "Default";
+        !string.IsNullOrWhiteSpace(filter.FilterPath) ? Path.GetFileName(filter.FilterPath) : L("Default", "默认");
 
     static uint[]? VisibleIds(IGameServices game, int radius, bool magnet = false)
     {

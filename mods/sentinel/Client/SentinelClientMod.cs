@@ -119,8 +119,8 @@ public sealed class SentinelClientMod : IClientMod
         SetLabel("title_label", open.Title);
         SetLabel("description_label", open.Description);
         SetLabel("prompt_label", open.Prompt);
-        if (_window.Find<IButton>("confirm_button") is { } confirm) confirm.Text = "Assemble";
-        if (_window.Find<IButton>("cancel_button") is { } cancel) cancel.Text = "Cancel";
+        if (_window.Find<IButton>("confirm_button") is { } confirm) confirm.Text = "合成";
+        if (_window.Find<IButton>("cancel_button") is { } cancel) cancel.Text = "取消";
         Refresh();
         Dock(_window);
     }
@@ -248,7 +248,7 @@ public sealed class SentinelClientMod : IClientMod
         else if (c.Index == _second) _second = 0;
         else if (!Fits(c))
         {
-            SetStatus(_first == 0 ? "Nothing else of this kind can go in with it." : "Choose an item of the same kind as the first.", warn: true);
+            SetStatus(_first == 0 ? "此物品已无法与其他同类物品一起放入。" : "请选择一件与第一件同类的物品。", warn: true);
             return false;
         }
         else if (_first == 0) _first = c.Index;
@@ -273,17 +273,17 @@ public sealed class SentinelClientMod : IClientMod
         if (_context is null || _active is null || _busy) return false;
         if (_first == 0 || _second == 0)
         {
-            SetStatus("Choose two items of the same kind first.", warn: true);
+            SetStatus("请先选择两件同类物品。", warn: true);
             return false;
         }
         _busy = true;
         SetReady();
-        SetStatus("Assembling...");
+        SetStatus("正在合成…");
         try { _context.Net.Send(new SentinelAssemblyRequest(_active.SessionToken, _first, _second)); }
         catch (Exception ex)
         {
             _busy = false;
-            SetStatus("Could not send the request; try again.", warn: true);
+            SetStatus("无法发送请求，请重试。", warn: true);
             SetReady();
             Log($"could not send the assembly request: {ex.Message}", warn: true);
             return false;
@@ -390,7 +390,7 @@ public sealed class SentinelClientMod : IClientMod
             SetColour(name, colour);
             SetLabel($"cand_base_{i}", named ? c.BaseType : "");
             SetLabel($"cand_detail_{i}", c.Detail);
-            SetLabel($"cand_state_{i}", c.Index == _first ? "FIRST" : c.Index == _second ? "SECOND" : locked ? "OTHER KIND" : "");
+            SetLabel($"cand_state_{i}", c.Index == _first ? "第一件" : c.Index == _second ? "第二件" : locked ? "其他类型" : "");
         }
 
         int pages = Pages();
@@ -398,11 +398,11 @@ public sealed class SentinelClientMod : IClientMod
         SetVisible("page_prev", _page > 0);
         SetVisible("page_next", _page < pages - 1);
 
-        ShowCard("first", ByIndex(_first), "Click an item below");
-        ShowCard("second", ByIndex(_second), _first == 0 ? "Then a second of its kind" : "Click a second item of its kind");
+        ShowCard("first", ByIndex(_first), "请点击下方的一件物品");
+        ShowCard("second", ByIndex(_second), _first == 0 ? "再选择一件同类物品" : "请选择第二件同类物品");
 
-        if (_first != 0 && _second != 0) SetStatus("Assemble the two items: they are consumed, and the result goes to your inventory.");
-        else SetStatus(_first == 0 ? "Choose the first item." : "Choose the second item.");
+        if (_first != 0 && _second != 0) SetStatus("合成这两件物品：它们会被消耗，结果将放入你的背包。");
+        else SetStatus(_first == 0 ? "请选择第一件物品。" : "请选择第二件物品。");
         SetReady();
     }
 
@@ -426,7 +426,7 @@ public sealed class SentinelClientMod : IClientMod
         {
             string text = i < mods.Count ? mods[i] : "";
             if (i == ModLines - 1 && mods.Count > ModLines)
-                text = string.Create(CultureInfo.InvariantCulture, $"... and {mods.Count - ModLines + 1} more");
+                text = string.Create(CultureInfo.InvariantCulture, $"…… 还有 {mods.Count - ModLines + 1} 条");
             SetLabel($"{slot}_mod_{i}", text);
             SetVisible($"{slot}_mod_{i}", text.Length > 0);
         }

@@ -4,7 +4,7 @@
     "enableEmpowerment": {
       "type": "bool",
       "default": true,
-      "label": "Orb of Empowerment",
+      "label": "强化石",
       "description": "Drops and works: empowers a random explicit modifier of a magic, rare or unique item, as Exciting Items does."
     },
     "empowermentDropChance": {
@@ -115,7 +115,7 @@
     "enableAwakening": {
       "type": "bool",
       "default": true,
-      "label": "Orb of Awakening",
+      "label": "觉醒石",
       "description": "Drops and works: adds a unique item's modifier as an extra implicit, from Exciting Items' pool."
     },
     "awakeningDropChance": {
@@ -253,7 +253,7 @@
     "enableImplicitSiphoning": {
       "type": "bool",
       "default": true,
-      "label": "Orb of Implicit Siphoning",
+      "label": "固定词缀汲取石",
       "description": "Drops and works: moves an extra implicit from one item to another through a Charged Orb of Implicit Siphoning."
     },
     "implicitSiphoningDropChance": {
@@ -303,7 +303,7 @@
     "enableNecropolis": {
       "type": "bool",
       "default": true,
-      "label": "Necropolis Orb",
+      "label": "魔影墓场宝珠",
       "description": "Drops and works: adds a random haunted modifier of the Necropolis league to a magic or rare helmet, body armour, gloves or boots with a free prefix or suffix, like an Exalted Orb."
     },
     "necropolisDropChance": {
@@ -356,7 +356,7 @@
     "enableRune": {
       "type": "bool",
       "default": true,
-      "label": "Rune Orb",
+      "label": "符文石",
       "description": "Drops and works: enchants a magic, rare or unique weapon with a random runesmithing enchantment of the Settlers league, replacing the one it had from this orb."
     },
     "runeDropChance": {
@@ -466,7 +466,7 @@
     "enableLabyrinth": {
       "type": "bool",
       "default": true,
-      "label": "Labyrinth Orb",
+      "label": "迷宫石",
       "description": "Drops and works: enchants a helmet, gloves, boots or belt with a random Labyrinth enchantment (Izaro's Divine Font), replacing the one it had from this orb."
     },
     "labyrinthDropChance": {
@@ -509,7 +509,7 @@
     "enableScourge": {
       "type": "bool",
       "default": true,
-      "label": "Scourge Orb",
+      "label": "灾祸石",
       "description": "Drops and works: adds a random beneficial modifier of the Scourge league to a magic, rare or unique item, in its own Scourge layer (orange lines). Nothing else on the item changes and it is not corrupted."
     },
     "scourgeDropChance": {
@@ -691,7 +691,7 @@
     "enableUniqueSiphoning": {
       "type": "bool",
       "default": true,
-      "label": "Orb of Unique Siphoning",
+      "label": "传奇词缀汲取石",
       "description": "Drops and works: takes one explicit modifier of a unique item (it leaves the unique) into a Charged Orb of Unique Siphoning, which adds it to a magic or rare item as an explicit. The modifier keeps its values. It is neither a prefix nor a suffix, so the item's affixes stay free."
     },
     "uniqueSiphoningDropChance": {
@@ -1261,7 +1261,7 @@
     "enableSiphon": {
       "type": "bool",
       "default": true,
-      "label": "Forbidden Orb of Siphoning",
+      "label": "禁忌汲取石",
       "description": "Drops and works: takes one explicit modifier (prefix or suffix) of a magic or rare item into a Charged Forbidden Orb of Siphoning, which replaces a chosen explicit modifier of another magic or rare item. Siphon Orb by mrnamwen as this mod's own orb, beside siphon-orb. Turned off, the orbs stay and nothing is spent."
     },
     "siphonDrops": {

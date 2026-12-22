@@ -289,7 +289,7 @@ public sealed class SkipCampaignHandler
                 return new SkipCampaignFirstEnterResult(
                     Applied: false,
                     AlreadyFinalized: true,
-                    DenialReason: "此角色已应用过跳过剧情。");
+                    DenialReason: SkipCampaignLang.T("Campaign skip has already been applied to this character.", "此角色已应用过跳过剧情。"));
             }
 
             return await RetryPendingTravelAsync(world, pendingTravelArea, cancellationToken).ConfigureAwait(false);
@@ -365,7 +365,7 @@ public sealed class SkipCampaignHandler
                 return new SkipCampaignFirstEnterResult(
                     Applied: false,
                     AlreadyFinalized: true,
-                    DenialReason: "此角色已应用过跳过剧情。");
+                    DenialReason: SkipCampaignLang.T("Campaign skip has already been applied to this character.", "此角色已应用过跳过剧情。"));
             }
 
             if (!world.CanTravelTo(targetAreaId, out string? refusal))

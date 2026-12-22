@@ -113,7 +113,7 @@ static partial class SurvivorsRewards
             if (absent > 0)
             {
                 missingRows++;
-                if (missing.Count < 12) missing.Add($"{definition.Name}（{absent}）");
+                if (missing.Count < 12) missing.Add(SurvivorsLang.T($"{definition.Name} ({absent})", $"{definition.Name}（{absent}）"));
             }
             var global = ItemModStats.Global([item], catalog.Mods, Stats);
             var local = ItemModStats.Local(item, catalog.Mods);
@@ -126,9 +126,9 @@ static partial class SurvivorsRewards
             $"{missingRows} with a missing Mods.dat row.",
             $"--- 传奇 ---\n{uniques.Count} 条定义：{creatable} 条可创建，{unsupported} " +
             $"条基底类型不受支持，{equipment} 条可放入装备栏，{withStats} 条带可识别属性，" +
-            $"{missingRows} with a missing Mods.dat row."));
+                $"{missingRows} 条缺少 Mods.dat 行。"));
         if (missing.Count > 0) await player.Commands!.Reply($"Missing Mods.dat rows: {string.Join(", ", missing)}");
-        if (empty.Count > 0) await player.Commands!.Reply($"未找到属性：{string.Join("、", empty)}");
+        if (empty.Count > 0) await player.Commands!.Reply(SurvivorsLang.T($"No properties found: {string.Join(", ", empty)}", $"未找到属性：{string.Join("、", empty)}"));
         Console.WriteLine($"[gateway] {player.Connection.Remote} survivors uniques: {uniques.Count} definitions, {creatable} create, " +
             $"{equipment} equipment, {withStats} with stats, {missingRows} missing rows, {unsupported} unsupported");
     }

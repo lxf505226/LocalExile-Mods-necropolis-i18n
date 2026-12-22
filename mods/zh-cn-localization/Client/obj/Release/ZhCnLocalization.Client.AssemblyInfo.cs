@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("zh-cn-localization.Client")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bcc5874a31471533686eb8882c74c7ac9f23e288")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+179961654b37650c3db0eb00a0f064ba23cdaffa")]
 [assembly: System.Reflection.AssemblyProductAttribute("zh-cn-localization.Client")]
 [assembly: System.Reflection.AssemblyTitleAttribute("zh-cn-localization.Client")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

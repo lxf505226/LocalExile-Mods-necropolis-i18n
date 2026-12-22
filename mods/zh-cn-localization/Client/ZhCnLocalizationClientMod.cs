@@ -23,6 +23,7 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
         ["currencyitems.datc64"] = "Data/CurrencyItems.datc64",
         ["worldareas.datc64"] = "Data/WorldAreas.datc64",
         ["acts.datc64"] = "Data/Acts.datc64",
+        ["atlasvoidstoneslots.datc64"] = "Data/AtlasVoidstoneSlots.datc64",
         ["craftingbenchoptions.datc64"] = "Data/CraftingBenchOptions.datc64",
         ["heistobjectives.datc64"] = "Data/HeistObjectives.datc64",
         ["heistobjectivevaluedescriptions.datc64"] = "Data/HeistObjectiveValueDescriptions.datc64",

@@ -13,15 +13,16 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
 {
     private const string ResourcePrefix = "zhcn.tables.";
     private const string OverlayPrefix = "data/simplified chinese/";
+    private const string AtlasCardIdsResource = "zhcn.root.atlascardids";
     // 原版客户端对部分表直接读取 Data 根路径，不读语言目录；这些表还需要在根路径同步注册覆盖层。
     // 词名称表 Words 不在此列：根路径必须保留原生英文列，中文只放在语言目录。
+    // WorldAreas/Quest/MapSeries 也不在此列：根路径保留原版英文，异界图鉴地图名才能显示“中文（原始英文）”。
     private static readonly Dictionary<string, string> RootPathTables = new(StringComparer.OrdinalIgnoreCase)
     {
         ["tags.datc64"] = "Data/Tags.datc64",
         ["gemtags.datc64"] = "Data/GemTags.datc64",
         ["leagueinfo.datc64"] = "Data/LeagueInfo.datc64",
         ["currencyitems.datc64"] = "Data/CurrencyItems.datc64",
-        ["worldareas.datc64"] = "Data/WorldAreas.datc64",
         ["acts.datc64"] = "Data/Acts.datc64",
         ["atlasvoidstoneslots.datc64"] = "Data/AtlasVoidstoneSlots.datc64",
         ["craftingbenchoptions.datc64"] = "Data/CraftingBenchOptions.datc64",
@@ -49,6 +50,8 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
         string language = context.Game.DatTables.ActiveLanguage ?? string.Empty;
         if (!IsSimplifiedChinese(language))
             return;
+
+        RegisterAtlasCardNameOverlay(context, assembly);
 
         foreach (string resource in assembly.GetManifestResourceNames())
         {
@@ -82,6 +85,35 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
         foreach (IDisposable registration in _overlays)
             registration.Dispose();
         _overlays.Clear();
+    }
+
+    /// <summary>
+    /// 异界图鉴按住 Alt 的命运卡浮层直接读取根 BaseItemTypes。
+    /// 只对当前会话的语言文件副本把喂给浮层的 345 张卡片改成“中文名（原始英文名）”，
+    /// 不改盘上文件、不改行数、不注册到英文或其他语言；其余卡名保持英文，避免过滤器精确查名失败。
+    /// </summary>
+    private void RegisterAtlasCardNameOverlay(IClientContext context, Assembly assembly)
+    {
+        using Stream? idStream = assembly.GetManifestResourceStream(AtlasCardIdsResource);
+        using Stream? zhStream = assembly.GetManifestResourceStream("zhcn.tables.baseitemtypes.datc64");
+        if (idStream is null || zhStream is null)
+            return;
+        using var idReader = new StreamReader(idStream);
+        HashSet<string> cardIds = new(
+            idReader.ReadToEnd().Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            StringComparer.Ordinal);
+        if (cardIds.Count == 0)
+            return;
+        byte[]? rootBytes = context.Game.Files.ReadAllBytes("Data/BaseItemTypes.datc64");
+        if (rootBytes is null)
+            return;
+        using var zhBuffer = new MemoryStream();
+        zhStream.CopyTo(zhBuffer);
+        byte[]? overlay = BaseItemTypesCardOverlay.Build(rootBytes, zhBuffer.ToArray(), cardIds);
+        if (overlay is null)
+            return;
+        _overlays.Add(context.Game.Files.RegisterVirtualFile(
+            "Data/BaseItemTypes.datc64", overlay, priority: 100));
     }
 
     private static bool IsSimplifiedChinese(string language)

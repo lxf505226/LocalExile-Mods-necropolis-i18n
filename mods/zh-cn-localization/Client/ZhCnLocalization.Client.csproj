@@ -25,6 +25,7 @@
     <PackageReference Include="LocalExile.Client.Sdk" Version="1.8.0" Condition="'$(_ClientSdk)' == 'package'" ExcludeAssets="runtime" />
     <EmbeddedResource Include="..\client-assets\data\Simplified Chinese\*.datc64" LogicalName="zhcn.tables.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\client-assets\data\languages.dat" LogicalName="zhcn.languages.dat" />
+    <EmbeddedResource Include="..\client-assets\root\AtlasCardIds.txt" LogicalName="zhcn.root.atlascardids" />
     <None Include="..\mod.json" Link="mod.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

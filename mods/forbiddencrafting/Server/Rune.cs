@@ -55,7 +55,7 @@ public static class Rune
 
         var rolled = open[rng.Next(open.Count)].Mod.Roll(ModSection.Enchant, rng);
         var mods = item.Mods.Where(m => !IsRune(m, catalog.Mods)).Append(rolled).ToList();
-        return new(item with { Mods = mods }, $"enchanted {ModText.Of(rolled, catalog.Mods)}"
-            + (old is null ? "" : $", replacing {ModText.Of(old, catalog.Mods)}"));
+        return new(item with { Mods = mods }, ForbiddenCraftingLang.T($"enchanted {ModText.Of(rolled, catalog.Mods)}", $"已附魔 {ModText.Of(rolled, catalog.Mods)}")
+            + (old is null ? "" : ForbiddenCraftingLang.T($", replacing {ModText.Of(old, catalog.Mods)}", $"，替换 {ModText.Of(old, catalog.Mods)}")));
     }
 }

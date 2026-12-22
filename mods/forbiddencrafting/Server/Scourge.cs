@@ -104,7 +104,7 @@ public static class Scourge
         string message = ForbiddenCraftingLang.T($"scourged the item with {ModText.Of(rolled, catalog.Mods)}", $"已为物品附上灾祸词缀：{ModText.Of(rolled, catalog.Mods)}");
         if (replaced is int at)
         {
-            message += $", replacing {ModText.Of(mods[at], catalog.Mods)}";
+            message += ForbiddenCraftingLang.T($", replacing {ModText.Of(mods[at], catalog.Mods)}", $"，替换 {ModText.Of(mods[at], catalog.Mods)}");
             mods[at] = rolled;
         }
         else mods.Add(rolled);

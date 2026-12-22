@@ -137,12 +137,12 @@ public static class UniqueSiphoning
         if (!target.Identified) return new([], false, ForbiddenCraftingLang.T("the item is unidentified", "物品尚未鉴定"), null);
         if (target.Corrupted || target.Mirrored) return new([], false, ForbiddenCraftingLang.T("the item cannot be modified", "物品无法被修改"), null);
         if (Family(type?.Class) is not { } family) return new([], false, ForbiddenCraftingLang.T("only equipment can take a unique modifier", "只有装备可以接受传奇词缀"), null);
-        if (!rules.Kinds.Contains(family, StringComparer.OrdinalIgnoreCase)) return new([], false, ForbiddenCraftingLang.T($"{Plural(family)} cannot take unique modifiers (settings)", $"{Plural(family)} 无法接受传奇词缀（设置已禁用）"), null);
+        if (!rules.Kinds.Contains(family, StringComparer.OrdinalIgnoreCase)) return new([], false, ForbiddenCraftingLang.T($"{Plural(family)} cannot take unique modifiers (settings)", $"{PluralZh(family)}无法接受传奇词缀（设置已禁用）"), null);
         if (catalog.Mods.ByHash(stored.Hash) is not { } mod) return new([], false, ForbiddenCraftingLang.T("the stored modifier is unknown", "已存词缀未知"), null);
         if (Excluded(mod, rules)) return new([], false, ForbiddenCraftingLang.T("the stored modifier is turned off (settings)", "已存词缀已被关闭（设置）"), null);
         var families = FamiliesFor(mod, catalog, uniques);
         if (!Fits(mod, family, families, rules))
-            return new([], false, ForbiddenCraftingLang.T($"this modifier goes only on {string.Join(", ", families.Order().Select(Plural))}", $"此词缀只能用于 {string.Join("、", families.Order().Select(Plural))}") +
+            return new([], false, ForbiddenCraftingLang.T($"this modifier goes only on {string.Join(", ", families.Order().Select(Plural))}", $"此词缀只能用于{string.Join("、", families.Order().Select(PluralZh))}") +
                 (rules.Mode == "nolimit" ? ForbiddenCraftingLang.T(" (it works only on its own kind of item)", "（它只对自己的物品种类生效）") : ""), null);
         if (target.Mods.Any(m => m.Hash == stored.Hash)) return new([], false, ForbiddenCraftingLang.T("the item already has this modifier", "物品已有这条词缀"), null);
 
@@ -166,6 +166,13 @@ public static class UniqueSiphoning
     {
         "weapon" => "weapons", "Body Armour" => "body armours", "Gloves" or "Boots" => family.ToLowerInvariant(),
         _ => family.ToLowerInvariant() + "s",
+    };
+
+    static string PluralZh(string family) => family switch
+    {
+        "weapon" => "武器", "Body Armour" => "胸甲", "Gloves" => "手套", "Boots" => "鞋子",
+        "Helmet" => "头盔", "Shield" => "盾牌", "Ring" => "戒指", "Amulet" => "护符",
+        "Belt" => "腰带", "Quiver" => "箭袋", "Jewel" => "珠宝", _ => family,
     };
 
     /// <summary>The item with the stored modifier as an explicit: in the place of <paramref name="replace"/>, or after

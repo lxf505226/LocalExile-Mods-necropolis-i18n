@@ -199,7 +199,7 @@ public sealed class SiphonSessions(Func<ForbiddenCraftingMod.Choices> choices, A
         if (!imbue)
         {
             var plan = PlanSteal(kind, player, target.Item);
-            if (plan.Refusal is { } why) { await Tell(player, $"{name}: {why}. Nothing was spent."); return; }
+            if (plan.Refusal is { } why) { await Tell(player, ForbiddenCraftingLang.T($"{name}: {why}. Nothing was spent.", $"{name}：{why}。未消耗任何物品。")); return; }
             string prompt = kind switch
             {
                 Kind.Unique => ForbiddenCraftingLang.T("which unique modifier goes into the Charged Orb? (it leaves the item)", "要把哪条传奇词缀存入充能汲取石？（它会从物品上移除）"),
@@ -213,8 +213,8 @@ public sealed class SiphonSessions(Func<ForbiddenCraftingMod.Choices> choices, A
         if (Siphoning.Stored(orb.Item) is not { } stored)
         { await Tell(player, ForbiddenCraftingLang.T($"{name}: this orb holds no modifier.", $"{name}：这颗通货没有储存任何词缀。")); return; }
         var implant = PlanImplant(kind, player, target.Item, stored);
-        if (implant.Refusal is { } refusal) { await Tell(player, $"{name}: {refusal}. Nothing was spent."); return; }
-        if (implant.Warning is { } warning) await Tell(player, $"{name}: warning, {warning}.");
+        if (implant.Refusal is { } refusal) { await Tell(player, ForbiddenCraftingLang.T($"{name}: {refusal}. Nothing was spent.", $"{name}：{refusal}。未消耗任何物品。")); return; }
+        if (implant.Warning is { } warning) await Tell(player, ForbiddenCraftingLang.T($"{name}: warning, {warning}.", $"{name}：警告，{warning}。"));
         if (!implant.MustReplace) { await CommitImbue(player, null, kind, curInv, curId, tgtInv, tgtId, null); return; }
         string ask = kind switch
         {
@@ -326,7 +326,7 @@ public sealed class SiphonSessions(Func<ForbiddenCraftingMod.Choices> choices, A
         if (target is null || target.IsWorn || !Inventory.Accessible(player, items, stash, orb)
             || !Inventory.Accessible(player, items, stash, target)) { await Done(player, token, false, ForbiddenCraftingLang.T($"{Name}: the item is no longer there. Nothing was spent.", $"{Name}：物品已不在那里。未消耗任何物品。")); return; }
         var plan = PlanImplant(kind, player, target.Item, stored);
-        if (plan.Refusal is { } why) { await Done(player, token, false, $"{Name}: {why}. Nothing was spent."); return; }
+        if (plan.Refusal is { } why) { await Done(player, token, false, ForbiddenCraftingLang.T($"{Name}: {why}. Nothing was spent.", $"{Name}：{why}。未消耗任何物品。")); return; }
         Siphoning.Option? now = null;
         if (plan.MustReplace)
         {

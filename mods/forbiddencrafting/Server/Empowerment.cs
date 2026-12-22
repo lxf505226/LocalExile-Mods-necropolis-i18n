@@ -86,7 +86,8 @@ public static class Empowerment
         var data = item.ContentData is null ? new Dictionary<string, string>(StringComparer.Ordinal) : new Dictionary<string, string>(item.ContentData, StringComparer.Ordinal);
         data[Key] = JsonSerializer.Serialize(marks.Select(m => new Dictionary<string, object> { ["H"] = m.H, ["O"] = m.O, ["V"] = m.V }).ToArray());
         var after = item with { Mods = changed, ContentData = data };
-        return new(after, $"empowered {how}: {ModText.Of(changed[index], mods)}");
+        string modText = ModText.Of(changed[index], mods);
+        return new(after, ForbiddenCraftingLang.T($"empowered {how}: {modText}", $"已强化 {how}：{modText}"));
     }
 
     /// <summary>Exciting Items' scaling: every value times (1 + percent), rounded away from zero, and at least one more.</summary>

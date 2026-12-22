@@ -62,8 +62,8 @@ public static class Awakening
         var source = Pick(open, rng, rules.RarityWeights);
         var rolled = source.Mod.Roll(ModSection.Implicit, rng, stat => source.Ranges.TryGetValue(stat, out var range) ? range : null);
         mods.Insert(at, rolled);
-        string text = $"awakened {ModText.Of(rolled, catalog.Mods)} (from {source.Unique})"
-            + (replaced is null ? "" : $", replacing {ModText.Of(replaced, catalog.Mods)}");
+        string text = ForbiddenCraftingLang.T($"awakened {ModText.Of(rolled, catalog.Mods)} (from {source.Unique})", $"已觉醒 {ModText.Of(rolled, catalog.Mods)}（来自 {source.Unique}）")
+            + (replaced is null ? "" : ForbiddenCraftingLang.T($", replacing {ModText.Of(replaced, catalog.Mods)}", $"，替换 {ModText.Of(replaced, catalog.Mods)}"));
         return new(item with { Mods = mods }, text);
     }
 

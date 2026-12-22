@@ -72,7 +72,7 @@ public static class Labyrinth
         var pick = open.First(s => (roll -= s.Weight) < 0).Mod;
         var rolled = pick.Roll(ModSection.Enchant, rng);
         var mods = item.Mods.Where(m => !IsLabyrinth(m, catalog.Mods)).Append(rolled).ToList();
-        return new(item with { Mods = mods }, $"enchanted {ModText.Of(rolled, catalog.Mods)}"
-            + (old is null ? "" : $", replacing {ModText.Of(old, catalog.Mods)}"));
+        return new(item with { Mods = mods }, ForbiddenCraftingLang.T($"enchanted {ModText.Of(rolled, catalog.Mods)}", $"已附魔 {ModText.Of(rolled, catalog.Mods)}")
+            + (old is null ? "" : ForbiddenCraftingLang.T($", replacing {ModText.Of(old, catalog.Mods)}", $"，替换 {ModText.Of(old, catalog.Mods)}")));
     }
 }

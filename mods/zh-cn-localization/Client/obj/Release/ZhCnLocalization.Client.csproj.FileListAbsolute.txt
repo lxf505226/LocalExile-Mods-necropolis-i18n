@@ -1,0 +1,13 @@
+I:\LocalExile\LocalExile-Mods\out\build\zh-cn-localization.Client\mod.json
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ZhCnLocalization.Client.csproj.AssemblyReference.cache
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ZhCnLocalization.Client.GeneratedMSBuildEditorConfig.editorconfig
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ZhCnLocalization.Client.AssemblyInfoInputs.cache
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ZhCnLocalization.Client.AssemblyInfo.cs
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ZhCnLocalization.Client.csproj.CoreCompileInputs.cache
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ZhCnLocalization.Client.sourcelink.json
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\zh-cn-localization.Client.dll
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\refint\zh-cn-localization.Client.dll
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\zh-cn-localization.Client.pdb
+I:\LocalExile\LocalExile-Mods\out\build\zh-cn-localization.Client\zh-cn-localization.Client.dll
+I:\LocalExile\LocalExile-Mods\out\build\zh-cn-localization.Client\zh-cn-localization.Client.pdb
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ref\zh-cn-localization.Client.dll

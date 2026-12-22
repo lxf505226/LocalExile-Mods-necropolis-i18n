@@ -24,6 +24,7 @@
     <ProjectReference Include="$(_SdkProjectPath)" Condition="'$(_ClientSdk)' == 'project'" Private="false" />
     <PackageReference Include="LocalExile.Client.Sdk" Version="1.8.0" Condition="'$(_ClientSdk)' == 'package'" ExcludeAssets="runtime" />
     <EmbeddedResource Include="..\client-assets\tables\*.datc64" LogicalName="zhcn.tables.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\client-assets\data\languages.dat" LogicalName="zhcn.languages.dat" />
     <None Include="..\mod.json" Link="mod.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

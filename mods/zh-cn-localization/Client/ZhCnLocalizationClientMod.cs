@@ -5,8 +5,9 @@ using LocalExile.Client.Sdk.Engine;
 namespace LocalExile.Mods.ZhCnLocalization.Client;
 
 /// <summary>
-/// Replaces a small allowlist of Traditional Chinese native tables with prebuilt
-/// Simplified Chinese tables. Work happens once during Load; there is no frame hook.
+/// Enables the dedicated Simplified Chinese slot and, while that language is active,
+/// replaces an allowlist of native tables with prebuilt Simplified Chinese tables.
+/// Work happens once during Load; there is no frame hook.
 /// </summary>
 public sealed class ZhCnLocalizationClientMod : IClientMod
 {
@@ -17,11 +18,21 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
     public void Load(IClientContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        Assembly assembly = typeof(ZhCnLocalizationClientMod).Assembly;
+        using (Stream? languageStream = assembly.GetManifestResourceStream("zhcn.languages.dat"))
+        {
+            if (languageStream is null)
+                throw new InvalidOperationException("Embedded language table is missing.");
+            using var languageBytes = new MemoryStream();
+            languageStream.CopyTo(languageBytes);
+            _overlays.Add(context.Game.Files.RegisterVirtualFile(
+                "data/languages.dat", languageBytes.ToArray(), priority: 100));
+        }
+
         string language = context.Game.DatTables.ActiveLanguage ?? string.Empty;
         if (!IsSimplifiedChinese(language))
             return;
 
-        Assembly assembly = typeof(ZhCnLocalizationClientMod).Assembly;
         foreach (string resource in assembly.GetManifestResourceNames())
         {
             if (!resource.StartsWith(ResourcePrefix, StringComparison.Ordinal)

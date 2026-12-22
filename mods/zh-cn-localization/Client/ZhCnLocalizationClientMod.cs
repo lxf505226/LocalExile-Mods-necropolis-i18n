@@ -13,6 +13,13 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
 {
     private const string ResourcePrefix = "zhcn.tables.";
     private const string OverlayPrefix = "data/simplified chinese/";
+    private static readonly HashSet<string> RootPathTables = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "words.datc64",
+        "tags.datc64",
+        "gemtags.datc64",
+        "leagueinfo.datc64",
+    };
     private readonly List<IDisposable> _overlays = [];
 
     public void Load(IClientContext context)
@@ -45,10 +52,18 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
             stream.CopyTo(buffer);
             if (buffer.Length == 0)
                 continue;
-            string file = resource[ResourcePrefix.Length..];
+            string file = resource[ResourcePrefix.Length..].ToLowerInvariant();
+            byte[] tableBytes = buffer.ToArray();
             IDisposable registration = context.Game.Files.RegisterVirtualFile(
-                OverlayPrefix + file.ToLowerInvariant(), buffer.ToArray(), priority: 100);
+                OverlayPrefix + file, tableBytes, priority: 100);
             _overlays.Add(registration);
+            // These tables are read from the root Data path by the native client;
+            // also register them there so they take effect without a prebuilt cache.
+            if (RootPathTables.Contains(file))
+            {
+                _overlays.Add(context.Game.Files.RegisterVirtualFile(
+                    "data/" + file, tableBytes, priority: 100));
+            }
         }
     }
 

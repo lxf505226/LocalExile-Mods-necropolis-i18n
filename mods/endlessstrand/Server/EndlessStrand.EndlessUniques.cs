@@ -49,14 +49,25 @@ public sealed partial class EndlessStrandMod
 
     static bool IsEndlessUnique(string name) => EndlessUniques.Any(u => u.Name == name);
 
+    // 新传奇的中文物品名取本模组既有 zh.tsv 的同一译名；只换上线显示的 CustomName，目录键 Name 保持英文不变。
+    static readonly Dictionary<string, string> EndlessUniqueNameZh = new(StringComparer.Ordinal)
+    {
+        ["The Long Way Down"] = "漫漫长坠",
+        ["Nothing Behind You"] = "身后空无",
+        ["Last Light Out"] = "最后的微光",
+        ["Breakwater"] = "防波堤",
+    };
+
     void RegisterEndlessUniques()
     {
-        foreach (var u in EndlessUniques) _overlays.Add(UniqueCatalog.RegisterOverlay(_mod.Manifest.Id, u, dropWeight: 0));
-        foreach (var u in EndlessUniques)   // proof at load: each one can be made, with its rolls
+        var registered = EndlessUniques.Select(u => _lang == "zh" && u.CustomName is { Length: > 0 } wire && EndlessUniqueNameZh.TryGetValue(wire, out string? zh)
+            ? u with { CustomName = zh } : u).ToArray();
+        foreach (var u in registered) _overlays.Add(UniqueCatalog.RegisterOverlay(_mod.Manifest.Id, u, dropWeight: 0));
+        foreach (var u in registered)   // proof at load: each one can be made, with its rolls
             try
             {
                 var item = Game.Uniques?.Create(u.Name, Random.Shared);
-                _mod.Log($"endlessstrand: Endless unique {u.Name}: " + (item?.CustomName != u.Name ? "NOT MADE (or another unique has this name)" :
+                _mod.Log($"endlessstrand: Endless unique {u.Name}: " + (item?.CustomName != (u.CustomName ?? u.Name) ? "NOT MADE (or another unique has this name)" :
                     $"'{item!.CustomName}', {item.Sockets.Count} sockets, {item.Mods.Count} mods: " + string.Join(", ", item.Mods.Select(m => $"{m.Hash}={string.Join("/", m.Values)}"))));
             }
             catch (Exception e) { _mod.Log($"endlessstrand: Endless unique {u.Name}: check failed: {e.GetBaseException().Message}"); }

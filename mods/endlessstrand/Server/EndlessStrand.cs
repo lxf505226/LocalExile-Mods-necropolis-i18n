@@ -35,6 +35,7 @@ public sealed partial class EndlessStrandMod : IMod, IDisposable
         _savePath = Path.Combine(dir, "endlessstrand.txt");
         LoadSaves();
         LoadState();   // a reload keeps the open run (State)
+        HookLang();    // 必须早于新增传奇注册：中文端用本地化物品名上线
         foreach (var (name, baseId, mods, implicits) in DescentUniques)
         {
             var buff = DescentBuffs.GetValueOrDefault(name);   // Dec 12: buffed starters (Loot.cs)
@@ -48,7 +49,6 @@ public sealed partial class EndlessStrandMod : IMod, IDisposable
         // The league's rules: gem vendors (hideout Lilly) follow the character's level (core LeagueRules.GemVendorsFollowLevel).
         _mod.ProvideLeagueRules(() => LeagueRules.Standard with { GemVendorsFollowLevel = true, QuestRewardsAtAnyNpc = true, AscendancyChoiceInHideout = true });
 
-        HookLang();   // language setting (Lang)
         HookPrestige(id); HookTree(id); HookLoop(id); HookLoot(id); HookMilestones(id); HookLece(id); HookDev(id); HookRogue(id); HookPacts(id); RegisterPactWords(); HookForge(id); HookScarabs(id); HookDeadDrops(id); HookZones(id); HookExiles(id); HookGearBoost(id); HookMapPick(id); HookNoKamikaze(id); HookPinnacles(id); HookFocus(id); HookMonastery(id); HookCrafting(id);
 
     }

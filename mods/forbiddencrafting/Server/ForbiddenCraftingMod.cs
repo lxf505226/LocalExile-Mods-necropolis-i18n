@@ -42,13 +42,13 @@ public sealed class ForbiddenCraftingMod : IMod
         if (SiphonDrop(choices) is { } siphonDrop)
         {
             DropDataProvider.Default.RegisterOverlay(id, siphonDrop);
-            mod.Log($"drops: {Currencies.Siphon.Name} weight {siphonDrop.Weight} from area level {siphonDrop.MinAreaLevel}" + (siphonDrop.MaxAreaLevel is int max and > 0 ? $" to {max}" : ""));
+            mod.Log($"drops: {Currencies.Siphon.DisplayName} weight {siphonDrop.Weight} from area level {siphonDrop.MinAreaLevel}" + (siphonDrop.MaxAreaLevel is int max and > 0 ? $" to {max}" : ""));
         }
 
         var drops = DropEntries(choices);
         if (drops.Count > 0) DropPoolOverlays.RegisterRange(id, drops);
         mod.Log("drops: " + (drops.Count == 0 ? "none" : string.Join(", ", drops.Select(d =>
-            $"{Currencies.All.First(c => c.Id == d.ItemId).Name} {d.Chance:0.####%} from area level {d.MinAreaLevel}"))));
+            $"{Currencies.All.First(c => c.Id == d.ItemId).DisplayName} {d.Chance:0.####%} from area level {d.MinAreaLevel}"))));
 
         // Every use of the mod's currency comes here first. Without an answer the server would fall back to the stock
         // effect of the client action the item borrows (a Divine Orb's reroll), so a currency that is off or not built
@@ -57,7 +57,7 @@ public sealed class ForbiddenCraftingMod : IMod
         {
             if (Currencies.Of(ctx.Currency.TypeHash) is not { } c) return;
             string? refusal = null;
-            if (!Enabled(c, choices)) refusal = $"{c.Name}已关闭";
+            if (!Enabled(c, choices)) refusal = $"{c.DisplayName}已关闭";
             else if (c == Currencies.Empowerment)
             {
                 var outcome = Empowerment.Apply(ctx.Target, Game.ItemsFor(ctx.Player).Mods, Game.UniquesFor(ctx.Player).RollsOf(ctx.Target),
@@ -65,10 +65,10 @@ public sealed class ForbiddenCraftingMod : IMod
                 if (outcome.Item is { } done)
                 {
                     ctx.Result = done;
-                    if (!ctx.Preview) { mod.Log($"{c.Name}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.Name}: {outcome.Message}"); }
+                    if (!ctx.Preview) { mod.Log($"{c.DisplayName}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.DisplayName}: {outcome.Message}"); }
                     return;
                 }
-                refusal = $"{c.Name}: {outcome.Message}";
+                refusal = $"{c.DisplayName}: {outcome.Message}";
             }
             else if (c == Currencies.Awakening)
             {
@@ -77,10 +77,10 @@ public sealed class ForbiddenCraftingMod : IMod
                 if (outcome.Item is { } done)
                 {
                     ctx.Result = done;
-                    if (!ctx.Preview) { mod.Log($"{c.Name}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.Name}: {outcome.Message}"); }
+                    if (!ctx.Preview) { mod.Log($"{c.DisplayName}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.DisplayName}: {outcome.Message}"); }
                     return;
                 }
-                refusal = $"{c.Name}: {outcome.Message}";
+                refusal = $"{c.DisplayName}: {outcome.Message}";
             }
             else if (c == Currencies.Necropolis)
             {
@@ -88,10 +88,10 @@ public sealed class ForbiddenCraftingMod : IMod
                 if (outcome.Item is { } done)
                 {
                     ctx.Result = done;
-                    if (!ctx.Preview) { mod.Log($"{c.Name}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.Name}: {outcome.Message}"); }
+                    if (!ctx.Preview) { mod.Log($"{c.DisplayName}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.DisplayName}: {outcome.Message}"); }
                     return;
                 }
-                refusal = $"{c.Name}: {outcome.Message}";
+                refusal = $"{c.DisplayName}: {outcome.Message}";
             }
             else if (c == Currencies.Labyrinth)
             {
@@ -99,10 +99,10 @@ public sealed class ForbiddenCraftingMod : IMod
                 if (outcome.Item is { } done)
                 {
                     ctx.Result = done;
-                    if (!ctx.Preview) { mod.Log($"{c.Name}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.Name}: {outcome.Message}"); }
+                    if (!ctx.Preview) { mod.Log($"{c.DisplayName}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.DisplayName}: {outcome.Message}"); }
                     return;
                 }
-                refusal = $"{c.Name}: {outcome.Message}";
+                refusal = $"{c.DisplayName}: {outcome.Message}";
             }
             else if (c == Currencies.Rune || c == Currencies.Scourge)
             {
@@ -111,12 +111,12 @@ public sealed class ForbiddenCraftingMod : IMod
                 if (outcome.Item is { } done)
                 {
                     ctx.Result = done;
-                    if (!ctx.Preview) { mod.Log($"{c.Name}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.Name}: {outcome.Message}"); }
+                    if (!ctx.Preview) { mod.Log($"{c.DisplayName}: {outcome.Message}"); await ctx.ModPlayer.Tell($"{c.DisplayName}: {outcome.Message}"); }
                     return;
                 }
-                refusal = $"{c.Name}: {outcome.Message}";
+                refusal = $"{c.DisplayName}: {outcome.Message}";
             }
-            else refusal = $"{c.Name}无法用于此物品";
+            else refusal = $"{c.DisplayName}无法用于此物品";
             ctx.Refusal = refusal;
             if (!ctx.Preview) await ctx.ModPlayer.Tell(refusal + "。未消耗任何物品。");
         });
@@ -174,7 +174,7 @@ public sealed class ForbiddenCraftingMod : IMod
                 foreach (var c in which)
                 {
                     int got = await Inventory.Grant(player, c, c.HoldsMod ? 1 : count);
-                    await modPlayer.Tell($"Forbidden Crafting: {got}x {c.Name}" + (got == 0 ? "（背包空间不足）" : ""));
+                    await modPlayer.Tell($"Forbidden Crafting: {got}x {c.DisplayName}" + (got == 0 ? "（背包空间不足）" : ""));
                 }
             });
     }
@@ -227,7 +227,7 @@ public sealed class ForbiddenCraftingMod : IMod
             var corrected = byId with { Components = type.Components };
             ItemCatalog.RegisterOverlay(owner, corrected, new ItemCatalog.BaseTypeOverlayOptions(
                 VisualIdentityId: c.VisualId, CurrencyAction: c.Action));
-            log($"Restored {c.Name} components on merged row {byId.Row}: {string.Join(", ", type.Components)}");
+            log($"Restored {c.DisplayName} components on merged row {byId.Row}: {string.Join(", ", type.Components)}");
             return;
         }
 

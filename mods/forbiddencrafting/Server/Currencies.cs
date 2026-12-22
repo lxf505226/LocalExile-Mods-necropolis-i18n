@@ -7,6 +7,24 @@ public sealed record Currency(string Key, string Id, string Name, string VisualI
     string Action, bool HoldsMod)
 {
     public uint TypeHash => ItemCatalog.ComputeHash32(Id);
+
+    /// <summary>玩家可见名称（简体中文构建；英文 Name 仍作为身份/日志键保留）。译名与本模组静态 datpatch 的 BaseItemTypes.Name 一致。</summary>
+    public string DisplayName => Key switch
+    {
+        "empowerment" => "强化石",
+        "awakening" => "觉醒石",
+        "siphoning" => "固定词缀汲取石",
+        "charged" => "充能固定词缀汲取石",
+        "necropolis" => "魔影墓场宝珠",
+        "rune" => "符文石",
+        "labyrinth" => "迷宫石",
+        "scourge" => "灾祸石",
+        "unique" => "传奇词缀汲取石",
+        "chargedunique" => "充能传奇词缀汲取石",
+        "siphon" => "禁忌汲取石",
+        "chargedsiphon" => "充能禁忌汲取石",
+        _ => Name,
+    };
 }
 
 public static class Currencies
@@ -52,7 +70,7 @@ public static class Currencies
 
     /// <summary>The server half of a currency item, as Siphon Orb registers its own (stackable currency, class row 30).</summary>
     public static ItemCatalog.BaseType BaseType(Currency c) => new(
-        Row: -1, Id: c.Id, Name: c.Name, Hash: c.TypeHash, Width: 1, Height: 1, VisualIdentity: c.VisualHash16,
+        Row: -1, Id: c.Id, Name: c.DisplayName, Hash: c.TypeHash, Width: 1, Height: 1, VisualIdentity: c.VisualHash16,
         Components: c.HoldsMod ? WithMods : Plain, MaxCharges: 0, Class: "StackableCurrency", Stance: 0xFF, DropLevel: 1,
         MaxStack: c.MaxStack, FullStackRow: -1)
     {

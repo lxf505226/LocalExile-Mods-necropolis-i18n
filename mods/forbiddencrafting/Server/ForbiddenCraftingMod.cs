@@ -1,4 +1,4 @@
-using GameServer.Core;
+﻿using GameServer.Core;
 using GameServer.Core.Protocol.Instance;
 
 namespace LocalExile.Mods.ForbiddenCrafting;
@@ -136,8 +136,8 @@ public sealed class ForbiddenCraftingMod : IMod
             if (player.Closed) bridge.Remove(player);
         });
 
-        GameEvents.Command(id, "fc", ForbiddenCraftingLang.T("/fc pick <number> | /fc cancel (Forbidden Crafting: siphoning choices)", "/fc pick <编号> | /fc cancel（禁忌制作：汲取选择）") + (choices.AllowGiveCommand
-            ? " | /fc give <empowerment|awakening|siphoning|necropolis|rune|labyrinth|scourge|unique|siphon|all> [count] (test currency)" : ""),
+        string giveUsage = ForbiddenCraftingLang.T(" | /fc give <empowerment|awakening|siphoning|necropolis|rune|labyrinth|scourge|unique|siphon|all> [count] (test currency)", " | /fc give <empowerment|awakening|siphoning|necropolis|rune|labyrinth|scourge|unique|siphon|all> [数量]（测试用通货）");
+        GameEvents.Command(id, "fc", ForbiddenCraftingLang.T("/fc pick <number> | /fc cancel (Forbidden Crafting: siphoning choices)", "/fc pick <编号> | /fc cancel（禁忌制作：汲取选择）") + (choices.AllowGiveCommand ? giveUsage : ""),
             async (player, args) =>
             {
                 var modPlayer = Program.PlayerOf(player);
@@ -154,13 +154,13 @@ public sealed class ForbiddenCraftingMod : IMod
                 if (args.Length == 0 || !args[0].Equals("give", StringComparison.OrdinalIgnoreCase))
                 {
                     await modPlayer.Tell(ForbiddenCraftingLang.T("Forbidden Crafting: /fc pick <number>, /fc cancel", "禁忌制作：/fc pick <编号>，/fc cancel") + (choices.AllowGiveCommand
-                        ? ", /fc give <empowerment|awakening|siphoning|necropolis|rune|labyrinth|scourge|unique|siphon|all> [count]" : ""));
+                        ? ForbiddenCraftingLang.T(", /fc give <empowerment|awakening|siphoning|necropolis|rune|labyrinth|scourge|unique|siphon|all> [count]", "，/fc give <empowerment|awakening|siphoning|necropolis|rune|labyrinth|scourge|unique|siphon|all> [数量]") : ""));
                     return;
                 }
                 // Test currency is a dev tool: off unless the player turns it on (gm-commands is the usual way).
                 if (!choices.AllowGiveCommand)
                 {
-                    await modPlayer.Tell(ForbiddenCraftingLang.T("Forbidden Crafting: /fc give is off. Turn on \"Test command /fc give\" in the mod's settings.", "禁忌制作：/fc give 已关闭。请在模组设置中开启「Test command /fc give」。"));
+                    await modPlayer.Tell(ForbiddenCraftingLang.T("Forbidden Crafting: /fc give is off. Turn on \"Test command /fc give\" in the mod's settings.", "禁忌制作：/fc give 已关闭。请在模组设置中开启测试命令 /fc give。"));
                     return;
                 }
                 if (!System.Net.IPEndPoint.TryParse(player.Connection.Remote, out var peer)
@@ -175,7 +175,7 @@ public sealed class ForbiddenCraftingMod : IMod
                 foreach (var c in which)
                 {
                     int got = await Inventory.Grant(player, c, c.HoldsMod ? 1 : count);
-                    await modPlayer.Tell($"Forbidden Crafting: {got}x {c.DisplayName}" + (got == 0 ? ForbiddenCraftingLang.T(" (no room in the inventory)", "（背包空间不足）") : ""));
+                    await modPlayer.Tell(ForbiddenCraftingLang.T($"Forbidden Crafting: {got}x {c.DisplayName}", $"禁忌制作：{got} 个 {c.DisplayName}") + (got == 0 ? ForbiddenCraftingLang.T(" (no room in the inventory)", "（背包空间不足）") : ""));
                 }
             });
     }

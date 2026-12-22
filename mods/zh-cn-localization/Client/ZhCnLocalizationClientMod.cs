@@ -13,12 +13,21 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
 {
     private const string ResourcePrefix = "zhcn.tables.";
     private const string OverlayPrefix = "data/simplified chinese/";
-    private static readonly HashSet<string> RootPathTables = new(StringComparer.OrdinalIgnoreCase)
+    // 原版客户端对部分表直接读取 Data 根路径，不读语言目录；这些表还需要在根路径同步注册覆盖层。
+    // 词名称表 Words 不在此列：根路径必须保留原生英文列，中文只放在语言目录。
+    private static readonly Dictionary<string, string> RootPathTables = new(StringComparer.OrdinalIgnoreCase)
     {
-        "words.datc64",
-        "tags.datc64",
-        "gemtags.datc64",
-        "leagueinfo.datc64",
+        ["tags.datc64"] = "Data/Tags.datc64",
+        ["gemtags.datc64"] = "Data/GemTags.datc64",
+        ["leagueinfo.datc64"] = "Data/LeagueInfo.datc64",
+        ["currencyitems.datc64"] = "Data/CurrencyItems.datc64",
+        ["worldareas.datc64"] = "Data/WorldAreas.datc64",
+        ["acts.datc64"] = "Data/Acts.datc64",
+        ["craftingbenchoptions.datc64"] = "Data/CraftingBenchOptions.datc64",
+        ["heistobjectives.datc64"] = "Data/HeistObjectives.datc64",
+        ["heistobjectivevaluedescriptions.datc64"] = "Data/HeistObjectiveValueDescriptions.datc64",
+        ["heistquestcontracts.datc64"] = "Data/HeistQuestContracts.datc64",
+        ["battlepassrewards.datc64"] = "Data/BattlePassRewards.datc64",
     };
     private readonly List<IDisposable> _overlays = [];
 
@@ -59,10 +68,10 @@ public sealed class ZhCnLocalizationClientMod : IClientMod
             _overlays.Add(registration);
             // These tables are read from the root Data path by the native client;
             // also register them there so they take effect without a prebuilt cache.
-            if (RootPathTables.Contains(file))
+            if (RootPathTables.TryGetValue(file, out string? rootPath))
             {
                 _overlays.Add(context.Game.Files.RegisterVirtualFile(
-                    "data/" + file, tableBytes, priority: 100));
+                    rootPath, tableBytes, priority: 100));
             }
         }
     }

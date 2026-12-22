@@ -12,7 +12,7 @@ namespace LocalExile.Mods.ZhCnLocalization.Client;
 public sealed class ZhCnLocalizationClientMod : IClientMod
 {
     private const string ResourcePrefix = "zhcn.tables.";
-    private const string OverlayPrefix = "data/traditional chinese/";
+    private const string OverlayPrefix = "data/simplified chinese/";
     private readonly List<IDisposable> _overlays = [];
 
     public void Load(IClientContext context)

@@ -37,6 +37,9 @@ public sealed class TopTierOnlyMod : IMod
     {
         var loaded = mod.Settings<SettingsModel>();
         _settings = loaded;
+        // /commands 与聊天里看到的描述是玩家可见文案，按设置里的语言二选一；
+        // 命令名本身（/tto、/tto_toggle）是管理指令，两种语言都保持原样。
+        bool loadZh = IsSimplifiedChinese(loaded.Language);
         string id = mod.Manifest.Id;
         GameEvents.CurrencyCrafted.Add(id, ctx =>
         {
@@ -55,7 +58,8 @@ public sealed class TopTierOnlyMod : IMod
         });
         GameEvents.MessagesHandled.Add(id, AfterMessages);
 
-        GameEvents.Command(id, "tto", "/tto (Show Top Tier Only settings / 显示[仅顶级]设置)",
+        GameEvents.Command(id, "tto",
+            loadZh ? "/tto (显示[仅顶级]设置)" : "/tto (Show Top Tier Only settings)",
             (conn, _) => conn.Commands!.Reply(RenderStatus(_settings)));
 
         void Toggle(string name, string labelEn, string labelZh, Func<SettingsModel, bool> get, Func<SettingsModel, bool, SettingsModel> set)

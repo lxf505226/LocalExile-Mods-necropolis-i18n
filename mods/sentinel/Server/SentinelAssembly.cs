@@ -188,10 +188,12 @@ internal static class SentinelAssembly
                 // 3.18's own window over a Power Core was SentinelLang.T("Sentinel Assembly", "哨兵合成"); a Recombinator's keeps its name.
                 w.WriteString("title", ForSentinels(kind) ? SentinelLang.T("Sentinel Assembly", "哨兵合成") : type.Name);
                 w.WriteString("description", description);
+                // The client shows the core's own description in its language from its own CurrencyItems table.
+                w.WriteString("baseId", type.Id);
                 // The item's own directions ("Right click this item...") are done once the window is open.
                 w.WriteString("prompt", ForSentinels(kind)
-                    ? SentinelLang.T($"Choose two Sentinels of the same kind to combine with the {type.Name}.", $"请选择两枚同类型的哨兵，与 {type.Name} 合成。")
-                    : SentinelLang.T($"Choose two items of the same kind to combine with the {type.Name}.", $"请选择两件同类型的物品，与 {type.Name} 合成。"));
+                    ? SentinelLang.T($"Choose two Sentinels of the same kind to combine with the {type.Name}.", "请选择两枚同类型的哨兵进行合成。")
+                    : SentinelLang.T($"Choose two items of the same kind to combine with the {type.Name}.", "请选择两件同类型的物品进行合成。"));
                 w.WriteStartArray("candidates");
                 foreach (var c in candidates)
                 {
@@ -199,6 +201,7 @@ internal static class SentinelAssembly
                     w.WriteNumber("index", c.Index);
                     w.WriteString("name", NameOf(player, c.Item));
                     w.WriteString("baseType", catalog.ByHash(c.Item.TypeHash)?.Name ?? "");
+                    w.WriteString("baseId", catalog.ByHash(c.Item.TypeHash)?.Id ?? "");
                     w.WriteNumber("rarity", (int)c.Item.Rarity);
                     w.WriteNumber("group", c.Group);
                     w.WriteString("detail", Detail(catalog, c.Item));
@@ -442,7 +445,7 @@ internal static class SentinelAssembly
             || Refusal(player, session.Kind, slotA) is not null || Refusal(player, session.Kind, slotB) is not null || items.IsOffered(core.Id))
         {
             Sessions.Remove(player);
-            await Answer(player, session, false, "Sentinel Assembly: an item moved or changed; use the core again. Nothing was spent.", close: true);
+            await Answer(player, session, false, SentinelLang.T("Sentinel Assembly: an item moved or changed; use the core again. Nothing was spent.", "哨兵合成：有物品被移动或改动，请重新使用能量核心。没有任何消耗。"), close: true);
             return;
         }
 
@@ -452,7 +455,7 @@ internal static class SentinelAssembly
             : CombineItems(player, a.Item, b.Item, rng);
         if (made is null)
         {
-            await Answer(player, session, false, "Sentinel Assembly: these items cannot be combined.", close: false);
+            await Answer(player, session, false, SentinelLang.T("Sentinel Assembly: these items cannot be combined.", "哨兵合成：这两件物品无法组合。"), close: false);
             return;
         }
         _ = made.Payload();
@@ -476,7 +479,7 @@ internal static class SentinelAssembly
         if (!done || changed is null || used is null)
         {
             Sessions.Remove(player);
-            await Answer(player, session, false, "Sentinel Assembly: the inventory changed during the assembly.", close: true);
+            await Answer(player, session, false, SentinelLang.T("Sentinel Assembly: the inventory changed during the assembly.", "哨兵合成：合成过程中背包发生了变化。"), close: true);
             return;
         }
         Sessions.Remove(player);
@@ -490,7 +493,9 @@ internal static class SentinelAssembly
         string name = NameOf(player, made);
         string? baseName = catalog.ByHash(made.TypeHash)?.Name;
         string named = baseName is null || baseName == name ? name : $"{name} ({baseName})";
-        string text = $"Sentinel Assembly: created {named}{(note is null ? "" : " — " + note)}.";
+        string text = note is null
+            ? SentinelLang.T($"Sentinel Assembly: created {named}.", $"哨兵合成：已创造 {named}。")
+            : SentinelLang.T($"Sentinel Assembly: created {named} — {note}.", $"哨兵合成：已创造 {named} —— {note}。");
         await Answer(player, session, true, text, close: true);
     }
 
@@ -520,7 +525,7 @@ internal static class SentinelAssembly
                 shell = ItemCatalog.Create(specialType, random: rng) with { Quality = chosen.Quality };
                 baseType = specialType;
                 drone = special;
-                note = "a special base";
+                note = SentinelLang.T("a special base", "特殊基底");
             }
         }
         string[] tags = SentinelItems.TagsOf(baseType.Id) ?? ["default"];
@@ -563,7 +568,7 @@ internal static class SentinelAssembly
                 var (c, i) = upgradable[rng.Next(upgradable.Count)];
                 var next = NextTier(catalog, c.Mod, tags, level)!;
                 chosenMods[i] = (next.Roll(ModSection.Explicit, rng), c.Prefix);
-                note = Join(note, "a modifier's tier was upgraded");
+                note = Join(note, SentinelLang.T("a modifier's tier was upgraded", "一条词缀的等级被提升"));
             }
         }
 
@@ -583,7 +588,7 @@ internal static class SentinelAssembly
             if (Weighted(pool, e => e.Weight, rng) is { } add)
             {
                 chosenMods.Add((add.Mod.Roll(ModSection.Explicit, rng), add.Prefix));
-                note = Join(note, "a modifier was added");
+                note = Join(note, SentinelLang.T("a modifier was added", "新增了一条词缀"));
             }
         }
 
@@ -690,7 +695,9 @@ internal static class SentinelAssembly
                 if (at >= 0 && to >= 0 && to < tiers.Count)
                 {
                     picked[i] = (tiers[to].Roll(ModSection.Explicit, rng), tiers[to], false);
-                    note = to > at ? "a modifier's tier went up" : "a modifier's tier went down";
+                    note = to > at
+                        ? SentinelLang.T("a modifier's tier went up", "一条词缀的等级上升")
+                        : SentinelLang.T("a modifier's tier went down", "一条词缀的等级下降");
                 }
             }
         }
@@ -709,7 +716,7 @@ internal static class SentinelAssembly
                 if (side < (prefix ? prefixCap : suffixCap) && !special.Families.Any(families.Contains))
                 {
                     picked.Add((special.Roll(ModSection.Explicit, rng), special, false));
-                    note = "a recombinator-only modifier was added";
+                    note = SentinelLang.T("a recombinator-only modifier was added", "新增了一条仅限重组装置的词缀");
                 }
             }
         }
@@ -826,5 +833,5 @@ internal static class SentinelAssembly
         return null;
     }
 
-    static string Join(string? a, string b) => a is null ? b : a + ", " + b;
+    static string Join(string? a, string b) => a is null ? b : a + SentinelLang.T(", ", "，") + b;
 }

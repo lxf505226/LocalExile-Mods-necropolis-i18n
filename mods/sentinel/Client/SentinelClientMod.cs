@@ -128,7 +128,8 @@ public sealed class SentinelClientMod : IClientMod
         _second = 0;
         _page = 0;
         _busy = false;
-        Log($"assembly {open.SessionToken} ({open.Title}, {open.Candidates.Count} item(s))");
+        Log($"assembly {open.SessionToken} ({open.Title}, {open.Candidates.Count} item(s), core='{open.BaseId}', "
+            + $"first='{open.Candidates[0].Name}'/'{open.Candidates[0].BaseId}')");
 
         if (!EnsureWindowLoaded() || _window is not { IsOpen: true })
         {
@@ -141,7 +142,7 @@ public sealed class SentinelClientMod : IClientMod
         }
         _window.Visible = true;
         SetLabel("title_label", open.Title);
-        SetLabel("description_label", open.Description);
+        SetLabel("description_label", SentinelClientLang.ItemDescription(open.BaseId, open.Description));
         SetLabel("prompt_label", open.Prompt);
         if (_window.Find<IButton>("confirm_button") is { } confirm) confirm.Text = SentinelClientLang.T("Assemble", "合成");
         if (_window.Find<IButton>("cancel_button") is { } cancel) cancel.Text = SentinelClientLang.T("Cancel", "取消");
@@ -430,9 +431,10 @@ public sealed class SentinelClientMod : IClientMod
             SetVisible($"cand_lock_bg_{i}", locked);
             uint colour = locked ? 0x8A8A8AFFu : RarityColour(c.Rarity);
             string name = named ? $"cand_title_{i}" : $"cand_name_{i}";
-            SetLabel(name, c.Name);
+            // A normal item's name is its base's; a magic or rare one keeps the server's generated name.
+            SetLabel(name, named ? c.Name : SentinelClientLang.ItemName(c.BaseId, c.Name));
             SetColour(name, colour);
-            SetLabel($"cand_base_{i}", named ? c.BaseType : "");
+            SetLabel($"cand_base_{i}", named ? SentinelClientLang.ItemName(c.BaseId, c.BaseType) : "");
             SetLabel($"cand_detail_{i}", c.Detail);
             SetLabel($"cand_state_{i}", c.Index == _first ? SentinelClientLang.T("FIRST", "第一件") : c.Index == _second ? SentinelClientLang.T("SECOND", "第二件") : locked ? SentinelClientLang.T("OTHER KIND", "其他类型") : "");
         }
@@ -458,10 +460,10 @@ public sealed class SentinelClientMod : IClientMod
 
     void ShowCard(string slot, SentinelAssemblyCandidate? c, string empty)
     {
-        SetLabel($"{slot}_name", c?.Name ?? empty);
-        SetColour($"{slot}_name", c is null ? 0x8A8A8AFFu : RarityColour(c.Rarity));
         bool named = c is not null && c.BaseType.Length > 0 && c.BaseType != c.Name;
-        SetLabel($"{slot}_base", named ? c!.BaseType : "");
+        SetLabel($"{slot}_name", c is null ? empty : named ? c.Name : SentinelClientLang.ItemName(c.BaseId, c.Name));
+        SetColour($"{slot}_name", c is null ? 0x8A8A8AFFu : RarityColour(c.Rarity));
+        SetLabel($"{slot}_base", named ? SentinelClientLang.ItemName(c!.BaseId, c.BaseType) : "");
         SetVisible($"{slot}_base", named);
         SetLabel($"{slot}_detail", c?.Detail ?? "");
         SetVisible($"{slot}_detail", c is not null);

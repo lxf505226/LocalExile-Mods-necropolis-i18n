@@ -62,7 +62,7 @@ public sealed class TopTierOnlyMod : IMod
 
         void Toggle(string name, string labelEn, string labelZh, Func<SettingsModel, bool> get, Func<SettingsModel, bool, SettingsModel> set)
         {
-            GameEvents.Command(id, name, $"/{name} (Toggle {labelEn} / 切换{labelZh})", (conn, args) =>
+            GameEvents.Command(id, name, $"/{name} (Toggle {labelEn})", (conn, args) =>
             {
                 // One SettingsModel snapshot per call: language, current value and new value all come from it,
                 // so a reload that changes the language cannot mix two snapshots in one reply.

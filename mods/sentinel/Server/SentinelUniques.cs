@@ -17,9 +17,8 @@ internal static class SentinelUniques
     /// <summary>Ours: GGG did not publish how often a Sentinel reward is a unique one.</summary>
     internal const double RewardChance = 0.03;
 
-    // 传奇风味文本：英文默认取 17 个 3.18.0 传奇哨兵的官方原文，中文模式显示本模组自译。
-    // 注：FlavourText 目前只是 UniqueCatalog.Definition 的元数据，核心暂无读取点；见文档说明。
-    static string Flavor(string en, string zh) => SentinelLang.T(en, zh);
+    // The client resolves FlavourText from its own localized FlavourText.dat; the server never renders this field.
+    static string Flavor(string en, string zh) => en;
 
     /// <summary>A Cosmic Apex Sentinel's reward: one of these, rolled when it drops.</summary>
     static readonly string[] TagDrops =
@@ -53,7 +52,7 @@ internal static class SentinelUniques
             ? entry with { Definition = entry.Definition with { RollGroups = [new(1, TagDrops)] } }
             : entry;
 
-    internal static readonly Entry[] All =
+    internal static Entry[] BuildAll() =>
     [
         Unique("Escalation", "Metadata/Items/Sentinel/SentinelA4", 38, "UniqueSentinel7_",
             Flavor("A life without risk is no life at all.", "毫无风险的人生，根本算不上人生。"),
@@ -103,6 +102,19 @@ internal static class SentinelUniques
         Boss("Insomnia", 8, "UniqueSentinel3h_",
             Flavor("He feeds on the nightmares of the Atlas' denizens.\nIf you fall asleep in the Atlas, he'll be waiting...", "他以异界图鉴居民们的噩梦为食。\n若你在异界图鉴中睡去，他会在那里等着你……")),
     ];
+
+    static Entry[]? all;
+    internal static void Clear() => Volatile.Write(ref all, null);
+    internal static Entry[] All
+    {
+        get
+        {
+            var current = Volatile.Read(ref all);
+            if (current is not null) return current;
+            var built = BuildAll();
+            return Interlocked.CompareExchange(ref all, built, null) ?? built;
+        }
+    }
 
     /// <summary>Adds the uniques to the catalogue until the mod unloads, out of the general drop pool.</summary>
     internal static void Register(string owner, IModuleContext module)

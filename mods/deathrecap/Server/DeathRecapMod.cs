@@ -206,7 +206,14 @@ public sealed class DeathRecapMod : IMod, IDisposable
         var recap = Build(hits, ticks, debuffs);
         _lastRecaps[Program.CharacterName(player)] = recap;
 
-        if (_bridge.IsPluginReady(player)) await _bridge.SendRecapAsync(player, recap);
+        if (_bridge.IsPluginReady(player))
+        {
+            // The connected client renders the panel and posts the one-line chat summary itself: only it can name
+            // the attacker in the player's language, and the server copy would duplicate that line with an English
+            // monster name.
+            await _bridge.SendRecapAsync(player, recap);
+            return;
+        }
         if (player.Commands is { } chat)
         {
             bool zh = DeathRecapLang.Zh; // one snapshot: a reload can change the setting while this reply is awaited

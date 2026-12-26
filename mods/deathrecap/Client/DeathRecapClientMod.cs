@@ -87,8 +87,9 @@ public sealed class DeathRecapClientMod : IClientMod
         ["Other"] = "Art/2DArt/UIImages/InGame/Ultimatum/Icons/EncounterDaemonEffect",
     };
 
-    // Hover description box, as headhunterqol's: gold title, blue lines.
-    const int TipWidth = 450, TipMaxLines = 6, TipPadX = 12, TipPadY = 10, TipTitleHeight = 28, TipTitleGap = 4, TipLineHeight = 24, TipBottomPad = 12;
+    // Hover description box, as headhunterqol's: gold title, blue lines. The title and line boxes are sized for
+    // Fonts.SmallNormalSC with CJK glyphs: at 28/24 the zh-Hans title and its first line drew into each other.
+    const int TipWidth = 450, TipMaxLines = 6, TipPadX = 12, TipPadY = 10, TipTitleHeight = 40, TipTitleGap = 4, TipLineHeight = 34, TipBottomPad = 12;
     // 38 ASCII columns keeps a line on one row at TipWidth (9 px per column); CJK glyphs count as two columns.
     const int TipMaxChars = 38;
     const int KillingBlowMaxChars = 60;
@@ -199,6 +200,8 @@ public sealed class DeathRecapClientMod : IClientMod
             _recap = recap;
             _attackerScroll = 0;
             _debuffScroll = 0;
+            // One line per death, never for the re-send that only reopens the panel (OpenPanel = true).
+            if (!recap.OpenPanel) PostChatSummary(game, recap);
             if (recap.OpenPanel && !IsOpen) Open(requestLatest: false);
             else Render();
         })));
@@ -208,6 +211,23 @@ public sealed class DeathRecapClientMod : IClientMod
         game.Lifecycle.Frame += OnFrame;
 
         context.Logger.Info("DeathRecap client plugin loaded (Alt+D, /recap fallback).");
+    }
+
+    /// <summary>The one-line chat summary. It is written here rather than by the server because only the client can
+    /// name the attacker in the player's language: the server's monster table is English only, and its copy of this
+    /// line would carry that English name next to the localized panel.</summary>
+    static void PostChatSummary(IGameServices game, DeathRecapNotification recap)
+    {
+        if (game.Chat is not { } chat) return;
+        var c = CultureInfo.InvariantCulture;
+        bool zh = DeathRecapClientLang.IsZh();
+        string killing = DeathRecapText.FormatKillingBlow(recap.KillingBlow, zh, DeathRecapClientLang.MonsterName);
+        chat.AddLocalMessage(recap.TotalDamage == 0 && recap.Hits == 0
+            ? DeathRecapClientLang.T("Death Recap: no damage recorded in your last 10 seconds.",
+                "死亡回顾：最近 10 秒内没有伤害记录。")
+            : zh
+                ? string.Create(c, $"死亡回顾：在 {recap.Seconds:0.0} 秒内承受 {recap.TotalDamage:N0} 点伤害，来自 {recap.Hits} 次命中与持续伤害。{killing}。输入 /recap 查看详情。")
+                : string.Create(c, $"Death Recap: took {recap.TotalDamage:N0} damage in {recap.Seconds:0.0} seconds from {recap.Hits} hit{(recap.Hits == 1 ? "" : "s")} and damage over time. {killing}. /recap for details."));
     }
 
     void RegisterLocalizedChrome(IClientContext context)

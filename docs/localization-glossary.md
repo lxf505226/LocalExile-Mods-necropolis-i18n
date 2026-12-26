@@ -115,6 +115,36 @@
 | Exclude maps | 排除地图 | ② `TopTierOnly.cs:114` |
 | Mod Base / Max Rolls / Exclude | 词缀来源 / 满数值 / 排除 | ③ ⚠（分组标题） |
 
+
+## 第三方模组设置项（仅交付目录，不在本仓库）
+
+这些模组的上游代码不随本仓库维护，中文只落在交付目录的 `settings.json`；
+**启动器重装/更新模组会把英文铺回**，需要重跑同步。术语全部为 ③ 新拟，待有官方中文时对齐。
+
+| 模组 | 英文 | 中文 |
+|---|---|---|
+| petloot | Pickup enabled / radius / Item overrides | 启用拾取 / 拾取半径 / 物品覆盖规则 |
+| petloot | Pet gold pickup / movement speed | 宠物拾取金币 / 宠物移动速度 |
+| petloot | Common currency preset / Character profiles | 常用通货预设 / 角色配置 |
+| mirage | Captive Djinn / Wish / Mirage | 被囚灵怪 / 愿望 / 幻境 |
+| mirage | Zarokh / Afarud / Ridan / Rotheld Wardens | 扎洛克 / 阿法鲁德 / 里丹 / 罗瑟德守望者 |
+| mirage | Djinn's Cache / Coin of Restoration / Coin of Desecration | 灵怪宝匣 / 复原硬币 / 亵渎硬币 |
+| mirage | Astral Chain / Anomaly | 星界锁链 / 异常 |
+| liveeconomy | Order slots / Spread / Share of the market | 订单上限 / 价差 / 市场份额 |
+| liveeconomy | Patient orders / Trading while away / Oldest rates | 耐心订单 / 离线交易 / 最旧汇率 |
+| liveeconomy | Faustus | 浮士德 |
+| lootweights | Item quantity / rarity / Item kinds | 物品数量 / 物品稀有度 / 物品类型 |
+| playerbots | Bots / Town visitors / Character lifecycle | 机器人 / 城镇访客 / 角色生命周期 |
+| necropolis | Coffin / Filled Coffin / Coffin Locker | 灵柩 / 已填充灵柩 / 灵柩储物柜 |
+| necropolis | Graveyard adjacency bonus | 墓园相邻加成 |
+| afflictionrelics | That Which Was Taken / Wildwood charm | 被取走之物 / Wildwood 护符 |
+| currencyaura | Auto-loot / Fragments and keys | 自动拾取 / 碎片与钥匙 |
+| skip-campaign | Skip Campaign / Ascendancy Trials | 跳过剧情 / 升华试炼 |
+| passivemultiplier | Genesis Tree / Wildwood ascendancy | 起源树 / Wildwood 升华 |
+| stashqol | Vendor All / Stash Affinity | 全部出售 / 仓库亲和 |
+| loottools | Loot Magnet / Loot Merger | 磁吸 / 地面合并 |
+| sockets | Socket mode / Link mode / Largest link group | 插槽模式 / 连接模式 / 最大连接组 |
+
 ## 维护流程
 
 1. 新增或修改玩家可见中文：先在**本表**找到对应词条；没有就补一行并写明来源级别。

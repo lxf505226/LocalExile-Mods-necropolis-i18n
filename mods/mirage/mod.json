@@ -1,7 +1,7 @@
 {
   "id": "mirage",
-  "name": "Mirage",
-  "description": "The Mirage league (3.28): Faridun's captive djinn, Wishes and mirage areas in maps, in every league and Standard.",
+  "name": "沙海幻境",
+  "description": "沙海幻境联盟（3.28）：法里顿人囚禁的巨灵、愿景，以及地图中的沙海幻境区域，在所有联盟与标准模式中均可体验。",
   "author": "ShadowGhost31",
   "version": "0.3.0",
   "compatibleClientVersions": [

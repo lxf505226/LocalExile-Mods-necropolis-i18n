@@ -1,7 +1,7 @@
 {
   "id": "mercenaries326",
   "name": "3.26 佣兵",
-  "description": "任意职业都可雇佣永久佣兵，通过十场决斗流放不同属性类型的佣兵，并可自定义传奇护甲、遭遇等级与光辉奖励。",
+  "description": "任何职业都能招募永久佣兵，在十场决斗中放逐佣兵以指定其属性类型，并可自定义传奇护甲、遭遇等级与光耀加成。",
   "author": "mrnamwen",
   "version": "1.3.0",
   "compatibleClientVersions": [

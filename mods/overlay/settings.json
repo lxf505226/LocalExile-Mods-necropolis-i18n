@@ -4,36 +4,36 @@
     "allowGmActions": {
       "type": "bool",
       "default": true,
-      "label": "Allow console and help commands",
-      "description": "Overlay UI toggle for running slash commands from Console/Help and triggering Save now or packet counter resets. This does not restrict built-in server chat commands.",
+      "label": "允许控制台与帮助命令",
+      "description": "覆盖层 UI 开关：从控制台/帮助页执行斜杠命令，以及触发「立即保存」或重置协议包计数器。此开关不限制服务端内置聊天命令。",
       "applies": "now"
     },
     "allowWorldTravel": {
       "type": "bool",
       "default": true,
-      "label": "Allow world travel and quest actions",
-      "description": "Overlay UI toggle for World / Travel area jumps, waypoint grants, and quest flags. This is not server-wide access control.",
+      "label": "允许世界传送与任务操作",
+      "description": "覆盖层 UI 开关：世界/传送页的区域跳转、授予传送点、任务旗标。这不是服务端级别的权限控制。",
       "applies": "now"
     },
     "allowCharacterEdits": {
       "type": "bool",
       "default": true,
-      "label": "Allow character edits",
-      "description": "Overlay UI toggle for Character tab level, gold, passive refund points, and stat refresh controls. This is not server-wide access control.",
+      "label": "允许角色编辑",
+      "description": "覆盖层 UI 开关：角色页的等级、金币、天赋退点与属性刷新。这不是服务端级别的权限控制。",
       "applies": "now"
     },
     "allowMinimapTeleport": {
       "type": "bool",
       "default": true,
-      "label": "Allow minimap teleport",
-      "description": "Overlay UI toggle for right-click teleporting on the walkable minimap. This is not server-wide access control.",
+      "label": "允许小地图传送",
+      "description": "覆盖层 UI 开关：在可行走小地图上右键传送。这不是服务端级别的权限控制。",
       "applies": "now"
     },
     "allowPacketCounters": {
       "type": "bool",
       "default": true,
-      "label": "Collect packet opcode counters",
-      "description": "Counts outgoing server-to-client opcodes while at least one overlay client is connected.",
+      "label": "收集协议包计数器",
+      "description": "在至少一个覆盖层客户端连接时，统计服务端发往客户端的操作码数量。",
       "applies": "now"
     },
     "syncIntervalMs": {
@@ -43,26 +43,32 @@
       "max": 5000,
       "step": 50,
       "unit": "ms",
-      "label": "Sync tick interval",
-      "description": "How often the server sends authoritative position and character sync ticks to connected overlay clients.",
+      "label": "同步间隔",
+      "description": "服务端向已连接的覆盖层客户端发送权威位置与角色同步的间隔。",
       "applies": "now"
     },
     "allowedAccounts": {
       "type": "text",
       "default": "",
-      "label": "Allowed accounts (optional CSV)",
-      "description": "Comma-separated account names allowed to use privileged overlay controls and cross-player snapshots (overlay UI filter only; does not restrict server chat). Leave blank to allow every account on a solo local server.",
+      "label": "允许的账号（可选，CSV）",
+      "description": "逗号分隔的账号名，允许使用覆盖层特权操作与跨玩家快照（仅覆盖层 UI 过滤；不限制服务端聊天）。留空表示在单人本地服上允许所有账号。",
       "applies": "now"
     },
     "language": {
       "type": "choice",
       "default": "en",
       "options": [
-        { "value": "en", "label": "English" },
-        { "value": "zh-Hans", "label": "Simplified Chinese" }
+        {
+          "value": "en",
+          "label": "英文"
+        },
+        {
+          "value": "zh-Hans",
+          "label": "简体中文"
+        }
       ],
-      "label": "Language",
-      "description": "The language of the /overlay chat reply, its command usage text and overlay bridge command messages (English by default). Only the exact values en and zh-Hans are accepted; other tags are rejected by ModSettings and fall back to en. The client overlay follows the game client's detected language; action acknowledgements, packet descriptions and logs stay English.",
+      "label": "语言",
+      "description": "/overlay 聊天回执、其命令用法文本与覆盖层桥接命令消息的语言（默认英文）。只接受 en 与 zh-Hans 两个精确值；其它标签会被 ModSettings 拒绝并回落到 en。客户端覆盖层跟随游戏客户端检测到的语言；操作回执、协议描述与日志保持英文。",
       "applies": "now"
     }
   }

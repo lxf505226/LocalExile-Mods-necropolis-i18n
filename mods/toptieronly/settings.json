@@ -3,7 +3,7 @@
   "settings": {
     "modBase": {
       "type": "group",
-      "label": "Mod Base",
+      "label": "词缀来源",
       "settings": {
         "enabled": {
           "type": "bool",
@@ -27,7 +27,7 @@
     },
     "maxRolls": {
       "type": "group",
-      "label": "Max Rolls",
+      "label": "满数值",
       "settings": {
         "maxRollsCurrency": {
           "type": "bool",
@@ -69,7 +69,7 @@
     },
     "exclude": {
       "type": "group",
-      "label": "Exclude",
+      "label": "排除",
       "settings": {
         "excludeMaps": {
           "type": "bool",
@@ -83,11 +83,17 @@
       "type": "choice",
       "default": "en",
       "options": [
-        { "value": "en", "label": "English" },
-        { "value": "zh-Hans", "label": "Simplified Chinese" }
+        {
+          "value": "en",
+          "label": "英文"
+        },
+        {
+          "value": "zh-Hans",
+          "label": "简体中文"
+        }
       ],
-      "label": "Language",
-      "description": "The language of /tto and /tto_* replies, usage and loopback errors (English by default). The /commands help lines are always bilingual English/Chinese and do not follow this setting. Only \"en\" and \"zh-Hans\" are accepted; any other tag is rejected by the settings schema, logged, and falls back to \"en\"."
+      "label": "语言",
+      "description": "/tto 与 /tto_* 回执、用法与回环错误的语言（默认英文）。/commands 帮助行始终为中英双语，不跟随该设置。只接受 \"en\" 与 \"zh-Hans\"；其它标签会被设置 schema 拒绝、记录日志并回落到 \"en\"。"
     }
   }
 }

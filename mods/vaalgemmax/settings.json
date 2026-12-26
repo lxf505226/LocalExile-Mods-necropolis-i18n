@@ -4,36 +4,42 @@
     "enabled": {
       "type": "bool",
       "default": true,
-      "label": "Enabled",
-      "description": "Enables or disables custom Vaal Orb gem corruption overrides (/vgm_toggle)."
+      "label": "启用状态",
+      "description": "启用或关闭自定义瓦尔宝珠宝石腐化效果（/vgm_toggle）。"
     },
     "forceLevel21": {
       "type": "bool",
       "default": true,
-      "label": "Force Max Level +1 (Level 21)",
-      "description": "Sets the corrupted gem to its maximum level +1, such as Level 21 for standard gems (/vgm_lvl)."
+      "label": "最高等级 +1（等级 21）",
+      "description": "把腐化后的宝石设为其最高等级 +1，例如普通宝石的等级 21（/vgm_lvl）。"
     },
     "forceQuality23": {
       "type": "bool",
       "default": true,
-      "label": "Force 23% Quality",
-      "description": "Sets the corrupted gem's quality to 23% when supported (/vgm_qual)."
+      "label": "强制 23% 品质",
+      "description": "在支持的情况下把腐化宝石的品质设为 23%（/vgm_qual）。"
     },
     "forceVaalVariant": {
       "type": "bool",
       "default": true,
-      "label": "Convert to Vaal Variant",
-      "description": "Converts the skill gem into its creatable Vaal variant when one exists in the game (/vgm_vaal)."
+      "label": "转为瓦尔版本",
+      "description": "当游戏中存在可制作的瓦尔版本时，把该技能宝石转为瓦尔版本（/vgm_vaal）。"
     },
     "language": {
       "type": "choice",
       "default": "en",
       "options": [
-        { "value": "en", "label": "English" },
-        { "value": "zh-Hans", "label": "Simplified Chinese" }
+        {
+          "value": "en",
+          "label": "英文"
+        },
+        {
+          "value": "zh-Hans",
+          "label": "简体中文"
+        }
       ],
-      "label": "Language",
-      "description": "The language of /vgm and /vgm_* replies, usage and loopback errors (English by default). The /commands help lines are always bilingual English/Chinese and do not follow this setting. Only \"en\" and \"zh-Hans\" are accepted; any other tag is rejected by the settings schema, logged, and falls back to \"en\"."
+      "label": "语言",
+      "description": "/vgm 与 /vgm_* 回执、用法与回环错误的语言（默认英文）。/commands 帮助行始终为中英双语，不跟随该设置。只接受 \"en\" 与 \"zh-Hans\"；其它标签会被设置 schema 拒绝、记录日志并回落到 \"en\"。"
     }
   }
 }

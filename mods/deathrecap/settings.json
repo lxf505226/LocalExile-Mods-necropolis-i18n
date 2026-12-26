@@ -7,15 +7,15 @@
       "options": [
         {
           "value": "en",
-          "label": "English"
+          "label": "英文"
         },
         {
           "value": "zh-Hans",
-          "label": "Simplified Chinese"
+          "label": "简体中文"
         }
       ],
-      "label": "Language",
-      "description": "The language of death recap chat replies (English by default). Panel text follows the client language independently."
+      "label": "语言",
+      "description": "死亡回顾聊天回执的语言（默认英文）。面板文案独立跟随客户端语言。"
     }
   }
 }

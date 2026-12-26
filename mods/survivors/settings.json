@@ -7,15 +7,15 @@
       "options": [
         {
           "value": "en",
-          "label": "English"
+          "label": "英文"
         },
         {
           "value": "zh-Hans",
-          "label": "Simplified Chinese"
+          "label": "简体中文"
         }
       ],
-      "label": "Language",
-      "description": "The language of Survivors chat replies, usage lines, the /survivors command help and travel refusal notices (English by default). Only \"en\" and \"zh-Hans\" are accepted; any other tag is rejected by ModSettings, logged, and falls back to \"en\". The client interface stays English."
+      "label": "语言",
+      "description": "沙海幻境聊天回执、用法行、/survivors 命令帮助与传送拒绝提示的语言（默认英文）。只接受 \"en\" 与 \"zh-Hans\"；其它标签会被 ModSettings 拒绝、记录日志，并回落到 \"en\"。客户端界面保持英文。"
     }
   }
 }

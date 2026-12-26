@@ -2,80 +2,155 @@
   "version": 1,
   "settings": {
     "baseLevel": {
-      "type": "integer", "default": 80, "min": 2, "max": 100,
-      "label": "First prestige level", "description": "Character level required to earn rank 1."
+      "type": "integer",
+      "default": 80,
+      "min": 2,
+      "max": 100,
+      "label": "首次转生等级",
+      "description": "获得第 1 阶所需的角色等级。"
     },
     "levelsPerRank": {
-      "type": "integer", "default": 2, "min": 1, "max": 98,
-      "label": "Levels per rank", "description": "Levels added to the previous rank's requirement until the maximum required level."
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 98,
+      "label": "每阶等级",
+      "description": "在达到最高要求等级之前，每一阶相对上一阶要求增加的等级数。"
     },
     "levelCap": {
-      "type": "integer", "default": 100, "min": 2, "max": 100,
-      "label": "Maximum required level", "description": "Highest character level a prestige rank may require, including custom rank requirements."
+      "type": "integer",
+      "default": 100,
+      "min": 2,
+      "max": 100,
+      "label": "最高要求等级",
+      "description": "任一转生阶位可以要求的最高角色等级（含自定义阶位要求）。"
     },
     "rankLevelOverrides": {
-      "type": "map", "default": {}, "value": { "type": "integer", "min": 2, "max": 100 },
-      "label": "Level by prestige rank", "description": "Enter a positive rank such as 3 and its level. A level above the configured cap uses the cap. A level that lowers the requirement or repeats it below the cap is invalid. Later ranks rise from the override by Levels per rank."
+      "type": "map",
+      "default": {},
+      "value": {
+        "type": "integer",
+        "min": 2,
+        "max": 100
+      },
+      "label": "按阶指定等级",
+      "description": "填写正数阶位（如 3）及其等级。高于所配置上限的等级按上限处理；低于上限但降低要求或与更低阶位重复的等级视为无效。之后各阶从该覆盖值起按「每阶等级」递增。"
     },
     "requireKitava": {
-      "type": "bool", "default": true,
-      "label": "Require Act 10 Kitava", "description": "Require earned campaign completion in the current life before retirement."
+      "type": "bool",
+      "default": true,
+      "label": "需要第十章奇塔弗",
+      "description": "要求在当前这次周目中已击败第十章首领奇塔弗后才能转生。"
     },
     "allowChatConfirmation": {
-      "type": "bool", "default": true,
-      "label": "Allow chat confirmation", "description": "Allow players to confirm retirement by typing the prestige confirmation command."
+      "type": "bool",
+      "default": true,
+      "label": "允许聊天确认",
+      "description": "允许玩家通过输入转生确认命令来完成转生。"
     },
     "rankShimmer": {
-      "type": "bool", "default": true, "applies": "restart",
-      "label": "Prestige rank shimmer", "description": "Add a subtle golden shimmer to the prestige rank in the character panel."
+      "type": "bool",
+      "default": true,
+      "applies": "restart",
+      "label": "转生阶位微光",
+      "description": "在角色面板的转生阶位上叠加一层淡金色微光。"
     },
     "heirloomRank": {
-      "type": "integer", "default": 5, "min": 1, "max": 10000,
-      "label": "Heirloom milestone rank", "description": "Record eligibility for a future heirloom once, at the first retirement at or above this rank."
+      "type": "integer",
+      "default": 5,
+      "min": 1,
+      "max": 10000,
+      "label": "传家宝里程碑阶位",
+      "description": "在达到或超过该阶位的首次转生时，记录一次未来传家宝的资格。"
     },
     "maxBonusPicks": {
-      "type": "integer", "default": 10, "min": 0, "max": 1000,
-      "label": "Total permanent bonus choices", "description": "Maximum number of permanent stat choices over the character's lives. Taking gold leaves a choice available for a later rank."
+      "type": "integer",
+      "default": 10,
+      "min": 0,
+      "max": 1000,
+      "label": "永久加成选择总数",
+      "description": "角色历次周目可做的永久属性选择上限。选择金币会把一次机会留到更高阶位。"
     },
     "lifePerPick": {
-      "type": "integer", "default": 5, "min": 1, "max": 1000,
-      "label": "Life per choice", "description": "Maximum life gained each time the player chooses life."
+      "type": "integer",
+      "default": 5,
+      "min": 1,
+      "max": 1000,
+      "label": "每次选择生命",
+      "description": "玩家选择生命时获得的最大生命上限。"
     },
     "maxLifePicks": {
-      "type": "integer", "default": 5, "min": 0, "max": 1000,
-      "label": "Maximum life choices", "description": "Set to zero to disable future life choices."
+      "type": "integer",
+      "default": 5,
+      "min": 0,
+      "max": 1000,
+      "label": "生命选择上限",
+      "description": "设为 0 可禁用后续的生命选择。"
     },
     "manaPerPick": {
-      "type": "integer", "default": 5, "min": 1, "max": 1000,
-      "label": "Mana per choice", "description": "Maximum mana gained each time the player chooses mana."
+      "type": "integer",
+      "default": 5,
+      "min": 1,
+      "max": 1000,
+      "label": "每次选择魔力",
+      "description": "玩家选择魔力时获得的最大魔力上限。"
     },
     "maxManaPicks": {
-      "type": "integer", "default": 5, "min": 0, "max": 1000,
-      "label": "Maximum mana choices", "description": "Set to zero to disable future mana choices."
+      "type": "integer",
+      "default": 5,
+      "min": 0,
+      "max": 1000,
+      "label": "魔力选择上限",
+      "description": "设为 0 可禁用后续的魔力选择。"
     },
     "movementSpeedPerPick": {
-      "type": "integer", "default": 1, "min": 1, "max": 100, "unit": "%",
-      "label": "Movement speed per choice", "description": "Increased movement speed gained each time the player chooses movement speed."
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "max": 100,
+      "unit": "%",
+      "label": "每次选择移速",
+      "description": "玩家选择移动速度时获得的移动速度提高。"
     },
     "maxMovementSpeedPicks": {
-      "type": "integer", "default": 5, "min": 0, "max": 1000,
-      "label": "Maximum movement speed choices", "description": "Set to zero to disable future movement speed choices."
+      "type": "integer",
+      "default": 5,
+      "min": 0,
+      "max": 1000,
+      "label": "移速选择上限",
+      "description": "设为 0 可禁用后续的移动速度选择。"
     },
     "baseGold": {
-      "type": "integer", "default": 5000, "min": 0, "max": 10000000,
-      "label": "Gold at rank 1", "description": "Gold paid to the league stash when the player chooses gold at the first rank."
+      "type": "integer",
+      "default": 5000,
+      "min": 0,
+      "max": 10000000,
+      "label": "1 阶金币",
+      "description": "玩家在 1 阶选择金币时，支付到联赛仓库的金币数额。"
     },
     "goldPerRank": {
-      "type": "integer", "default": 1000, "min": 0, "max": 10000000,
-      "label": "Extra gold per rank", "description": "Added to the gold award for each rank after the first. Past choices keep the value recorded when earned."
+      "type": "integer",
+      "default": 1000,
+      "min": 0,
+      "max": 10000000,
+      "label": "每阶额外金币",
+      "description": "自第 2 阶起，每阶在金币奖励上追加的数额。已做过的选择保留获得当时记录的数值。"
     },
     "language": {
-      "type": "choice", "default": "en",
+      "type": "choice",
+      "default": "en",
       "options": [
-        { "value": "en", "label": "English" },
-        { "value": "zh-Hans", "label": "Simplified Chinese" }
+        {
+          "value": "en",
+          "label": "英文"
+        },
+        {
+          "value": "zh-Hans",
+          "label": "简体中文"
+        }
       ],
-      "label": "Language", "description": "The language of /prestige chat replies, preview/confirmation messages and runtime usage/error replies (English by default; the /commands help line stays English; only en and zh-Hans are accepted; other tags are rejected by ModSettings and fall back to en)."
+      "label": "语言",
+      "description": "/prestige 聊天回执、预览/确认消息与运行时用法/错误回执的语言（默认英文；/commands 帮助行保持英文；只接受 en 与 zh-Hans，其它标签会被 ModSettings 拒绝并回落到 en）。"
     }
   }
 }

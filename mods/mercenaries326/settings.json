@@ -5,71 +5,71 @@
       "type": "bool",
       "default": true,
       "applies": "now",
-      "label": "Allow unique body armour",
-      "description": "Allow permanent mercenaries to equip identified unique body armour. Existing armour stays active when disabled. Use /merc326 equip without LECE or while you have a temporary recruit."
+      "label": "允许传奇胸甲",
+      "description": "允许永久佣兵装备已鉴定的传奇胸甲。关闭时已装备的胸甲仍然有效。未安装 LECE 或当前为临时招募时，请使用 /merc326 equip。"
     },
     "spawnInAllZones": {
       "type": "bool",
       "default": false,
       "applies": "nextArea",
-      "label": "Spawn in every combat zone",
-      "description": "Force eligible encounters from The Mud Flats onward. Campaign levels scale from the area level up to ten levels higher. Guaranteed encounters and Warrants keep their own level."
+      "label": "全区域刷新",
+      "description": "从泥沼滩起强制触发符合条件的遭遇。剧情区域的等级会从区域等级起最多上浮十级。保底遭遇与悬赏保持自身等级。"
     },
     "scaleMapMercenaryLevelToPlayer": {
       "type": "bool",
       "default": false,
       "applies": "nextArea",
-      "label": "Scale map mercenaries to player level",
-      "description": "Raise natural map encounters to your level if higher than the map level. Does not affect Warrants or force extra encounters."
+      "label": "地图佣兵等级随玩家",
+      "description": "当地图等级低于你的等级时，把地图内的自然遭遇提升到你的等级。不影响悬赏，也不会额外强制遭遇。"
     },
     "enableNobleBloodDamagePenalty": {
       "type": "bool",
       "default": false,
       "applies": "now",
-      "label": "Noble Blood -30% damage penalty",
-      "description": "Apply 30% less Mercenary and Minion Damage to all classes. Turning this off also removes the penalty from Luminaries who allocated Noble Blood."
+      "label": "贵族之血 −30% 伤害惩罚",
+      "description": "对所有职业施加 30% 更少的佣兵与召唤物伤害。关闭后，已点出贵族之血的光耀者同样不再承担该惩罚。"
     },
     "enableOathOfFealty": {
       "type": "bool",
       "default": true,
       "applies": "now",
-      "label": "Oath of Fealty",
-      "description": "Link skills cost 50% less, have infinite attachment duration, and you do not die when your linked permanent mercenary dies."
+      "label": "效忠誓言",
+      "description": "连结技能消耗降低 50%，连接持续时间无限，且你连结的永久佣兵死亡时你不会死亡。"
     },
     "enableGoldenGlory": {
       "type": "bool",
       "default": true,
       "applies": "now",
-      "label": "Golden Glory",
-      "description": "Increases and reductions to Light Radius also apply to the buff effect of Link skills on your permanent mercenary."
+      "label": "金色荣光",
+      "description": "光明范围的增减同时作用于永久佣兵身上连结技能的增益效果。"
     },
     "enableLoyalBodyguard": {
       "type": "bool",
       "default": true,
       "applies": "now",
-      "label": "Loyal Bodyguard",
-      "description": "20% of hit damage is taken from your nearest permanent mercenary before your Life or Energy Shield if their Life is higher; 40% of damage they take is recouped as Life if their Life is lower."
+      "label": "忠诚保镖",
+      "description": "若最近的永久佣兵生命高于你，则 20% 的命中伤害由其先行承受，再结算你的生命或能量护盾；若其生命低于你，其承受伤害的 40% 会回补为其生命。"
     },
     "enableBestowedKnighthood": {
       "type": "bool",
       "default": true,
       "applies": "now",
-      "label": "Bestowed Knighthood",
-      "description": "Your permanent mercenary has 50% increased effect of non-curse auras from skills and 100% chance to taunt on hit."
+      "label": "受封骑士",
+      "description": "你的永久佣兵：来自技能的非诅咒光环效果提高 50%，命中时有 100% 几率嘲讽。"
     },
     "enableLegendaryArmsDamageBonus": {
       "type": "bool",
       "default": true,
       "applies": "now",
-      "label": "Legendary Arms damage bonus",
-      "description": "Your permanent mercenary and their minions deal 8% more damage per equipped unique item."
+      "label": "传奇之兵伤害加成",
+      "description": "你的永久佣兵及其召唤物，每装备一件传奇物品便造成 8% 更多伤害。"
     },
     "enableLuminarySmallNodes": {
       "type": "bool",
       "default": true,
       "applies": "now",
-      "label": "Luminary small passive bonuses",
-      "description": "Grant the five active Luminary small passives (+30% Mercenary and Minion maximum Life, +15% Mercenary and Minion Damage, +20% Link Skill Cast Speed, +25% Light Radius)."
+      "label": "光耀小点",
+      "description": "直接给予五个生效中的光耀小点（佣兵与召唤物最大生命 +30%、佣兵与召唤物伤害 +15%、连结技能施法速度 +20%、光明范围 +25%）。"
     },
     "language": {
       "type": "choice",
@@ -78,15 +78,15 @@
       "options": [
         {
           "value": "en",
-          "label": "English"
+          "label": "英文"
         },
         {
           "value": "zh-Hans",
-          "label": "Simplified Chinese"
+          "label": "简体中文"
         }
       ],
-      "label": "Language",
-      "description": "The language of /merc326 chat replies and command help (English by default). Only zh-Hans and en are accepted; other tags are rejected by ModSettings and fall back to en. The EXILE panel follows the client's own detected language; wire texts and logs stay English."
+      "label": "语言",
+      "description": "/merc326 聊天回执与命令帮助的语言（默认英文）。只接受 zh-Hans 与 en；其它标签会被 ModSettings 拒绝并回落到 en。EXILE 面板跟随客户端自行检测的语言；协议文本与日志保持英文。"
     }
   }
 }

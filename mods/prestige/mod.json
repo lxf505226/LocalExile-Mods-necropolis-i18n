@@ -12,7 +12,9 @@
     "sdkVersionRange": ">=1.6.0 <2.0.0",
     "supportedBuilds": ["3.29.3d"],
     "assembly": "prestige.Client.dll",
-    "customControls": ["PrestigeRankLine"],
+    "customControls": [
+      "PrestigeRankLine"
+    ],
     "rawAccess": false,
     "serverHalf": {
       "id": "prestige",

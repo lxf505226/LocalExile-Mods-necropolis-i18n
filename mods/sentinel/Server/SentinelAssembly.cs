@@ -493,9 +493,14 @@ internal static class SentinelAssembly
         string name = NameOf(player, made);
         string? baseName = catalog.ByHash(made.TypeHash)?.Name;
         string named = baseName is null || baseName == name ? name : $"{name} ({baseName})";
-        string text = note is null
-            ? SentinelLang.T($"Sentinel Assembly: created {named}.", $"哨兵合成：已创造 {named}。")
-            : SentinelLang.T($"Sentinel Assembly: created {named} — {note}.", $"哨兵合成：已创造 {named} —— {note}。");
+        // Chinese names the outcome only: the server's catalog has English item names, and the client shows the
+        // Chinese one on the item itself. English keeps the name, as 3.18 does.
+        string english = note is null
+            ? $"Sentinel Assembly: created {named}."
+            : $"Sentinel Assembly: created {named} — {note}.";
+        string chinese = (ForSentinels(session.Kind) ? "哨兵合成：已创造一名完全充能的护卫" : "哨兵合成：已创造一件物品")
+            + (note is null ? "。" : $" —— {note}。");
+        string text = SentinelLang.T(english, chinese);
         await Answer(player, session, true, text, close: true);
     }
 

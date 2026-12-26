@@ -3,7 +3,7 @@
   "name": "视野缩放",
   "description": "正常游玩时视野更远；/zoom 调整拉远程度。",
   "author": "evrydayjunglist",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "compatibleClientVersions": [
     "0.6.1-beta",
     "0.7.0-beta",

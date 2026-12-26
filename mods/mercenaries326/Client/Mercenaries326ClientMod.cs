@@ -71,6 +71,7 @@ public sealed class Mercenaries326ClientMod : IClientMod, IDisposable
     {
         ArgumentNullException.ThrowIfNull(context);
         _context = context;
+        // Initialize the language state once per load; the panel constructor must not duplicate it.
         Mercenaries326ClientLang.Init(context);
         _unloading = false;
         try
@@ -117,11 +118,9 @@ public sealed class Mercenaries326ClientMod : IClientMod, IDisposable
                 out nint canEquipAddr,
                 out string canEquipBytes))
         {
-            context.Logger.Warn(Mercenaries326ClientLang.T(
+            context.Logger.Warn(
                 $"Unsupported client build '{context.Addresses.BuildVersion}' ({context.Addresses.Build}); " +
-                "mercenaries326 native hooks skipped.",
-                $"不支持的客户端版本 '{context.Addresses.BuildVersion}' ({context.Addresses.Build}); " +
-                "mercenaries326 已跳过原生钩子。"));
+                "mercenaries326 native hooks skipped.");
             return;
         }
 
@@ -316,6 +315,9 @@ public sealed class Mercenaries326ClientMod : IClientMod, IDisposable
         _panel = null;
         foreach (var subscription in _subscriptions) subscription.Dispose();
         _subscriptions.Clear();
+        // Reset the shared language state last: anything still running through the paths above (panel
+        // teardown, packet observers) keeps reading a valid context until every producer is detached.
+        Mercenaries326ClientLang.Reset();
     }
 
     private static bool TryResolveTarget(

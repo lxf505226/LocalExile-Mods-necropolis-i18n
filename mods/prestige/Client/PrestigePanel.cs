@@ -12,32 +12,44 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
     const string FoilLayout = "Metadata/UI/Mods/Prestige/Foil.ui";
     const string ControlType = "PrestigeRankLine";
     const string Anchor = "id = pic_difficulty_icon;";
-    // 英文默认显示上游的 Prestige Rank，中文模式显示 转生等级。
-    static string Caption => PrestigeClientLang.T("Prestige Rank", "转生等级");
+    static string CaptionText(bool zh) => zh ? "转生等级" : "Prestige Rank";
     const string StockColour = "Colours.LabelTextColour";
     const int FramesPerSecond = 30;
     const int SweepFrames = 60;
     const float CycleSeconds = SweepFrames / (float)FramesPerSecond + 0.8f;
     static readonly (string Id, string Colour, float Edge)[] FoilLayers = BuildLayers();
-    // Prefixes / FoilPhases 依赖标题文字长度（英文 Prestige Rank 13 字符 vs 中文 转生等级 4 字符），
-    // 不能在类型初始化时按某种语言固定；按当前语言惰性构建并按语言缓存。
     static byte[,]? _foilPhases;
     static string[]? _prefixes;
     static bool _captionDataReady, _captionDataZh;
+    static readonly object CaptionGate = new();
 
-    static void EnsureCaptionData()
+    static (byte[,] Phases, string[] Prefixes, bool Zh) CaptionSnapshot()
     {
         bool zh = PrestigeClientLang.IsZh();
-        if (_captionDataReady && _captionDataZh == zh) return;
-        string caption = Caption;
-        _foilPhases = BuildPhases(caption.Length);
-        _prefixes = Enumerable.Range(0, caption.Length + 1).Select(length => caption[..length]).ToArray();
-        _captionDataZh = zh;
-        _captionDataReady = true;
+        lock (CaptionGate)
+        {
+            if (!_captionDataReady || _captionDataZh != zh)
+            {
+                string caption = CaptionText(zh);
+                _foilPhases = BuildPhases(caption.Length);
+                _prefixes = Enumerable.Range(0, caption.Length + 1).Select(length => caption[..length]).ToArray();
+                _captionDataZh = zh;
+                _captionDataReady = true;
+            }
+            return (_foilPhases!, _prefixes!, zh);
+        }
     }
 
-    static byte[,] FoilPhases { get { EnsureCaptionData(); return _foilPhases!; } }
-    static string[] Prefixes { get { EnsureCaptionData(); return _prefixes!; } }
+    internal static void ResetLocalization()
+    {
+        lock (CaptionGate)
+        {
+            _foilPhases = null;
+            _prefixes = null;
+            _captionDataReady = false;
+            _captionDataZh = false;
+        }
+    }
 
     static (string, string, float)[] BuildLayers()
     {
@@ -161,11 +173,12 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
             // The factory runs before the parser attaches the custom frame to the stock icon.
             await context.Scheduler.RunOnGameThreadAsync(() =>
             {
-                if (disposed || !lines.Contains(line)) return;
+                if (disposed || !lines.Contains(line) || line.ClientContext != context) return;
                 // A custom Frame is centered in the stock 28-wide act icon. Align the
                 // 330-wide row's left edge with that icon and its baseline one line above Life.
                 host.SetPosition((330 - 28) / 2f, 32);
                 host.SetSize(330, 27);
+                line.Bind(context);
                 line.Ready(host);
             });
         }
@@ -186,9 +199,12 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
         IUiControl? host;
         IUiWindow? row;
         ILabel? value;
+        ILabel? _captionLabel;
         ILabel[]? layers;
+        IClientContext? clientContext;
         bool triedFoil;
         bool triedBase;
+        bool? captionZh;
         bool animate;
         bool clearWhenVisible;
         bool paused;
@@ -197,6 +213,13 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
         float elapsed;
         float untilSample;
         public string ControlTypeName => ControlType;
+        internal IClientContext ClientContext => clientContext ?? context;
+
+        internal void Bind(IClientContext client)
+        {
+            clientContext = client;
+            captionZh = null;
+        }
 
         public void OnInitialize(IUiControl hostControl)
         {
@@ -229,11 +252,14 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
                     if (highlights.Any(label => label.NativeHandle == 0))
                         throw new InvalidOperationException("Native shimmer labels could not be bound.");
                 }
-                caption.Text = Caption;
+                var (_, _, zh) = CaptionSnapshot();
+                caption.Text = CaptionText(zh);
+                captionZh = zh;
                 var previous = row;
                 row = candidate;
                 candidate = null;
                 value = number;
+                _captionLabel = caption;
                 layers = highlights;
                 previous?.Dispose();
             }
@@ -264,6 +290,9 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
             if (row is null || value is null) return;
             if (rank.HasValue) value.Text = rank.Value.ToString(CultureInfo.InvariantCulture);
             row.Visible = rank.HasValue;
+            var (_, _, zh) = CaptionSnapshot();
+            if (_captionLabel is not null && (captionZh != zh || !string.Equals(_captionLabel.Text, CaptionText(zh), StringComparison.Ordinal)))
+                ApplyCaption(zh);
             animate = rank.HasValue && shimmer && layers is not null;
             clearWhenVisible = rank.HasValue && !animate && phase != SweepFrames;
             if (clearWhenVisible && row.Visible) SetPhase(SweepFrames);
@@ -272,14 +301,27 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
             paused = false;
         }
 
+        void ApplyCaption(bool zh)
+        {
+            captionZh = zh;
+            if (_captionLabel is not null) _captionLabel.Text = CaptionText(zh);
+            Array.Clear(displayed);
+            if (layers is not null)
+                foreach (var layer in layers) layer.Text = "";
+            phase = SweepFrames;
+        }
+
         public void OnDestroy()
         {
+            captionZh = null;
             panel.lines.Remove(this);
             var window = row;
             row = null;
             host = null;
             value = null;
+            _captionLabel = null;
             layers = null;
+            clientContext = null;
             animate = false;
             clearWhenVisible = false;
             // LECE invokes this before the native parent's children are released.
@@ -290,6 +332,8 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
 
         public void OnFrame(float deltaSeconds)
         {
+            bool zh = CaptionSnapshot().Zh;
+            if (captionZh != zh) ApplyCaption(zh);
             if ((!animate && !clearWhenVisible) || row is null) return;
             if (!paused)
             {
@@ -313,11 +357,13 @@ internal sealed class PrestigePanel(IClientContext context) : IDisposable
         void SetPhase(int next)
         {
             if (layers is null) return;
+            var (phases, prefixes, zh) = CaptionSnapshot();
+            if (captionZh != zh) ApplyCaption(zh);
             for (int i = 0; i < layers.Length; i++)
             {
-                byte length = FoilPhases[next, i];
+                byte length = phases[next, i];
                 if (displayed[i] == length) continue;
-                layers[i].Text = Prefixes[length];
+                layers[i].Text = prefixes[length];
                 displayed[i] = length;
             }
             phase = next;

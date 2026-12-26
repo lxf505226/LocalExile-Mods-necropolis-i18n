@@ -1,15 +1,16 @@
-﻿{
+{
   "id": "idols",
   "name": "神像",
   "description": "弗雷西亚的遗产——神像：放在神像物品栏中即可影响你打开的每一张地图的词缀物品，另有可选的 LECE 32 格神像棋盘。",
   "author": "mrnamwen",
-  "version": "1.3.9",
+  "version": "1.4.0",
   "compatibleClientVersions": [
     "0.7.3-beta",
     "0.8.0-beta",
     "0.9.0-beta",
     "0.9.1-beta",
-    "0.10.0-beta"
+    "0.10.0-beta",
+    "1.0.0"
   ],
   "kind": "feature",
   "leagues": "listed",

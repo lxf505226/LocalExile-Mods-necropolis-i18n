@@ -1,52 +1,129 @@
 using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
 
-// 双语助手（客户端）：优先 ActiveLanguage；社区汉化覆盖英文表时回退扫货币名 CJK（排除假名/谚文）；表未就绪不缓存阴性。
 namespace GameServer.Modules.Idols.Client;
 
 internal static class IdolsClientLang
 {
-    static IClientContext? _context;
-    static bool _decided, _zh;
+    static IClientContext? _context; // accessed only through Volatile.Read/Write
+    static int _state; // 0 = unknown, 1 = English/non-Chinese, 2 = Simplified Chinese
+    static int _generation;
+    static long _nextProbe; // TickCount64 gate: the fallback row scan runs at most once per 2 s
+    static int _retries;
+    const long RetryMs = 2000;
+    const int MaxRetries = 120;
+    static readonly object StateGate = new();
 
-    internal static void Init(IClientContext context) => _context = context;
+    internal static void Init(IClientContext context)
+    {
+        lock (StateGate)
+        {
+            Volatile.Write(ref _context, context);
+            Interlocked.Increment(ref _generation);
+            Volatile.Write(ref _state, 0);
+            Interlocked.Exchange(ref _nextProbe, 0);
+            Volatile.Write(ref _retries, 0);
+        }
+    }
+
+    internal static void Reset()
+    {
+        lock (StateGate)
+        {
+            Volatile.Write(ref _context, null);
+            Interlocked.Increment(ref _generation);
+            Volatile.Write(ref _state, 0);
+            Interlocked.Exchange(ref _nextProbe, 0);
+            Volatile.Write(ref _retries, 0);
+        }
+    }
 
     internal static bool IsZh()
     {
-        if (_decided) return _zh;
+        int state = Volatile.Read(ref _state);
+        if (state != 0) return state == 2;
+        long now = Environment.TickCount64;
+        long claimed = Interlocked.Read(ref _nextProbe);
+        while (true)
+        {
+            if (now < claimed) return false;
+            long prior = Interlocked.CompareExchange(ref _nextProbe, now + RetryMs, claimed);
+            if (prior == claimed) break;
+            claimed = prior;
+        }
+        int generation = Volatile.Read(ref _generation);
         try
         {
-            var tables = _context?.Game.DatTables;
-            if (tables is null) return false;
+            var tables = Volatile.Read(ref _context)?.Game.DatTables;
+            if (tables is null) return RetryOrFallback(generation);
             string lang = tables.ActiveLanguage ?? "";
-            if (lang.Contains("Chinese", StringComparison.OrdinalIgnoreCase) || lang.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-            { _decided = true; return _zh = true; }
-            if (!(lang.Length == 0 || lang.Equals("English", StringComparison.OrdinalIgnoreCase) || lang.StartsWith("en", StringComparison.OrdinalIgnoreCase)))
-            { _decided = true; return _zh = false; }
+            string trimmed = lang.Trim();
+            if (trimmed.Equals("zh-Hans", StringComparison.OrdinalIgnoreCase) || trimmed.Equals("zh-CN", StringComparison.OrdinalIgnoreCase) || trimmed.Equals("zh-SG", StringComparison.OrdinalIgnoreCase)
+                || (trimmed.Length > "zh-Hans-".Length && trimmed.StartsWith("zh-Hans-", StringComparison.OrdinalIgnoreCase) && trimmed["zh-Hans-".Length] != '-')
+                || trimmed.Equals("Simplified Chinese", StringComparison.OrdinalIgnoreCase))
+            { Publish(generation, 2); return true; }
+            bool english = trimmed.Length == 0 || trimmed.Equals("English", StringComparison.OrdinalIgnoreCase)
+                || trimmed.Equals("en", StringComparison.OrdinalIgnoreCase)
+                || (trimmed.Length > 3 && (trimmed.StartsWith("en-", StringComparison.OrdinalIgnoreCase)
+                    || trimmed.StartsWith("en_", StringComparison.OrdinalIgnoreCase)) && trimmed[3] is not ('-' or '_'));
+            if (!english)
+            {
+                // Another language (e.g. zh-Hant, ja, ko) is a firm non-Chinese answer; no need to scan rows.
+                Publish(generation, 1); return false;
+            }
             var baseTypes = tables.GetTable("BaseItemTypes");
-            if (baseTypes is null) return false;
-            bool any = false, sawCjk = false;
+            if (baseTypes is null) return RetryOrFallback(generation);
+            bool any = false, sawSimplified = false, sawTraditional = false, sawOtherScript = false;
             foreach (IDatRow row in baseTypes.Rows)
             {
-                any = true;
                 string? id = row.GetString("Id");
                 if (id is null || !id.StartsWith("Metadata/Items/Currency/", StringComparison.OrdinalIgnoreCase)
                     || id.StartsWith("Metadata/Items/Currency/Mods/", StringComparison.OrdinalIgnoreCase)) continue;
                 string? name = row.GetString("Name");
-                if (name is null) continue;
+                if (string.IsNullOrEmpty(name)) continue;
+                any = true;
                 foreach (char ch in name)
                 {
-                    if ((ch >= '\u3040' && ch <= '\u30FF') || (ch >= '\uAC00' && ch <= '\uD7AF') || (ch >= '\u1100' && ch <= '\u11FF'))
-                    { _decided = true; return _zh = false; }
+                    if (IsKanaOrHangul(ch)) sawOtherScript = true;
+                    else if (IsTraditionalOnly(ch)) sawTraditional = true;
+                    else if (IsSimplifiedOnly(ch)) sawSimplified = true;
                 }
-                foreach (char ch in name) if (ch >= '\u4E00' && ch <= '\u9FFF') { sawCjk = true; break; }
+                if (sawOtherScript || sawTraditional) break;
             }
-            if (!any) return false;
-            _decided = true;
-            return _zh = sawCjk;
+            if (!any) return RetryOrFallback(generation);
+            // Kana/Hangul and Traditional-only glyphs veto Japanese, Korean and Traditional Chinese clients:
+            // some Japanese Shinjitai glyphs also appear in the Simplified-only list.
+            bool result = sawSimplified && !sawTraditional && !sawOtherScript;
+            Publish(generation, result ? 2 : 1);
+            return result;
         }
-        catch { return false; }
+        catch { return RetryOrFallback(generation); }
     }
 
+    static bool RetryOrFallback(int generation)
+    {
+        lock (StateGate)
+        {
+            if (Volatile.Read(ref _generation) != generation) return false;
+            if (++_retries > MaxRetries) Volatile.Write(ref _state, 1);
+        }
+        return false;
+    }
+
+    static void Publish(int generation, int state)
+    {
+        lock (StateGate)
+        {
+            if (Volatile.Read(ref _generation) == generation) Volatile.Write(ref _state, state);
+        }
+    }
+
+    static bool IsKanaOrHangul(char ch) =>
+        (ch >= '\u3040' && ch <= '\u30FF') || (ch >= '\u31F0' && ch <= '\u31FF')
+        || (ch >= '\uAC00' && ch <= '\uD7AF') || (ch >= '\u1100' && ch <= '\u11FF')
+        || (ch >= '\u3130' && ch <= '\u318F') || (ch >= '\uFFA0' && ch <= '\uFFDC');
+
+    static bool IsTraditionalOnly(char ch) => "變質聖遠剝鎖賢園衛島嶼鏡遺驟異圖鑑軸賞強擊驅發銀鐵寶鑽冊驗試選擇實裝飾傳統語繁".IndexOf(ch) >= 0;
+    static bool IsSimplifiedOnly(char ch) => "货质变圣远剥锁贤园卫岛屿镜遗骤异图鉴轴赏强击驱发银铁宝钻册验试选择实装饰传统语简".IndexOf(ch) >= 0;
     internal static string T(string en, string zh) => IsZh() ? zh : en;
 }

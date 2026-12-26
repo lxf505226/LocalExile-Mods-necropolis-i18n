@@ -1,15 +1,22 @@
-// 双语助手：英文默认，language 以 zh 开头时显示中文。
 namespace LocalExile.Mods.Mercenaries326;
 
+// Server-side language switch driven by the `language` setting (strict "zh-Hans" only). Readers must snapshot
+// Zh once per operation (handlers copy it into a local) and pick a branch with a ternary, so a hot reload
+// flipping the global cannot mix languages within one reply and the unused language is never formatted.
 internal static class MercenaryLang
 {
-    internal static bool Zh;
-    internal static string T(string en, string zh) => Zh ? zh : en;
-}
-
-// 供共享根文件 Mercenaries326Messages.cs（同时编译进服务端与客户端程序集）使用：
-// 服务端侧转发到 MercenaryLang.T（服务端 language 设置）；客户端侧由 Client/Mercenaries326ClientLang.cs 提供同名实现。
-internal static class Mercenaries326ClientLang
-{
-    internal static string T(string en, string zh) => MercenaryLang.T(en, zh);
+    sealed record State(object Owner, bool SimplifiedChinese);
+    static State? state;
+    internal static bool Zh => Volatile.Read(ref state)?.SimplifiedChinese == true;
+    internal static void Own(object token, bool simplifiedChinese) =>
+        Volatile.Write(ref state, new State(token, simplifiedChinese));
+    internal static void Release(object token)
+    {
+        while (true)
+        {
+            var current = Volatile.Read(ref state);
+            if (current is null || !ReferenceEquals(current.Owner, token)) return;
+            if (ReferenceEquals(Interlocked.CompareExchange(ref state, null, current), current)) return;
+        }
+    }
 }

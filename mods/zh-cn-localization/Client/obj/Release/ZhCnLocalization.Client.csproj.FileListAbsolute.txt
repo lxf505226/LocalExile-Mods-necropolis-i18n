@@ -11,3 +11,6 @@ I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\zh-cn-l
 I:\LocalExile\LocalExile-Mods\out\build\zh-cn-localization.Client\zh-cn-localization.Client.dll
 I:\LocalExile\LocalExile-Mods\out\build\zh-cn-localization.Client\zh-cn-localization.Client.pdb
 I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\obj\Release\ref\zh-cn-localization.Client.dll
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\bin\Release\mod.json
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\bin\Release\zh-cn-localization.Client.dll
+I:\LocalExile\LocalExile-Mods\mods\zh-cn-localization\Client\bin\Release\zh-cn-localization.Client.pdb

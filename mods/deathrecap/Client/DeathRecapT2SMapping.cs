@@ -1,5 +1,3 @@
-// 繁体→简体单字映射（由 OpenCC t2s/STCharacters 生成，仅用于把游戏繁体中文怪物名转成界面简体）。
-// 不用于任何查找键或协议字段，只作用于最终显示文本。
 namespace LocalExile.Mods.DeathRecap.Client;
 
 internal static class DeathRecapT2S
@@ -29,7 +27,8 @@ internal static class DeathRecapT2S
         return map;
     }
 
-    /// <summary>把字符串中的繁体字逐字换成对应简体字；未收录字符原样保留。</summary>
+    /// <summary>Rewrites traditional glyphs to their simplified counterparts, so a traditional Chinese table still
+    /// gives Simplified Chinese monster names. Ambiguous single-glyph pairs (for example 乾 to 干) convert here.</summary>
     internal static string Convert(string? text)
     {
         if (string.IsNullOrEmpty(text)) return text ?? string.Empty;

@@ -374,11 +374,12 @@ public sealed partial class Mercenaries326Mod : IMod, IDisposable
                 $"goldenGlory={OnOff(s.EnableGoldenGlory)}, loyalBodyguard={OnOff(s.EnableLoyalBodyguard)}, " +
                 $"bestowedKnighthood={OnOff(s.EnableBestowedKnighthood)}, legendaryArms={OnOff(s.EnableLegendaryArmsDamageBonus)}, " +
                 $"luminarySmallNodes={OnOff(s.EnableLuminarySmallNodes)}",
-                $"设置：uniqueBodyArmour={OnOff(s.AllowUniqueBodyArmour)}, spawnInAllZones={OnOff(s.SpawnInAllZones)}, " +
-                $"scaleMapMercenaryLevelToPlayer={OnOff(s.ScaleMapMercenaryLevelToPlayer)}, nobleBloodPenalty={OnOff(s.EnableNobleBloodDamagePenalty)}, oathOfFealty={OnOff(s.EnableOathOfFealty)}, " +
-                $"goldenGlory={OnOff(s.EnableGoldenGlory)}, loyalBodyguard={OnOff(s.EnableLoyalBodyguard)}, " +
-                $"bestowedKnighthood={OnOff(s.EnableBestowedKnighthood)}, legendaryArms={OnOff(s.EnableLegendaryArmsDamageBonus)}, " +
-                $"luminarySmallNodes={OnOff(s.EnableLuminarySmallNodes)}"),
+                // The zh-Hans line uses descriptive names instead of the raw config keys; the English line keeps them.
+                $"设置：允许传奇胸甲={OnOff(s.AllowUniqueBodyArmour)}；全区域刷新={OnOff(s.SpawnInAllZones)}；" +
+                $"地图佣兵等级随玩家={OnOff(s.ScaleMapMercenaryLevelToPlayer)}；贵族之血伤害惩罚={OnOff(s.EnableNobleBloodDamagePenalty)}；效忠誓言={OnOff(s.EnableOathOfFealty)}；" +
+                $"金色荣光={OnOff(s.EnableGoldenGlory)}；忠诚保镖={OnOff(s.EnableLoyalBodyguard)}；" +
+                $"受封骑士={OnOff(s.EnableBestowedKnighthood)}；传奇之兵伤害加成={OnOff(s.EnableLegendaryArmsDamageBonus)}；" +
+                $"光耀小点={OnOff(s.EnableLuminarySmallNodes)}"),
             MercenaryLang.T("Commands: /merc326 status | /merc326 hire [join|reserve] | /merc326 exile [replace <attr>] | /merc326 equip [1-3]", "命令：/merc326 status | /merc326 hire [join|reserve] | /merc326 exile [replace <attr>] | /merc326 equip [1-3]"));
         return player.Commands!.Reply(text);
     }

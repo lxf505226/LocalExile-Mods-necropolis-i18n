@@ -37,9 +37,8 @@ public sealed class TopTierOnlyMod : IMod
     {
         var loaded = mod.Settings<SettingsModel>();
         _settings = loaded;
-        // The description shown in /commands and chat is player-facing, so it follows the language the setting
-        // names; the command names themselves (/tto, /tto_toggle) stay the same in both languages.
-        bool loadZh = IsSimplifiedChinese(loaded.Language);
+        // The registered usage stays English: ChatCommands shares that one string with /commands, /com, the
+        // exception replies and the CLI JSON. Player-facing text follows the language setting in the replies below.
         string id = mod.Manifest.Id;
         GameEvents.CurrencyCrafted.Add(id, ctx =>
         {
@@ -58,8 +57,7 @@ public sealed class TopTierOnlyMod : IMod
         });
         GameEvents.MessagesHandled.Add(id, AfterMessages);
 
-        GameEvents.Command(id, "tto",
-            loadZh ? "/tto (显示[仅顶级]设置)" : "/tto (Show Top Tier Only settings)",
+        GameEvents.Command(id, "tto", "/tto (Show Top Tier Only settings)",
             (conn, _) => conn.Commands!.Reply(RenderStatus(_settings)));
 
         void Toggle(string name, string labelEn, string labelZh, Func<SettingsModel, bool> get, Func<SettingsModel, bool, SettingsModel> set)

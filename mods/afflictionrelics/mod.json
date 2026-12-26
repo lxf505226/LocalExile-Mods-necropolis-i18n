@@ -1,7 +1,7 @@
 {
   "id": "afflictionrelics",
-  "name": "Affliction Relics",
-  "description": "Brings back Affliction's That Which Was Taken and Wildwood charms as natural drops (charm sockets come with the Wildwood Primalist).",
+  "name": "迷虫之雾遗物",
+  "description": "让迷虫之雾的「剥夺之念」与荒林咒符作为自然掉落回归（咒符插槽随荒林原初者一并开启）。",
   "author": "Gerden",
   "version": "1.0.7",
   "compatibleClientVersions": [

@@ -1,7 +1,7 @@
 {
   "id": "harvestheartofthegrove",
-  "name": "Heart of the Grove",
-  "description": "The 3.13 Heart of the Grove: on rare occasions a map's Sacred Grove holds Oshabi's encounter instead of crops.",
+  "name": "古灵庄园之心",
+  "description": "3.13 的古灵庄园之心：地图的古灵庄园里偶尔不是作物，而是欧莱娜的遭遇战。",
   "author": "mrnamwen",
   "version": "1.1.6",
   "compatibleClientVersions": [

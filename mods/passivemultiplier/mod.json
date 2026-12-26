@@ -1,7 +1,7 @@
 {
   "id": "passivemultiplier",
-  "name": "Passive Multiplier",
-  "description": "Separate multipliers for every passive point source: the passive skill tree, ascendancy, the Atlas tree, Wildwood ascendancy and the Genesis Tree.",
+  "name": "天赋倍率",
+  "description": "为每种天赋点来源分别设置倍率：天赋树、升华、异界天赋树、荒林升华与起源之树。",
   "author": "Qblolz",
   "version": "1.0.3",
   "compatibleClientVersions": [

@@ -1,7 +1,7 @@
 {
   "id": "thirdringslot",
-  "name": "Third Ring Slot",
-  "description": "Gives every character the third ring slot, the stat The Unseen Hand ascendancy passive grants.",
+  "name": "第三戒指位",
+  "description": "给每个角色开放第三个戒指位，即「无形之手」升华天赋所提供的属性。",
   "author": "Qblolz",
   "version": "1.2.3",
   "compatibleClientVersions": [

@@ -1,7 +1,7 @@
 {
   "id": "legacydrops",
-  "name": "Legacy Drops",
-  "description": "Opt-in legacy and owner-directed drop policies: retired/legacy uniques on bosses, Delve/Mirage substitutes, shipping specials, Rotting Legion on Blighted maps, and half-weight quality currency.",
+  "name": "遗留掉落",
+  "description": "可选的遗留与服主自定义掉落策略：首领上的退役/遗留传奇、探险与沙海幻境替代掉落、货运特典、菌潮地图上的腐朽军团，以及减半权重的品质通货。",
   "author": "Qblolz",
   "version": "1.0.3",
   "compatibleClientVersions": [

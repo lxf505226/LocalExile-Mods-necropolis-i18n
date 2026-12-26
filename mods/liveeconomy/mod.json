@@ -1,7 +1,7 @@
 {
   "id": "liveeconomy",
-  "name": "Live Economy",
-  "description": "Faustus's Currency Exchange as a live market: the official Path of Exile leagues' prices, a spread, depth, and orders that fill with time.",
+  "name": "实时经济",
+  "description": "把浮士德的通货兑换变成实时市场：沿用官方流放之路赛季的价格、价差、深度与随时间成交的订单。",
   "author": "JetStream",
   "version": "1.3.3",
   "compatibleClientVersions": [

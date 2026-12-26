@@ -98,6 +98,23 @@
 | Vaal Gem Max | 瓦尔宝石满配 | ② 模组名 |
 | Zoom | 缩放 | ② `ZoomMod.cs:196` |
 
+
+## 仅顶级（toptieronly）
+
+| 英文 | 中文 | 来源 |
+|---|---|---|
+| Status | 启用状态 | ② `TopTierOnly.cs:96` |
+| Currency tiers | 通货等阶 | ② `TopTierOnly.cs:98` |
+| Ground tiers | 掉落等阶 | ② `TopTierOnly.cs:100` |
+| Currency rolls | 通货词缀数值 | ② `TopTierOnly.cs:102` |
+| Ground rolls | 掉落词缀数值 | ② `TopTierOnly.cs:104` |
+| Crafting bench | 工艺台 | ② `TopTierOnly.cs:106` |
+| Uniques | 传奇 | ② `TopTierOnly.cs:108` |
+| Implicits | 固定词缀 | ② `TopTierOnly.cs:110` |
+| Base percentile | 基底防御百分位 | ② `TopTierOnly.cs:112` |
+| Exclude maps | 排除地图 | ② `TopTierOnly.cs:114` |
+| Mod Base / Max Rolls / Exclude | 词缀来源 / 满数值 / 排除 | ③ ⚠（分组标题） |
+
 ## 维护流程
 
 1. 新增或修改玩家可见中文：先在**本表**找到对应词条；没有就补一行并写明来源级别。

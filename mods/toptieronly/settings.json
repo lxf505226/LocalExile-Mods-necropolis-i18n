@@ -8,20 +8,20 @@
         "enabled": {
           "type": "bool",
           "default": true,
-          "label": "Status",
-          "description": "Master switch to enable or disable the entire Top Tier Only mod (/tto_toggle)."
+          "label": "启用状态",
+          "description": "对应 /tto_toggle。"
         },
         "craftItems": {
           "type": "bool",
           "default": true,
-          "label": "Using Currency",
-          "description": "Forces currency orbs (Alchemy, Alteration, Transmutation, Chaos, Regal, Exalted, etc.) on Magic/Rare items to roll the highest possible modifier tier allowed by the Item Level (/tto_items)."
+          "label": "通货等阶",
+          "description": "对应 /tto_items。"
         },
         "applyToGroundDrops": {
           "type": "bool",
           "default": false,
-          "label": "On Drop Ground Loot",
-          "description": "Upgrades explicit modifiers on Magic/Rare items dropped on the ground to the highest possible tier allowed by the Item Level (/tto_drops)."
+          "label": "掉落等阶",
+          "description": "对应 /tto_drops。"
         }
       }
     },
@@ -32,38 +32,38 @@
         "maxRollsCurrency": {
           "type": "bool",
           "default": false,
-          "label": "Currency",
-          "description": "Maximizes numeric stat rolls (like a built-in Divine Orb) on Magic/Rare items when crafting with currency orbs (/tto_maxroll)."
+          "label": "通货词缀数值",
+          "description": "对应 /tto_maxroll。"
         },
         "maxRollsGroundDrops": {
           "type": "bool",
           "default": false,
-          "label": "On Drop Ground Loot",
-          "description": "Maximizes numeric stat rolls on Magic/Rare items dropped on the ground (/tto_drops_maxroll)."
+          "label": "掉落词缀数值",
+          "description": "对应 /tto_drops_maxroll。"
         },
         "perfectCraftingBench": {
           "type": "bool",
           "default": true,
-          "label": "Crafting Bench",
-          "description": "Maximizes newly observed crafted modifiers on the same bench item (/tto_bench)."
+          "label": "工艺台",
+          "description": "对应 /tto_bench。"
         },
         "maxUniqueRolls": {
           "type": "bool",
           "default": true,
-          "label": "Unique",
-          "description": "Maximizes numeric values on Unique item explicit modifiers when rolled with currency or dropped (/tto_uniques)."
+          "label": "传奇",
+          "description": "对应 /tto_uniques。"
         },
         "maxImplicitRolls": {
           "type": "bool",
           "default": true,
-          "label": "Implicit",
-          "description": "Maximizes numeric values on Implicit modifiers (base, Vaal corrupted, Synthesis, etc.) when crafted or dropped (/tto_implicits)."
+          "label": "固定词缀",
+          "description": "对应 /tto_implicits。"
         },
         "maxBasePercentile": {
           "type": "bool",
           "default": true,
-          "label": "Base Item Percentile",
-          "description": "Maximizes base defence percentile rolls (Armour, Evasion, Energy Shield, Ward) when using a Sacred Orb, and on ground drops when ground loot options are active (/tto_base)."
+          "label": "基底防御百分位",
+          "description": "对应 /tto_base。"
         }
       }
     },
@@ -74,8 +74,8 @@
         "excludeMaps": {
           "type": "bool",
           "default": true,
-          "label": "Exclude Maps",
-          "description": "Prevents Top Tier Only and Max Roll rules from affecting Maps (/tto_maps)."
+          "label": "排除地图",
+          "description": "对应 /tto_maps。"
         }
       }
     },

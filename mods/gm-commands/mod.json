@@ -1,6 +1,6 @@
 {
   "id": "gm-commands",
-  "name": "GM 命令",
+  "name": "GM 指令",
   "description": "开发与测试用聊天命令：传送、物品、怪物、经验、任务旗标、测试命中与协议探测。",
   "author": "LocalExile",
   "version": "1.9.0",

@@ -90,7 +90,9 @@ internal sealed class NativeBridgeProtocol
         if (!requester.SupportsStructuredRecap) return false;
         requester.HasPlugin = true;
         if (lastRecap(player) is { } last)
-            await SendRecapAsync(player, last).ConfigureAwait(false);
+            // A request only reopens or refreshes the panel, so it must not look like a fresh death: the client
+            // writes the one-line chat summary for OpenPanel = false only.
+            await SendRecapAsync(player, last with { OpenPanel = true }).ConfigureAwait(false);
         return true;
     }
 

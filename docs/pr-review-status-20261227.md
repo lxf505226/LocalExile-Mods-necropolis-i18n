@@ -115,3 +115,41 @@ siphon-orb / spectremanager / stashqol）—— 因为这些模组在上游已�
 - 若以后要改这几个模组，前置条件是先从上游历史取回它们的 `Client/*.csproj` 与
   `Directory.Build.props`（`git show 832a131^:mods/spectremanager/Client/SpectreManager.Client.csproj`
   可取出），再重跑构建。
+
+## 注册 usage 中文残留：13 处（2026-12-27 第 49 轮实机 `/commands` 抓出来的）
+
+上一轮我用 `.Add("cmd", …)` 一种形态扫描，得出「0 处中文 usage」——**那个结论是错的**，
+漏掉了 `GameEvents.Command(id, "cmd", …)` 这种注册形态。补全形态后重扫（135 个注册）：
+
+| 模组 | 文件:行 | 形态 |
+|---|---|---|
+| afflictionrelics | `Server/AfflictionRelicsMod.cs:100,117` | `T("/…", "/…（中文）")` |
+| crucible | `Server/CrucibleModule.cs:73` | `CrucibleLang.T(…)` |
+| forbiddencrafting | `Server/ForbiddenCraftingMod.cs:138` | 纯中文串拼接 |
+| necropolis | `Server/NecropolisMorgueUI.cs:82` | `NecropolisLang.T(…)` |
+| passiveloadouts | `Server/PassiveLoadoutsMod.cs:48` | `LoadoutLang.T(…)` |
+| siphon-orb | `Server/SiphonOrbMod.cs:123` | `SiphonLang.T(…)` |
+| spectremanager | `Server/SpectreManagerMod.cs:39` | `SpectreLang.T(…)` |
+| survivors | `Server/SurvivorsRun/SurvivorsRunModule.cs:16` | `SurvivorsLang.T(…)` |
+| toptieronly | `Server/TopTierOnly.cs:61` | `loadZh ? "…中文…" : "…"` |
+| uniquetracker | `Server/UniqueTrackerMod.cs:77` | 中英混排串 |
+| vaalgemmax | `Server/vaalgemmaxmod.cs:54` | `loadZh ? "…中文…" : "…"` |
+| zoom | `Server/ZoomMod.cs:75` | `zh ? "…中文…" : "…"` |
+
+重要区分：**PR 分支上的 crucible / toptieronly / vaalgemmax / zoom / survivors 已经改成单语言英文**
+（审阅员在 `100f08a552` / `613fa70c70` / `c391f14417` 上逐条确认过 closed）；
+**本地主仓 `zh-cn` 还停在旧版本**，所以实机 `/commands` 仍会看到 `afflictionrelics（…中文…）`。
+
+未在本轮改动的原因：这 7 个模组（afflictionrelics / forbiddencrafting / necropolis / passiveloadouts /
+siphon-orb / spectremanager / uniquetracker）里，有 6 个是上一轮记录的「上游已移除、无 csproj、无法构建验收」；
+`afflictionrelics` / `necropolis` / `uniquetracker` 的构建情况待核。**改了没法验收就不改**。
+
+### 第 49 轮实机证据（#243 / #244 的 post-fix live smoke）
+
+`zh-Hans` 模式下、部署分支构建（toptieronly `1.6.2`、vaalgemmax `1.1.2`）后实测：
+
+- `/commands`（page 1/21）全部注册 usage 英文；
+- `/com tto` → `/tto (Show Top Tier Only settings)`；`/tto` 回执中文 + 10 个 `/tto_*` 命令名英文；
+- `/com vgm` → `/vgm (Show Vaal Gem Max settings)`。
+
+已写回两个 PR 正文与评论。

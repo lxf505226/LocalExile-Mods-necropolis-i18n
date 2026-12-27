@@ -1,0 +1,55 @@
+# PR 整改终态台账（2026-12-27）
+
+> 范围：`LocalExile/LocalExile-Mods` 上属于本分支集的 PR + LECE `#103`。
+> 审核依据：`mrnamwen` / `evrydayjunglist` 两轮 Required。非本分支（`#192` / `#201` / `#203`，来自他人 fork）不计入。
+
+## 一、分支与远端 head（`lxf505226/LocalExile-Mods-necropolis-i18n`）
+
+| PR | 分支 | 远端 head | 本地是否已推 |
+|---|---|---|---|
+| #209 zoom | `zoom-i18n` | `bae37eadd` | ✅ 已合并 |
+| #212 deathrecap | `deathrecap-i18n` | `0b0d6a635` | ✅ |
+| #214 gm-commands | `gm-commands-i18n` | `456a7245f` | ✅ |
+| #215 idols | `idols-i18n` | `ab9a6b8e7` | ✅ |
+| #217 mercenaries326 | `mercenaries326-i18n` | `45d76cabb` | ✅ |
+| #218 overlay | `overlay-i18n` | `c344d7c25` | ✅ |
+| #221 prestige | `prestige-i18n` | `74ac38da4` | ✅ |
+| #222 sentinel | `sentinel-i18n` | `d438e8abe` | ✅ |
+| #227 survivors | `survivors-i18n` | `c9c047e8c` | ✅ |
+| #230 crucible | `crucible-i18n` | `100f08a55` | ✅ |
+| #243 toptieronly | `toptieronly-usage` | `613fa70c7` | ✅ |
+| #244 vaalgemmax | `vaalgemmax-usage` | `c391f1441` | ✅ |
+
+## 二、逐 PR 状态
+
+| PR | 代码/文档 Required | 构建 | 实机 | 仍缺 |
+|---|---|---|---|---|
+| #209 | ✅ | ✅ | ✅ | 无（已合并） |
+| #212 | ✅ SemVer 混版本修复（`SupportsClientChatSummary` + `minVersion 1.3.4`） | 0W/0E | 🟡 部分 | 带减益的死亡、长名字折行、英文客户端 `/recap` |
+| #214 | ✅ 全部 5 条 | 0W/0E 1.9.2 | ✅ **全抓**（珠宝 / `/stash` / 持物） | 仓库页签名仍英文（服务端下发，待裁定） |
+| #215 | ✅ 文档 1 条 | 0W/0E 1.4.1 | ✅ `/com idols` 已确认 | 红色非法槽悬停、稀有限制 toast（**已申请豁免**） |
+| #217 | ✅ 文档 1 条 | 0W/0E 1.3.2 | 🟡 部分 | EXILE 面板 + hire/exile/equip（**已申请豁免**） |
+| #218 | ✅ 文档 1 条 | 0W/0E 1.1.1 | ✅ `/com overlay` 已确认 | 缩放拖拽 / 清单重载 / CJK 图集（**已申请豁免**） |
+| #221 | ✅ | ✅ | ✅ 转生全流程 + Rank 面板字幕/微光 | 无 |
+| #222 | ✅ 全部 7 条（含 `HASH32` 索引、语言探测、边界、锁范围） | 0W/0E 0.4.12 | 🟡 命令面已抓 | 合成窗口候选列表、重组器、稀有物品渲染（**缺 Power Core 物品名**） |
+| #227 | ✅ 文档与证据 | ✅ | 🟡 首领现身/仆从/停止回执已抓 | 首领击杀行（**已申请豁免**）；fork CI 已不存在 |
+| #230 | ✅ 本轮修好 usage 本地化违规 | 0W/0E 1.4.1 | 🟡 `/crucible open` 回执已抓 | Geode / 熔岩矿石拒绝（**缺物品名**） |
+| #243 | ✅ 文档去「恒双语」 | 0W/0E 1.6.2 | 🟡 | 实机冒烟 |
+| #244 | ✅ | 0W/0E 1.1.2 | 🟡 | 实机冒烟 |
+| LECE #103 | ✅ 大部分 | ✅ | 🟡 | `hkyt.ttf` 缺失客户端、内置 Mod Settings 页签 |
+
+## 三、本轮（第 40 轮）做的收口动作
+
+1. `ls-remote` 复核 27 个远端分支，**12 个 PR 分支的 head 与本地最后一次推送逐一吻合**，无漏推。
+2. 第 39 轮发现的规范违规已修：`/crucible` 注册 usage 曾被 `CrucibleLang.T(...)` 本地化（游戏内 `/com crucible` 回中文），改为纯英文（`100f08a`，1.4.1）。
+
+## 四、需要审核员或用户拍板才能继续的项
+
+| 项 | 卡在哪 |
+|---|---|
+| #222 合成窗口 / 稀有物品渲染 | 需要 Power Core / Recombinator 的 `BaseItemTypes` 名；`/item` 对这些名字均回「没有物品类型」，`Power Core` 静默无回执 |
+| #230 Geode / 熔岩矿石拒绝 | 同上，`Geode` / `Lava Ore` 解析不出 |
+| #214 仓库页签名 | 服务端下发的页签名（`Premium` / `Loot` / …），翻译等于造名字，需裁定 |
+| #217 EXILE 面板 | 需要 3.29.3d 上打开 `EncounterMercenaryLoadout` 的交互方式；已列出 9 类尝试 |
+| #215 / #218 / #227 | 面板/拖拽类交互在本环境的窗口消息输入下无法驱动，已申请豁免 |
+| #212 英文客户端 `/recap` | 需把客户端语言切到 English 后重启（约 10 分钟一轮），未做 |

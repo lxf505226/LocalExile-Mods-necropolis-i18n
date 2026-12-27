@@ -169,7 +169,7 @@ static partial class SurvivorsSkills
             SurvivorsChoiceKind.NewSkill => SurvivorsLang.T(() => $"New skill: {name}", () => $"新技能：{gem}"),
             SurvivorsChoiceKind.SkillRank => SurvivorsLang.T(() => $"{name} -> rank {run.RankOf(choice.Index) + 1}", () => $"{gem} -> 等阶 {run.RankOf(choice.Index) + 1}"),
             SurvivorsChoiceKind.Support => SurvivorsLang.Zh ? $"{gem} -> {gemTarget}" : $"{name} -> {target}",
-            SurvivorsChoiceKind.Blessing => SurvivorsLang.T(() => $"{name} -> level {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}", () => $"{name} -> 等级 {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}"),
+            SurvivorsChoiceKind.Blessing => SurvivorsLang.T(() => $"{name} -> level {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}", () => $"{gem} -> 等级 {run.BlessingLevel((SurvivorsBlessing)choice.Index) + 1}"),
             SurvivorsChoiceKind.Item => SurvivorsLang.Zh ? $"传奇：{name}" : $"Unique: {name}",
             SurvivorsChoiceKind.Heal => SurvivorsLang.T(() => "Healthstone: restores all life", () => "生命石：恢复全部生命"),
             _ => name,

@@ -154,3 +154,42 @@
    - `settings.json` 的每个 `label` / `description` / `options[].label` 含中文。
 4. **复发提醒**：启动器里「重新安装 / 更新模组」会把上游英文元数据重新铺回，
    届时需要再跑一遍同步脚本。
+
+## 译名来源优先级（用户 2026-12-27 裁定，长期适用）
+
+1. **优先用腾讯客户端（官方简中）的原文**：客户端自带数据表 `mods/zh-cn-localization/client-assets/data/Simplified Chinese/*.datc64`（含 `clientstrings.datc64`）。
+2. 表里没有整句时，**用腾讯的词条逐词拼译**，不得自造术语。
+   译料库：`I:\LocalExile\zhcn-localization\tm_simple.json`（85,348 条，键为英文原文小写）。
+3. 两者都拿不到 → 保留英文并在 PR 正文/台账写明原因，**禁止臆造**。
+
+已核对的腾讯原文示例（可直接引用）：
+
+| 英文原文 | 腾讯简中 |
+|---|---|
+| `your inventory is full. please stash or discard items to make room` | 你的背包已满，请堆叠或丢弃物品来获得更多空间。 |
+| `not enough space to accept this trade` | 没有足够的空间来完成交易 |
+| `insufficient currency type` | 没有足够的通货 |
+| `not enough portals for entry.` | 时空之门不足，无法进入。 |
+
+### 服务端核心英文散文（模组语言开关管不到）
+
+`LocalExile` 服务端核心（`Path-of-Exile/Modules/**`）**没有语言机制**：全核心 grep
+`SimplifiedChinese` / `Language` **0 命中**。因此核心自己发出的聊天散文恒为英文，模组的
+`language` 设置无法影响它。
+
+2026-12-27 实测统计：核心内英文 `Reply("…")` 散文共 **38 条**，例如
+
+- `Core/Game/World/Travel.cs:1329` `You cannot travel to your Hideout from here.`
+- `Core/Game/World/Travel.cs:1374` `Player not found.`
+- `Core/Game/World/HideoutEditing.cs:41` `You must be in your own hideout to save its layout.`
+- `Core/Game/Item/ExpandedInventory.cs:50` `Extra backpack is in recovery mode: …`
+- `Core/Vendors/VendorsFeature.cs:384` `Unable to buy: check the price, inventory space and available stock.`
+
+`Unable to buy` 这一句腾讯客户端**没有整句**，按规则②拼译为：
+**`无法购买：请检查价格、背包空间与商人库存。`**（待用户选定落地方式后生效）
+
+两种落地方式（未决）：
+
+- **A**：给核心新增语言判断，把这 38 条改中文 —— 改动落在核心，会与上游分叉。
+- **B**：能对上客户端 `ClientStrings` / `ItemError` 行的改发**客户端自带文案**（与 crucible 的
+  Magmatic Ore 修复同一手法），对不上的句子只能退回 A。

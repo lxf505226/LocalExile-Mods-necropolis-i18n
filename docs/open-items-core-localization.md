@@ -142,3 +142,21 @@ B 的判据（已核实）：能表达成 `ItemError` 码、经 `ctx.ErrorCode` 
 
 - 立项第一项（38 条核心英文散文）→ **只能走 A**，B 不适用；文案已按腾讯词条定稿。
 - 客户端**可以补/改** `ClientStrings` 行，但只对**能按行号显示的通道**（ItemError 等）有意义。
+
+### B 路线已实机验证（2026-12-27，crucible 1.4.3）
+
+`crucible` 的熔岩矿材拒绝就是 B 路线的活样本：模组设 `ctx.Refusal` + `ctx.ErrorCode = 0x1902`，
+宿主（`Items.cs:3348-3352`）见 `ErrorCode` 非空即 `SendItemError`，客户端用**自己的字符串**渲染：
+
+```
+20:45:46.066 <= 0x0071 use Magmatic Ore on item 826: refused, 无法对此物品使用熔岩矿材。
+20:45:46.068 => 0x0018 Failed to apply item: Target is unmodifiable.: 00180096FFFF...
+20:45:46.068 => 0x0263 item 2 refused (0x1902): 02638A237E3D...
+```
+
+要点：`0x0018` 的文案由**客户端**决定，`zh-Hans` 下显示官方中文，没有臆造；`0x0263` 回显 `0x1902` 让客户端画错误框。
+修复前同一动作只有 `refused, ...` 日志、屏幕无提示。
+
+**测试前提**（踩过一次）：`crucible` 是 `"leagues": "listed"`，`GameEvents.Subscribers(player)` 按
+`Program.LeagueFor(player)` 过滤（`GameEvents.cs:213-226`）。在**非 Crucible 联盟**的角色上测，会得到
+`not handled`（处理器根本没跑），看起来像修复失效。

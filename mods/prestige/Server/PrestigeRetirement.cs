@@ -172,7 +172,7 @@ public static class PrestigeRetirement
                 int match = allowance.FindIndex(candidate => item.Type == candidate.Type &&
                     item.StackSize <= candidate.StackSize && SameStarter(item, candidate, type.Class));
                 if (match < 0)
-                    return (zh ? $"转生前请先存放或移除 {type.Name}（物品栏 {row}）。请检查装备、武器切换栏、药剂、珠宝、宝石、背包与鼠标光标。" : $"Store or remove {type.Name} (inventory {row}) before retiring. Check your gear, weapon swap, flasks, jewels, gems, bags and cursor.");
+                    return (zh ? $"转生前请先存放或移除 {NamesZh.Name(type.Name)}（物品栏 {row}）。请检查装备、武器切换栏、药剂、珠宝、宝石、背包与鼠标光标。" : $"Store or remove {type.Name} (inventory {row}) before retiring. Check your gear, weapon swap, flasks, jewels, gems, bags and cursor.");
                 int left = allowance[match].StackSize - item.StackSize;
                 if (left == 0) allowance.RemoveAt(match);
                 else allowance[match] = allowance[match] with { StackSize = (ushort)left };

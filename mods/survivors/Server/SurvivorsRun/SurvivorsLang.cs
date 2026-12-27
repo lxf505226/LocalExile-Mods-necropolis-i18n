@@ -9,7 +9,6 @@ internal static class SurvivorsLang
     static readonly AsyncLocal<bool?> Scoped = new();
 
     internal static bool Zh => Scoped.Value ?? Volatile.Read(ref state)?.SimplifiedChinese == true;
-    internal static string T(string en, string zh) => Zh ? zh : en;
     internal static string T(Func<string> en, Func<string> zh) => Zh ? zh() : en();
 
     internal static void Own(object token, bool simplifiedChinese) =>

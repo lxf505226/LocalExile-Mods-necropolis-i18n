@@ -284,7 +284,7 @@ static partial class SurvivorsRunRules
             var lines = new List<string>
             {
                 (zh ? "--- 幸存者曲线（14 -> 220 怪群，生命 x6，伤害 x3，DPS 威胁，每分钟一个首领）---" : "--- Survivors curve (14 -> 220 horde, x6 life, x3 damage, DPS threat, a boss a minute) ---:"),
-                (zh ? " 时间   怪群   怪物生命        怪物伤害        首领生命  首领经验  等阶伤害" : " time   horde  monster life  monster damage  boss life  boss xp  rank damage"),
+                (zh ? " 时间  怪群  怪物生命       怪物伤害       首领生命  首领经验  等阶伤害" : " time   horde  monster life  monster damage  boss life  boss xp  rank damage"),
             };
             for (int step = 0; step <= 7; step++)
             {
@@ -297,7 +297,7 @@ static partial class SurvivorsRunRules
                 lines.Add($"{SurvivorsClock(t)}  {SurvivorsRules.TargetAlive(t),5}  " +
                     $"x{SurvivorsRules.MonsterLifeScale(t) * SurvivorsRules.EnemyLifeMultiplier:0.00}          " +
                     $"x{SurvivorsRules.MonsterDamageScale(t) * SurvivorsRules.EnemyDamageMultiplier:0.00}          " +
-                    $"x{SurvivorsRules.BossLifeRatio(stage),5:0.00}  +{SurvivorsRules.BossExperience(stage),4}  {rank}");
+                    $"x{SurvivorsRules.BossLifeRatio(stage),8:0.00}  +{SurvivorsRules.BossExperience(stage),8}  {rank}");
             }
             if (roster is { } area)
                 lines.Add((zh ?
@@ -386,7 +386,7 @@ static partial class SurvivorsRunRules
             string wanted = string.Join(' ', args.Skip(1)).Trim();
             if (wanted.Length == 0 || UniquesFor(player).Create(wanted, AreaRng(player)) is not { } unique)
             {
-                await player.Commands!.Reply((zh ? "用法：/survivors unique <名称>，例如 /survivors unique The Searing Touch。" : $"Usage: /survivors unique <name>, e.g. /survivors unique The Searing Touch."));
+                await player.Commands!.Reply((zh ? "用法：/survivors unique <名称>，例如 /survivors unique The Searing Touch。" : "Usage: /survivors unique <name>, e.g. /survivors unique The Searing Touch."));
                 return;
             }
             bool equipped = await SurvivorsEquip(player, unique);
@@ -529,13 +529,13 @@ static partial class SurvivorsRunRules
             }
             offer = "\n" + string.Join("\n", lines);
         }
-        await player.Commands!.Reply((zh ?
+        await player.Commands!.Reply(zh ?
             $"--- 幸存者 ---\n{SurvivorsClock(run.Elapsed)}，阶段 {StateOf(player).Stage + 1}/{SurvivorsLevels.Length}，" +
             $"击杀 {run.Kills}，对局等级 {run.Level}，技能 {run.Skills.Count} 个，待选 {run.PendingChoices} 项，" +
             $"怪群数量上限 {run.TargetAlive}/{run.MaxAlive}。" + offer :
             $"--- Survivors ---\n{SurvivorsClock(run.Elapsed)}, stage {StateOf(player).Stage + 1}/{SurvivorsLevels.Length}, " +
             $"{run.Kills} kills, run level {run.Level}, {run.Skills.Count} skill(s), {run.PendingChoices} choice(s) waiting, " +
-            $"horde up to {run.TargetAlive} of {run.MaxAlive}." + offer));
+            $"horde up to {run.TargetAlive} of {run.MaxAlive}." + offer);
     }
 
     internal static async Task RunSurvivors(Player player,

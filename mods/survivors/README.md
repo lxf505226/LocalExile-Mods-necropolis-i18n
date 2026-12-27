@@ -40,4 +40,4 @@ of the three module ids, and `SurvivorsSkillsModule.LoadData()` called once.
 
 ## Language
 
-Server chat replies and notices default to English. Set the `language` setting to `zh-Hans` for Simplified Chinese, or `en` for English. Only `en` and `zh-Hans` are accepted; other tags are rejected by `ModSettings`, logged, and fall back to `en`. This is a server-only mod: logs and the client interface stay in English.
+Server chat replies and notices default to English. Set the `language` setting to `zh-Hans` for Simplified Chinese, or `en` for English. Only `en` and `zh-Hans` are accepted; other tags are rejected by `ModSettings`, logged, and fall back to `en`. This is a server-only mod: logs and the client interface stay in English. Saving the setting reloads Survivors and ends an active run without a message.

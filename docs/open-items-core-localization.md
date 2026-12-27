@@ -51,7 +51,11 @@
 | **A** | 给核心新增语言判断（账号/模组设置里读），把 38 条改中文 | 改动落在 `Path-of-Exile` 核心，与上游分叉，每次更新上游要重打补丁 |
 | **B** | 能对上客户端 `ClientStrings` / `ItemError` 行的，改发**客户端自带文案**（与 `crucible` 的 Magmatic Ore 修复同一手法：设 `ctx.ErrorCode`） | 不用核心语言机制，玩家看到腾讯官方中文；对不上行的句子只能退回 A |
 
-建议：**B 优先、A 兜底**；先做高频的 `Unable to buy`。
+**用户裁定（2026-12-27）：B 优先，B 不适用的走 A。**
+
+B 的判据（已核实）：能表达成 `ItemError` 码、经 `ctx.ErrorCode` 让客户端自己查行的，走 B；
+聊天散文（`InstanceChat.ChatLine(string)`，发不了行号）一律走 A。
+先做高频的 `Unable to buy`。
 
 ---
 

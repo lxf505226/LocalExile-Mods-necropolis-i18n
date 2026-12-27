@@ -346,7 +346,7 @@ static partial class SurvivorsRunRules
             int index = heraldCatalog.ToList().FindIndex(s => s.Kind == SurvivorsSkillKind.Herald);
             if (index < 0) { await player.Commands!.Reply((zh ? "目录中没有捷技能。" : "No Herald skill gem in the catalogue.")); return; }
             heraldRun.Learn(index);
-            await player.Commands!.Reply((zh ? $"已学会 {heraldCatalog[index].Name}（捷技能，开发）。" : $"Learned {heraldCatalog[index].Name} (herald, dev)."));
+            await player.Commands!.Reply((zh ? $"已学会 {SurvivorsNames.Gem(heraldCatalog[index].Name) ?? heraldCatalog[index].Name}（捷技能，开发）。" : $"Learned {heraldCatalog[index].Name} (herald, dev)."));
             await SendSkills(player);
             await SendSkillBar(player);
             await SurvivorsPublishHeralds(player, heraldRun, heraldCatalog);
@@ -376,7 +376,7 @@ static partial class SurvivorsRunRules
                 return;
             }
             await player.Commands!.Reply(linked.Link(target, support)
-                ? (zh ? $"已将 {linkCatalog[support].Name} 连接到 {linkSkills[target].Name}（开发）。" : $"Linked {linkCatalog[support].Name} to {linkSkills[target].Name} (dev).")
+                ? (zh ? $"已将 {SurvivorsNames.Gem(linkCatalog[support].Name) ?? linkCatalog[support].Name} 连接到 {SurvivorsNames.Gem(linkSkills[target].Name) ?? linkSkills[target].Name}（开发）。" : $"Linked {linkCatalog[support].Name} to {linkSkills[target].Name} (dev).")
                 : (zh ? $"无法连接 {linkCatalog[support].Name}：该技能已有五个辅助。" : $"Could not link {linkCatalog[support].Name}: the skill already has five supports."));
             return;
         }
@@ -611,7 +611,7 @@ static partial class SurvivorsRunRules
                     int bonus = total - SurvivorsRules.ExperienceForKill(MonsterRarity.Unique);
                     if (bonus > 0) await SurvivorsDropOrb(player, at, bonus);
                     await player.Commands!.Reply(id == stageBoss
-                        ? SurvivorsLang.T(() => $"{bossName} falls. +{total} run experience.", () => $"{bossName} 倒下了。+{total} 对局经验。")
+                        ? SurvivorsLang.T(() => $"{bossName} falls. +{total} run experience.", () => $"{SurvivorsNames.Monster(bossName) ?? bossName} 倒下了。+{total} 对局经验。")
                         : id == gateFight?.BossId
                             ? SurvivorsLang.T(() => $"The gate boss falls. +{total} run experience.", () => $"守关首领倒下了。+{total} 对局经验。")
                             : SurvivorsLang.T(() => $"A guardian falls. +{total} run experience.", () => $"一名守卫倒下了。+{total} 对局经验。"));
@@ -836,8 +836,8 @@ static partial class SurvivorsRunRules
         horde.Add(id);
         string area = SurvivorsAreaName(player.Layout.Id);
         await player.Commands!.Reply(bossIndex == 0
-            ? SurvivorsLang.T(() => $"{boss.Name} guards {area}. Defeat it to open the way onward.", () => $"{boss.Name} 守卫着 {area}。击败它以开启前进的道路。")
-            : SurvivorsLang.T(() => $"{boss.Name} rises in {area}.", () => $"{boss.Name} 在 {area} 中现身。"));
+            ? SurvivorsLang.T(() => $"{boss.Name} guards {area}. Defeat it to open the way onward.", () => $"{SurvivorsNames.Monster(boss.Name) ?? boss.Name} 守卫着 {area}。击败它以开启前进的道路。")
+            : SurvivorsLang.T(() => $"{boss.Name} rises in {area}.", () => $"{SurvivorsNames.Monster(boss.Name) ?? boss.Name} 在 {area} 中现身。"));
         return id;
     }
 
@@ -877,8 +877,11 @@ static partial class SurvivorsRunRules
     }
 
     /// <summary>The client's own name for an area id, or the id when the atlas has none.</summary>
-    internal static string SurvivorsAreaName(string id) =>
-        AreaTransitionCatalog.HashOf(id) is { } hash ? AreaTransitionCatalog.NameOf(hash) ?? id : id;
+    internal static string SurvivorsAreaName(string id)
+    {
+        string name = AreaTransitionCatalog.HashOf(id) is { } hash ? AreaTransitionCatalog.NameOf(hash) ?? id : id;
+        return SurvivorsLang.Zh ? SurvivorsNames.Area(name) ?? name : name;
+    }
 
     /// <summary>A spawned monster's mods for the run's clock: the reference's life/damage curves scaled by the
     /// playtest enemy-life (8x) and enemy-damage (4x) multipliers, then the DPS threat from the player's sustained

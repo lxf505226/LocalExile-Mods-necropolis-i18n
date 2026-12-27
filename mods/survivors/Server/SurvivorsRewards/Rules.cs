@@ -391,12 +391,12 @@ static partial class SurvivorsRewards
             ? chosen.Kind switch
             {
                 SurvivorsChoiceKind.Blessing => $"已选择 {name}，等级 {run.BlessingLevel((SurvivorsBlessing)chosen.Index)}。",
-                SurvivorsChoiceKind.Support => $"已将 {name} 连接到 {target}。",
+                SurvivorsChoiceKind.Support => $"已将 {SurvivorsNames.Gem(name) ?? name} 连接到 {SurvivorsNames.Gem(target) ?? target}。",
                 SurvivorsChoiceKind.Item => equipped
                     ? $"已装备 {name}。"
                     : $"已选择 {name}，但没有空闲的装备栏位或背包空间。",
                 SurvivorsChoiceKind.Heal => "生命石会恢复你的全部生命。",
-                _ => $"已学会 {name}，等阶 {run.RankOf(chosen.Index)}。",
+                _ => $"已学会 {SurvivorsNames.Gem(name) ?? name}，等阶 {run.RankOf(chosen.Index)}。",
             }
             : chosen.Kind switch
             {

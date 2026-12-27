@@ -90,3 +90,51 @@
 
 - 模组侧已有现成做法：`data/mods/<id>.json` 的 `language`（`zh-Hans` / `en`），每个模组自己读；
 - 核心侧若要走 A，最省事的是复用同一个配置文件，而不是新造一套。
+
+---
+
+## 订正（2026-12-27，用户追问后重查）
+
+### 原判断 X 错，实为 Y，错在哪
+
+原判断：「有些句子（如"必须在自己藏身处"）没有对应客户端行」—— **错**。
+错在查法：只查了 `tm_simple.json`（译料库）与 `clientstrings.datc64` 的**文本 grep**，
+没查 `Data/client.db` 的 `ClientStrings` 表（**8,497 行**）并与简中表**逐行配对**。
+
+重查结果 —— 客户端**有**相近行，且简中表逐行对得上：
+
+| 行号 | 英文（`client.db`） | 腾讯简中（`clientstrings.datc64`） |
+|---|---|---|
+| 4117 | `Your inventory is full. Please stash or discard items to make space.` | 你的背包已满，请堆叠或丢弃物品来获得更多空间。 |
+| 4349 | `You must be in your own Hideout to import Hideout templates.` | 必须位于你自己的藏身处才能导入藏身处模板。 |
+| 1274 | `This item can only be used in your Hideout.` | 这个商品只能在你的藏身处使用。 |
+| 1593 | `Your Hideout` | 你的藏身处 |
+| 892 | `Right-click this item then left-click the Map Device in your Hideout to attach the Maven's Beacon.` | 右键点击该物品，再左键点击你藏身处里的地图装置，添加贤主信标。 |
+
+### 简中 ClientStrings 表的规格（可复用的配对法）
+
+| 项 | 读数 |
+|---|---|
+| `Simplified Chinese/clientstrings.datc64` | rows **8,497**，rowLength **52** |
+| `Data/client.db` 的 `ClientStrings` | **8,497** 行，**与简中表行数一致** |
+| 文本列起始偏移 | **8**（按候选偏移对 4 个已知行打分，8 命中全部） |
+| 结构 | `u32 rowCount` + `rowCount × rowLength` + `8 × 0xBB` + 变长串区（UTF-16LE，4 字节 0 结尾） |
+
+⇒ 与 `BaseItemTypes` 同一套配对法，可以直接按行号回填/核对任何 `ClientStrings` 文案。
+⚠ **行数必须保持 8,497**：新增行会让两侧错位，所以只能「改写现有行」，不能插入新行。
+
+### 真正的限制：聊天通道只能发文本，发不了行号
+
+| 通道 | 签名 | 能否发 ClientStrings 行号 |
+|---|---|---|
+| 聊天 | `InstanceChat.ChatLine(string text)`（全仓 `0x0017` 发送点均如此） | **不能** |
+| 物品错误 | `ctx.ErrorCode` → 客户端自己查行（如 `0x0018` 注释里的 `ClientStrings row 1265`） | **能** |
+
+⇒ **B 路线的适用范围要收窄**：只有**能表达成 `ItemError` 码**的拒绝（如 `crucible` 的 Magmatic Ore）
+才走得了 B；**纯聊天散文**（`Unable to buy: …` 这类）既不能发行号，客户端补行也没用，
+只能走 **A**（给核心加语言判断，把散文改成中文）。
+
+### 结论（更新）
+
+- 立项第一项（38 条核心英文散文）→ **只能走 A**，B 不适用；文案已按腾讯词条定稿。
+- 客户端**可以补/改** `ClientStrings` 行，但只对**能按行号显示的通道**（ItemError 等）有意义。

@@ -86,3 +86,32 @@ zoom-i18n            bae37eadd
 
 `102` 个命令注册的第二实参（usage）**0 个含中文** —— 第 39 轮修掉的 `crucible` 是唯一一处，
 现规则在全仓成立。
+
+## 六个模组缺工程文件：查清了，不是我删错，是上游已经把它们整体移除
+
+第 46 轮发现 `spectremanager` / `stashqol` / `petloot` 无法用 `build-release.ps1` 打包
+（`mods/<id> names the client assembly <id>.Client.dll and needs one project in its Client folder`）。
+本轮查清了根因：
+
+| 模组 | 本仓工作区 | 上游 `LocalExile/LocalExile-Mods` |
+|---|---|---|
+| spectremanager | 有 `Client/`（2 个 .cs）+ `Server/`，**无 csproj** | `mods/spectremanager/Client` **404**、`Server` **404** —— 整目录已不在上游 |
+| stashqol | 同上 | 整目录 404 |
+| forbiddencrafting / loottools / siphon-orb | 有 `Client/` 但无 csproj | 整目录 404 |
+| petloot | 有 `Server/`，无 csproj | 只有 `Server/PetLootMod.cs`，**无 `Client/`** |
+
+成因链（`git show --name-status` 实测）：我的三个合并提交
+`832a131`（crucible）/ `0cca6f9`（vaalgemmax）/ `69af936`（toptieronly）
+各删掉了 **17 个** `*.csproj` 与 `Directory.Build.props`（forbiddencrafting / loottools /
+siphon-orb / spectremanager / stashqol）—— 因为这些模组在上游已被整体移除，
+合并时按上游删掉了工程文件，但**源文件仍在本地**（它们是我交付包的一部分）。
+
+结论与处置：
+- 这六个模组**只存在于本地交付**，已不在上游仓库；`#251` 把 playerbots / prestige / survivors / zoom
+  迁到 `evrydayjunglist/evryMods` 是同一类迁移。
+- 因此**不为它们补写 csproj**（补了就是给孤儿模组造工程，属于臆造），也**不做**这六个模组的源码改动
+  —— 改不了验收就不改，符合「没实测不称已完成」。
+- 已交付的 dll 仍在 `Release\...\Mods\Binaries\<id>\`，运行不受影响；只是**无法从源码重建**。
+- 若以后要改这几个模组，前置条件是先从上游历史取回它们的 `Client/*.csproj` 与
+  `Directory.Build.props`（`git show 832a131^:mods/spectremanager/Client/SpectreManager.Client.csproj`
+  可取出），再重跑构建。

@@ -53,3 +53,36 @@
 | #217 EXILE 面板 | 需要 3.29.3d 上打开 `EncounterMercenaryLoadout` 的交互方式；已列出 9 类尝试 |
 | #215 / #218 / #227 | 面板/拖拽类交互在本环境的窗口消息输入下无法驱动，已申请豁免 |
 | #212 英文客户端 `/recap` | 需把客户端语言切到 English 后重启（约 10 分钟一轮），未做 |
+
+## 远端分支核对（2026-12-27 第 47 轮 `ls-remote` 复核）
+
+12 个 PR 分支里 **11 个远端 head 与我的最后一次推送完全一致**：
+
+```
+crucible-i18n        100f08a55   deathrecap-i18n    532781db3
+gm-commands-i18n     ea8ae0dda   idols-i18n         0062e31bd
+mercenaries326-i18n  170cfa204   overlay-i18n       75f402280
+prestige-i18n        c2c9e6d3f   sentinel-i18n      7b632588e
+toptieronly-usage    613fa70c7   vaalgemmax-usage   c391f1441
+zoom-i18n            bae37eadd
+```
+
+### 一处已知偏差：`survivors-i18n`
+
+远端现在是 `7c2f0dff8`，而 PR 分支的正确链条是 `067b410`（`066c9a4f` → `067b410`）。
+`7c2f0dff8` 属于 **zh-cn 主仓链条**（`…4817b5d` → `7c2f0df`），两者互不为祖先。
+
+原因：第 42 轮我在主仓（`zh-cn`）里执行了 `git push HEAD:refs/heads/survivors-i18n`，
+把主仓历史覆盖到了 PR 分支上 —— 这是我的操作失误。
+
+影响与处置：
+- #227 **已被上游合并**（`9b7081a3c0`），且 `survivors` 已迁至 `evrydayjunglist/evryMods`（PR #251），
+  该分支已休眠，故**不做 force-push 改写已合并 PR 的分支**（避免干扰合并记录）；
+- PR 分支的正确内容在 `067b410`，主仓链条里的 #250 跟进改动（`命中→击中`、reload 文档、四处小瑕疵）
+  在 `4817b5d` / `7c2f0df` / `3201a73` / `1c68583`；
+- 以后推送 PR 分支一律在对应 worktree 里 `HEAD:refs/heads/<branch>`，**不从主仓推分支名**。
+
+### 注册 usage 英文性的全仓复核
+
+`102` 个命令注册的第二实参（usage）**0 个含中文** —— 第 39 轮修掉的 `crucible` 是唯一一处，
+现规则在全仓成立。

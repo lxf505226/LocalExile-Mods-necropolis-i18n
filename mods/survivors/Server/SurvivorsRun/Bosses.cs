@@ -72,7 +72,7 @@ static partial class SurvivorsRunRules
             }
         }
         string area = SurvivorsAreaName(player.Layout.Id);
-        await player.Commands!.Reply(SurvivorsLang.T(() => $"--- Gate {stage + 1} ---\n{kit.Name} rises in {area}. Its servants answer the call.", () => $"--- 第 {stage + 1} 关 ---\n{kit.Name} 在 {area} 中现身。它的仆从响应了召唤。"));
+        await player.Commands!.Reply(SurvivorsLang.T(() => $"--- Gate {stage + 1} ---\n{SurvivorsNames.Name(kit.Name)} rises in {area}. Its servants answer the call.", () => $"--- 第 {stage + 1} 关 ---\n{SurvivorsNames.Name(kit.Name)} 在 {area} 中现身。它的仆从响应了召唤。"));
         Console.WriteLine($"[gateway] {player.Connection.Remote} survivors gate boss {kit.Name} ({variety.Id}) 0x{id:x} at {cell} in {area}");
         var fight = new SurvivorsBossFight(player, run, roster, stage, kit, id, token);
         _ = fight.RunAsync();
@@ -273,7 +273,7 @@ static partial class SurvivorsRunRules
                     owned: (_, servant) => { servant.SummonerId = bossId; servant.NoRewards = true; });
                 spawned++;
             }
-            if (spawned > 0) await player.Commands!.Reply(SurvivorsLang.T(() => $"{kit.Name} calls {spawned} servant(s)!", () => $"{kit.Name} 召唤了 {spawned} 个仆从！"));
+            if (spawned > 0) await player.Commands!.Reply(SurvivorsLang.T(() => $"{SurvivorsNames.Name(kit.Name)} calls {spawned} servant(s)!", () => $"{SurvivorsNames.Name(kit.Name)} 召唤了 {spawned} 个仆从！"));
         }
 
         (int X, int Y)? Near(int x, int y)
@@ -292,7 +292,7 @@ static partial class SurvivorsRunRules
         async Task Enrage()
         {
             _enraged = true;
-            await player.Commands!.Reply(SurvivorsLang.T(() => $"{kit.Name} is enraged!", () => $"{kit.Name} 被激怒了！"));
+            await player.Commands!.Reply(SurvivorsLang.T(() => $"{SurvivorsNames.Name(kit.Name)} is enraged!", () => $"{SurvivorsNames.Name(kit.Name)} 被激怒了！"));
             Console.WriteLine($"[gateway] {player.Connection.Remote} survivors gate boss {kit.Name} enrages at half life");
         }
 

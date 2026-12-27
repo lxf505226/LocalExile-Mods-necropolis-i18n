@@ -138,7 +138,7 @@ static partial class SurvivorsRunRules
             $"Every {SurvivorsRules.StageSeconds / 60:0.#} minutes the stage's gate boss rises: kill it to move on, " +
             $"and the seventh gate boss wins the run.\n" +
             (only is int chosen
-                ? $"Start: {catalog[chosen].Name}. "
+                ? $"Start: {SurvivorsNames.Name(catalog[chosen].Name)}. "
                 : "Choose your first skill in the opening window; the next skill is offered once the current one has " +
                   "all its supports. ") +
             "Each level opens the reward window (six choices, says which skill each upgrade is for, and always lists " +
@@ -148,7 +148,7 @@ static partial class SurvivorsRunRules
             $"每 {SurvivorsRules.StageSeconds / 60:0.#} 分钟，本阶段的守关首领会出现：击败它才能继续，" +
             "击败第七个守关首领即可赢得对局。\n" +
             (only is int chosenZh
-                ? $"起始：{catalog[chosenZh].Name}。"
+                ? $"起始：{SurvivorsNames.Name(catalog[chosenZh].Name)}。"
                 : "请在开场窗口中选择你的第一个技能；当前技能拥有" +
                   "全部辅助后，才会提供下一个技能。") +
             "每次升级都会打开奖励窗口（六个选项，标明每项升级对应的技能，并始终列出" +
@@ -274,7 +274,7 @@ static partial class SurvivorsRunRules
             }
             if (StateOf(player).Survivors is not null) await EndSurvivors(player, "stopped");
             await StartSurvivors(player, index);
-            await player.Commands!.Reply((zh ? $"测试对局：仅 {known[index].Name}（开发）。" : $"Test run: {known[index].Name} only (dev)."));
+            await player.Commands!.Reply((zh ? $"测试对局：仅 {SurvivorsNames.Name(known[index].Name)}（开发）。" : $"Test run: {SurvivorsNames.Name(known[index].Name)} only (dev)."));
             return;
         }
         // Dev: print the reference's difficulty and power curve, for eyeballing a run's pacing without waiting 15 min.
@@ -346,7 +346,7 @@ static partial class SurvivorsRunRules
             int index = heraldCatalog.ToList().FindIndex(s => s.Kind == SurvivorsSkillKind.Herald);
             if (index < 0) { await player.Commands!.Reply((zh ? "目录中没有捷技能。" : "No Herald skill gem in the catalogue.")); return; }
             heraldRun.Learn(index);
-            await player.Commands!.Reply((zh ? $"已学会 {SurvivorsNames.Gem(heraldCatalog[index].Name) ?? heraldCatalog[index].Name}（捷技能，开发）。" : $"Learned {heraldCatalog[index].Name} (herald, dev)."));
+            await player.Commands!.Reply((zh ? $"已学会 {SurvivorsNames.Any(heraldCatalog[index].Name) ?? heraldCatalog[index].Name}（捷技能，开发）。" : $"Learned {SurvivorsNames.Name(heraldCatalog[index].Name)} (herald, dev)."));
             await SendSkills(player);
             await SendSkillBar(player);
             await SurvivorsPublishHeralds(player, heraldRun, heraldCatalog);
@@ -372,12 +372,12 @@ static partial class SurvivorsRunRules
             if (!SurvivorsCanSupport(player, target, support))
             {
                 await player.Commands!.Reply(
-                    (zh ? $"{linkCatalog[support].Name} 无法辅助 {linkSkills[target].Name}（依据游戏的技能类型）。" : $"{linkCatalog[support].Name} cannot support {linkSkills[target].Name} (the game's skill types)."));
+                    (zh ? $"{SurvivorsNames.Name(linkCatalog[support].Name)} 无法辅助 {SurvivorsNames.Name(linkSkills[target].Name)}（依据游戏的技能类型）。" : $"{SurvivorsNames.Name(linkCatalog[support].Name)} cannot support {SurvivorsNames.Name(linkSkills[target].Name)} (the game's skill types)."));
                 return;
             }
             await player.Commands!.Reply(linked.Link(target, support)
-                ? (zh ? $"已将 {SurvivorsNames.Gem(linkCatalog[support].Name) ?? linkCatalog[support].Name} 连接到 {SurvivorsNames.Gem(linkSkills[target].Name) ?? linkSkills[target].Name}（开发）。" : $"Linked {linkCatalog[support].Name} to {linkSkills[target].Name} (dev).")
-                : (zh ? $"无法连接 {linkCatalog[support].Name}：该技能已有五个辅助。" : $"Could not link {linkCatalog[support].Name}: the skill already has five supports."));
+                ? (zh ? $"已将 {SurvivorsNames.Any(linkCatalog[support].Name) ?? linkCatalog[support].Name} 连接到 {SurvivorsNames.Any(linkSkills[target].Name) ?? linkSkills[target].Name}（开发）。" : $"Linked {SurvivorsNames.Name(linkCatalog[support].Name)} to {SurvivorsNames.Name(linkSkills[target].Name)} (dev).")
+                : (zh ? $"无法连接 {SurvivorsNames.Name(linkCatalog[support].Name)}：该技能已有五个辅助。" : $"Could not link {SurvivorsNames.Name(linkCatalog[support].Name)}: the skill already has five supports."));
             return;
         }
         // Dev: equip a named unique, for checking its mods on the character and on the run's casts.
@@ -421,7 +421,7 @@ static partial class SurvivorsRunRules
             }
             if (SurvivorsComputeCast(player, Bare(), skill, 1, index, roster) is not { } bare)
             {
-                await player.Commands!.Reply((zh ? $"{skill.Name} 没有可对比的施放数据。" : $"{skill.Name} has no cast to compare."));
+                await player.Commands!.Reply((zh ? $"{SurvivorsNames.Name(skill.Name)} 没有可对比的施放数据。" : $"{SurvivorsNames.Name(skill.Name)} has no cast to compare."));
                 return;
             }
             string baseLine = zh
@@ -436,29 +436,29 @@ static partial class SurvivorsRunRules
                       $"speed {bare.Profile?.Speed:0.#}, crit {bare.Shot?.CriticalChance / 100.0:0.##}%, " +
                       $"leech {bare.Shot?.Leech.Life.MinTotal:0.#}, hit {bare.Shot?.Hit}");
             await player.Commands!.Reply(zh
-                ? $"--- 幸存者矩阵：{skill.Name} 等阶 1 ---\n{baseLine}"
-                : $"--- Survivors matrix: {skill.Name} rank 1 ---\n{baseLine}");
+                ? $"--- 幸存者矩阵：{SurvivorsNames.Name(skill.Name)} 等阶 1 ---\n{baseLine}"
+                : $"--- Survivors matrix: {SurvivorsNames.Name(skill.Name)} rank 1 ---\n{baseLine}");
             foreach (int support in Enumerable.Range(0, matrixSupports.Count))
             {
                 if (!SurvivorsCanSupport(player, index, support))
                 {
                     await player.Commands!.Reply(zh
-                        ? $"{matrixSupports[support].Name}：无法辅助 {skill.Name}（技能类型不符）。"
-                        : $"{matrixSupports[support].Name}: cannot support {skill.Name} (skill types).");
+                        ? $"{SurvivorsNames.Name(matrixSupports[support].Name)}：无法辅助 {SurvivorsNames.Name(skill.Name)}（技能类型不符）。"
+                        : $"{SurvivorsNames.Name(matrixSupports[support].Name)}: cannot support {SurvivorsNames.Name(skill.Name)} (skill types).");
                     continue;
                 }
                 var linkedRun = Bare();
                 linkedRun.Link(index, support);
                 if (SurvivorsComputeCast(player, linkedRun, skill, 1, index, roster) is not { } with) continue;
                 await player.Commands!.Reply(zh
-                    ? $"{matrixSupports[support].Name}：" +
+                    ? $"{SurvivorsNames.Name(matrixSupports[support].Name)}：" +
                       $"间隔 {bare.Interval:0.00}->{with.Interval:0.00}，" +
                       $"半径 {bare.Profile?.Radius:0.#}->{with.Profile?.Radius:0.#}，" +
                       $"速度 {bare.Profile?.Speed:0.#}->{with.Profile?.Speed:0.#}，" +
                       $"暴击率 {bare.Shot?.CriticalChance / 100.0:0.##}->{with.Shot?.CriticalChance / 100.0:0.##}%，" +
                       $"偷取 {bare.Shot?.Leech.Life.MinTotal:0.#}->{with.Shot?.Leech.Life.MinTotal:0.#}，" +
                       $"命中 {bare.Shot?.Hit} -> {with.Shot?.Hit}"
-                    : $"{matrixSupports[support].Name}: " +
+                    : $"{SurvivorsNames.Name(matrixSupports[support].Name)}: " +
                       $"interval {bare.Interval:0.00}->{with.Interval:0.00}, " +
                       $"radius {bare.Profile?.Radius:0.#}->{with.Profile?.Radius:0.#}, " +
                       $"speed {bare.Profile?.Speed:0.#}->{with.Profile?.Speed:0.#}, " +
@@ -611,7 +611,7 @@ static partial class SurvivorsRunRules
                     int bonus = total - SurvivorsRules.ExperienceForKill(MonsterRarity.Unique);
                     if (bonus > 0) await SurvivorsDropOrb(player, at, bonus);
                     await player.Commands!.Reply(id == stageBoss
-                        ? SurvivorsLang.T(() => $"{bossName} falls. +{total} run experience.", () => $"{SurvivorsNames.Monster(bossName) ?? bossName} 倒下了。+{total} 对局经验。")
+                        ? SurvivorsLang.T(() => $"{bossName} falls. +{total} run experience.", () => $"{SurvivorsNames.Any(bossName) ?? bossName} 倒下了。+{total} 对局经验。")
                         : id == gateFight?.BossId
                             ? SurvivorsLang.T(() => $"The gate boss falls. +{total} run experience.", () => $"守关首领倒下了。+{total} 对局经验。")
                             : SurvivorsLang.T(() => $"A guardian falls. +{total} run experience.", () => $"一名守卫倒下了。+{total} 对局经验。"));
@@ -836,8 +836,8 @@ static partial class SurvivorsRunRules
         horde.Add(id);
         string area = SurvivorsAreaName(player.Layout.Id);
         await player.Commands!.Reply(bossIndex == 0
-            ? SurvivorsLang.T(() => $"{boss.Name} guards {area}. Defeat it to open the way onward.", () => $"{SurvivorsNames.Monster(boss.Name) ?? boss.Name} 守卫着 {area}。击败它以开启前进的道路。")
-            : SurvivorsLang.T(() => $"{boss.Name} rises in {area}.", () => $"{SurvivorsNames.Monster(boss.Name) ?? boss.Name} 在 {area} 中现身。"));
+            ? SurvivorsLang.T(() => $"{SurvivorsNames.Name(boss.Name)} guards {area}. Defeat it to open the way onward.", () => $"{SurvivorsNames.Any(boss.Name) ?? boss.Name} 守卫着 {area}。击败它以开启前进的道路。")
+            : SurvivorsLang.T(() => $"{SurvivorsNames.Name(boss.Name)} rises in {area}.", () => $"{SurvivorsNames.Any(boss.Name) ?? boss.Name} 在 {area} 中现身。"));
         return id;
     }
 
@@ -880,7 +880,7 @@ static partial class SurvivorsRunRules
     internal static string SurvivorsAreaName(string id)
     {
         string name = AreaTransitionCatalog.HashOf(id) is { } hash ? AreaTransitionCatalog.NameOf(hash) ?? id : id;
-        return SurvivorsLang.Zh ? SurvivorsNames.Area(name) ?? name : name;
+        return SurvivorsLang.Zh ? SurvivorsNames.Any(name) ?? name : name;
     }
 
     /// <summary>A spawned monster's mods for the run's clock: the reference's life/damage curves scaled by the
